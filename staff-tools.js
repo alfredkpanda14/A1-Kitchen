@@ -73,6 +73,14 @@
       needs: ["certificates.manage"],
     },
     {
+      id: "gifts",
+      href: "appreciation-manager.html",
+      icon: "🎁",
+      title: "Customer Gifts",
+      text: "New Year appreciation certificates with the customer's photo: send forms, issue and share.",
+      needs: ["certificates.manage"],
+    },
+    {
       id: "gate",
       href: "gate.html",
       icon: "📱",
@@ -363,6 +371,18 @@
           p_limit: 1,
         });
         setCount("certificates", Number(drafts.total), "draft");
+      } catch (error) {
+        /* ignore */
+      }
+      try {
+        const now = new Date();
+        const giftYear =
+          now.getMonth() <= 1 ? now.getFullYear() - 1 : now.getFullYear();
+        const gifts = await rpc("staff_appr_list", { p_year: giftYear });
+        const ready = ((gifts && gifts.items) || []).filter(
+          (item) => item.status === "Submitted" && !item.certificate_number,
+        ).length;
+        setCount("gifts", ready, "to check");
       } catch (error) {
         /* ignore */
       }

@@ -12,6 +12,7 @@ const CATEGORY_LABELS = {
   training: "Training Completion",
   employee: "Employee Recognition",
   achievement: "Other Achievement",
+  customer_appreciation: "Customer Appreciation",
 };
 
 function el(tag, className, text) {
@@ -78,7 +79,12 @@ function details(result, full) {
     row(
       list,
       "Achievement",
-      [result.statement, result.programme].filter(Boolean).join(" "),
+      [
+        result.statement,
+        result.category === "customer_appreciation" ? "" : result.programme,
+      ]
+        .filter(Boolean)
+        .join(" "),
     );
   } else {
     row(list, "For", result.programme);

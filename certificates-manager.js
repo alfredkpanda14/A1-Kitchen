@@ -1,1138 +1,1810 @@
-/* A1 Kitchen: Certificates page (Developer and Head Chef) */
-const welcome = document.getElementById("welcome");
-const dashMessage = document.getElementById("dash-message");
-const newButton = document.getElementById("new-button");
-const refreshButton = document.getElementById("refresh-button");
-const signOutButton = document.getElementById("signout-button");
-const editorBox = document.getElementById("editor-box");
-const certCounts = document.getElementById("cert-counts");
-const certList = document.getElementById("cert-list");
-const moreButton = document.getElementById("more-button");
-const settingsBox = document.getElementById("settings-box");
-const filterSearch = document.getElementById("filter-search");
-const filterCategory = document.getElementById("filter-category");
-const filterStatus = document.getElementById("filter-status");
-const filterYear = document.getElementById("filter-year");
-const filterApply = document.getElementById("filter-apply");
+/*
+  A1 KITCHEN: CERTIFICATE PRINTER
+  -------------------------------
+  Makes A4 landscape certificates as PDF files in the browser, with no
+  outside library. Uses the standard PDF fonts (Helvetica and Times), which
+  every PDF reader and printer already has, and measures every letter so
+  that text is centred exactly.
+  Used by the Certificates page (staff only).
+*/
+const A1CertPdf = (function () {
+  const OFFICIAL_SITE = "https://a1-kitchen.netlify.app";
+  const VERIFY_PAGE = "/verify-certificate.html";
+  const ORGANISATION = "Awan Kitchen and Catering Services";
+  const BRAND = "A1 Kitchen";
 
-const KINDS = A1CertPdf.CATEGORIES;
-const PAGE_SIZE = 30;
-const CURRENCIES = ["NLe", "USD", "GBP", "EUR"];
-const MAX_SIGNATURE_CHARS = 380000;
+  const NAVY = [0.047, 0.137, 0.251];
+  const BLUE_DARK = [0.039, 0.227, 0.42];
+  const GOLD = [0.85, 0.63, 0.13];
+  const GOLD_LIGHT = [0.98, 0.86, 0.52];
+  const GOLD_DARK = [0.55, 0.38, 0.0];
+  const GREY = [0.29, 0.333, 0.408];
+  const SOFT = [0.9, 0.933, 0.965];
+  const WHITE = [1, 1, 1];
+  const BLACK = [0, 0, 0];
+  const MARK = [0.95, 0.8, 0.8];
 
-let staff = null;
-let settings = null;
-let items = [];
-let total = 0;
-
-/* ---------- Small helpers ---------- */
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) {
-    node.className = className;
-  }
-  if (text !== undefined && text !== null) {
-    node.textContent = text;
-  }
-  return node;
-}
-
-function say(text) {
-  dashMessage.textContent = text || "";
-}
-
-function can(permission) {
-  return Boolean(staff && staff.permissions.includes(permission));
-}
-
-function goTo(page) {
-  window.location.href = page;
-}
-
-function today() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function longDate(value) {
-  return A1CertPdf.longDate(value);
-}
-
-function stamp(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return "";
-  }
-  return date.toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-function friendlyError(error) {
-  const text = (error && error.message) || "";
-  if (/failed to fetch|networkerror/i.test(text)) {
-    return "No connection. Please check your internet and try again.";
-  }
-  if (text.length > 0 && text.length < 200) {
-    return text;
-  }
-  return "Something went wrong. Please try again.";
-}
-
-async function rpc(name, params) {
-  const { data, error } = await supabaseClient.rpc(name, params || {});
-  if (error) {
-    if (error.code === "PGRST301" || /jwt/i.test(error.message || "")) {
-      goTo("staff-login.html");
-    }
-    throw new Error(error.message || "Request failed");
-  }
-  return data;
-}
-
-function field(labelText, input, helpText) {
-  const wrapper = el("div", "menu-field");
-  const label = el("label", null, labelText);
-  label.htmlFor = input.id;
-  wrapper.append(label, input);
-  if (helpText) {
-    wrapper.appendChild(el("p", "field-help", helpText));
-  }
-  return wrapper;
-}
-
-function textInput(id, value, maxLength) {
-  const input = el("input");
-  input.id = id;
-  input.type = "text";
-  input.maxLength = maxLength;
-  input.autocomplete = "off";
-  input.value = value || "";
-  return input;
-}
-
-function statusBadge(status) {
-  const kind =
-    status === "Valid"
-      ? "badge-good"
-      : status === "Revoked"
-        ? "badge-bad"
-        : "badge-warn";
-  return el("span", "badge " + kind, status === "Valid" ? "Valid" : status);
-}
-
-function fileName(cert) {
-  const safeName = String(cert.recipient_name || "")
-    .replace(/[^A-Za-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 40);
-  if (cert.status === "Draft") {
-    return "DRAFT-Certificate-" + safeName + ".pdf";
-  }
-  return "A1-Certificate-" + cert.certificate_number + "-" + safeName + ".pdf";
-}
-
-async function downloadPdf(cert, button) {
-  if (button) {
-    button.disabled = true;
-  }
-  say(
-    cert.status === "Draft"
-      ? "Preparing the preview..."
-      : "Preparing the certificate...",
-  );
-  try {
-    await A1CertPdf.download(cert, settings, fileName(cert));
-    say(
-      cert.status === "Draft"
-        ? "The preview is downloading. It is marked DRAFT - NOT VALID."
-        : "The certificate is downloading.",
-    );
-    rpc("staff_cert_log_download", { p_id: cert.id }).catch(() => {});
-  } catch (error) {
-    console.error("PDF error:", error);
-    say("We could not prepare the PDF. Please try again.");
-  }
-  if (button) {
-    button.disabled = false;
-  }
-}
-
-/* ---------- Create or change a draft ---------- */
-
-function editor(cert, onDone) {
-  const key = "ce-" + (cert ? cert.id.slice(0, 8) : "new");
-  const box = el("div", "cert-editor");
-  let lastDefaults = null;
-
-  const kind = el("select");
-  kind.id = key + "-kind";
-  Object.keys(KINDS).forEach((value) => {
-    const option = el("option", null, KINDS[value].label);
-    option.value = value;
-    kind.appendChild(option);
-  });
-  kind.value = cert ? cert.category : "competition_winner";
-
-  const name = textInput(key + "-name", cert && cert.recipient_name, 120);
-  name.autocomplete = "name";
-  const title = textInput(key + "-title", cert && cert.title, 80);
-  const statement = textInput(key + "-statement", cert && cert.statement, 200);
-  const award = textInput(key + "-award", cert && cert.award, 60);
-  award.setAttribute("list", "award-options");
-  const programme = textInput(
-    key + "-programme",
-    cert && cert.programme_name,
-    150,
-  );
-  const date = el("input");
-  date.id = key + "-date";
-  date.type = "date";
-  date.value = (cert && cert.achievement_date) || "";
-  const location = textInput(key + "-location", cert && cert.location, 120);
-
-  const amount = el("input");
-  amount.id = key + "-amount";
-  amount.type = "number";
-  amount.min = "0";
-  amount.step = "0.01";
-  amount.inputMode = "decimal";
-  amount.value =
-    cert && cert.prize_amount !== null && cert.prize_amount !== undefined
-      ? String(cert.prize_amount)
-      : "";
-  const currency = el("select");
-  currency.id = key + "-currency";
-  const noCurrency = el("option", null, "Choose the currency");
-  noCurrency.value = "";
-  currency.appendChild(noCurrency);
-  CURRENCIES.forEach((code) => {
-    const option = el("option", null, code);
-    option.value = code;
-    currency.appendChild(option);
-  });
-  currency.value = (cert && cert.prize_currency) || "";
-  const note = textInput(key + "-note", cert && cert.prize_note, 100);
-
-  const awardField = field(
-    "Place or award",
-    award,
-    "Shown on the ribbon under the seal, for example First Place or Employee of the Month.",
-  );
-  const programmeField = field("Name", programme);
-  const prizeBox = el("div", "photo-box");
-  prizeBox.appendChild(el("h4", null, "Prize (optional)"));
-  prizeBox.appendChild(
-    el(
-      "p",
-      "field-help",
-      "Only fill this in if there is a prize. If you write an amount, you must choose its currency.",
-    ),
-  );
-  const prizeRow = el("div", "cert-prize-row");
-  prizeRow.append(
-    field("Amount", amount),
-    field("Currency", currency),
-    field("Other prize (optional)", note, "For example: Trophy"),
-  );
-  prizeBox.appendChild(prizeRow);
-
-  function applyKind(firstTime) {
-    const info = KINDS[kind.value];
-    const awardLabel = awardField.querySelector("label");
-    awardField.hidden = info.award === "none";
-    awardLabel.textContent =
-      info.award === "required" ? "Place won *" : "Award (optional)";
-    programmeField.querySelector("label").textContent =
-      info.programmeLabel + " *";
-    prizeBox.hidden = !info.prize;
-    const wasDefault =
-      !lastDefaults ||
-      (title.value === lastDefaults.title &&
-        statement.value === lastDefaults.statement);
-    if (!cert || !firstTime) {
-      if (wasDefault || (!title.value && !statement.value)) {
-        title.value = info.title;
-        statement.value = info.statement;
-        if (kind.value === "competition_winner" && award.value) {
-          statement.value = "for winning " + award.value + " in the";
-        }
-      }
-    }
-    lastDefaults = { title: title.value, statement: statement.value };
-  }
-
-  kind.addEventListener("change", () => applyKind(false));
-  award.addEventListener("input", () => {
-    if (
-      kind.value === "competition_winner" &&
-      /^for winning .* in the$/.test(statement.value)
-    ) {
-      statement.value =
-        "for winning " + (award.value.trim() || "First Place") + " in the";
-      if (lastDefaults) {
-        lastDefaults.statement = statement.value;
-      }
-    }
-  });
-
-  const save = el("button", "button", cert ? "Save changes" : "Save draft");
-  save.type = "button";
-  const cancel = el("button", "button button-secondary", "Cancel");
-  cancel.type = "button";
-  const message = el("p", "success-message");
-  message.setAttribute("role", "status");
-  message.setAttribute("aria-live", "polite");
-
-  cancel.addEventListener("click", () => onDone(null));
-
-  save.addEventListener("click", async () => {
-    const info = KINDS[kind.value];
-    if (name.value.trim().length < 2) {
-      message.textContent = "Please enter the full name of the person.";
-      name.focus();
-      return;
-    }
-    if (info.award === "required" && !award.value.trim()) {
-      message.textContent =
-        "Please enter the place won, for example First Place.";
-      award.focus();
-      return;
-    }
-    if (programme.value.trim().length < 3) {
-      message.textContent =
-        "Please enter the " + info.programmeLabel.toLowerCase() + ".";
-      programme.focus();
-      return;
-    }
-    if (!date.value) {
-      message.textContent = "Please choose the achievement date.";
-      date.focus();
-      return;
-    }
-    if (info.prize && amount.value && !currency.value) {
-      message.textContent = "Please choose the currency of the prize.";
-      currency.focus();
-      return;
-    }
-    if (info.prize && !amount.value && currency.value) {
-      message.textContent =
-        "Please enter the prize amount, or set the currency back to 'Choose the currency'.";
-      amount.focus();
-      return;
-    }
-    save.disabled = true;
-    message.textContent = "Saving...";
-    try {
-      const id = await rpc("staff_cert_save", {
-        p_id: cert ? cert.id : null,
-        p_data: {
-          category: kind.value,
-          recipient_name: name.value.trim(),
-          title: title.value.trim(),
-          statement: statement.value.trim(),
-          award: info.award === "none" ? null : award.value.trim() || null,
-          programme_name: programme.value.trim(),
-          achievement_date: date.value,
-          location: location.value.trim() || null,
-          prize_amount: info.prize && amount.value ? amount.value : null,
-          prize_currency: info.prize && amount.value ? currency.value : null,
-          prize_note: info.prize ? note.value.trim() || null : null,
-        },
-      });
-      message.textContent = "";
-      onDone(id);
-    } catch (error) {
-      console.error("Save failed:", error);
-      message.textContent = friendlyError(error);
-      save.disabled = false;
-    }
-  });
-
-  box.append(
-    field("Kind of certificate *", kind),
-    field("Full name of the person *", name, "Check the spelling carefully."),
-    field("Certificate title *", title),
-    field(
-      "Achievement statement *",
-      statement,
-      "The words printed between the name and the competition, training or recognition.",
-    ),
-    awardField,
-    programmeField,
-    field(
-      "Achievement date *",
-      date,
-      "The day of the competition, the end of the training, or the day of the recognition.",
-    ),
-    field("Place (optional)", location, "For example: Brookfields, Freetown"),
-    prizeBox,
-  );
-  const actions = el("div", "action-row");
-  actions.append(save, cancel);
-  box.append(actions, message);
-  applyKind(true);
-  return box;
-}
-
-function openNewEditor() {
-  editorBox.textContent = "";
-  const panel = el("div", "dash-panel");
-  panel.appendChild(el("h2", null, "New certificate"));
-  panel.appendChild(
-    el(
-      "p",
-      "field-help",
-      "A new certificate starts as a draft. You can change it and download a preview. It gets its number and QR code only when you press Issue.",
-    ),
-  );
-  panel.appendChild(
-    editor(null, async (id) => {
-      editorBox.hidden = true;
-      editorBox.textContent = "";
-      if (id) {
-        say("Draft saved. Download the preview to check it, then press Issue.");
-        await loadList(true);
-      }
-    }),
-  );
-  editorBox.appendChild(panel);
-  editorBox.hidden = false;
-  editorBox.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-/* ---------- One certificate in the list ---------- */
-
-function meta(parent, label, value) {
-  if (!value) {
-    return;
-  }
-  const line = el("p", "cert-meta");
-  line.appendChild(el("strong", null, label + " "));
-  line.appendChild(document.createTextNode(value));
-  parent.appendChild(line);
-}
-
-function historyText(item) {
-  const names = {
-    certificate_created: "Draft created",
-    certificate_draft_changed: "Draft changed",
-    certificate_previewed: "Preview downloaded",
-    certificate_issued: "Issued",
-    certificate_downloaded: "PDF downloaded",
-    certificate_revoked: "Revoked",
-    certificate_replacement_started: "Correction started",
-    certificate_replaced: "Replaced",
-    certificate_draft_deleted: "Draft deleted",
+  /* ---------- Certificate kinds ---------- */
+  const CATEGORIES = {
+    competition_winner: {
+      label: "Competition Winner",
+      title: "Certificate of Achievement",
+      statement: "for winning First Place in the",
+      programmeLabel: "Competition name",
+      award: "required",
+      prize: true,
+    },
+    participation: {
+      label: "Participation",
+      title: "Certificate of Participation",
+      statement: "for taking part in the",
+      programmeLabel: "Competition or event name",
+      award: "none",
+      prize: false,
+    },
+    training: {
+      label: "Training Completion",
+      title: "Certificate of Completion",
+      statement: "for successfully completing the training programme",
+      programmeLabel: "Training programme name",
+      award: "optional",
+      prize: false,
+    },
+    employee: {
+      label: "Employee Recognition",
+      title: "Certificate of Recognition",
+      statement: "in recognition of outstanding dedication and service as",
+      programmeLabel: "Recognition name",
+      award: "optional",
+      prize: true,
+    },
+    achievement: {
+      label: "Other Achievement",
+      title: "Certificate of Achievement",
+      statement: "in recognition of",
+      programmeLabel: "Achievement",
+      award: "optional",
+      prize: true,
+    },
   };
-  const details = item.details || {};
-  let extra = "";
-  if (item.action === "certificate_issued" && details.number) {
-    extra = " as " + details.number;
-  } else if (item.action === "certificate_revoked" && details.reason) {
-    extra = ": " + details.reason;
-  } else if (item.action === "certificate_replaced" && details.new_number) {
-    extra = " by " + details.new_number;
-  } else if (item.action === "certificate_created" && details.replaces) {
-    extra = " (correction of " + details.replaces + ")";
+
+  /* ---------- Exact letter widths of the standard PDF fonts ---------- */
+  const FONTS = {
+    F1: "Helvetica",
+    F2: "Helvetica-Bold",
+    F3: "Courier-Bold",
+    F4: "Times-Roman",
+    F5: "Times-Italic",
+    F6: "Times-Bold",
+    F7: "Times-BoldItalic",
+  };
+  const WIDTHS = {
+    F1: [
+      278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278,
+      278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584,
+      584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667,
+      556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611,
+      278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556, 556, 222,
+      222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500,
+      500, 500, 334, 260, 334, 584,
+    ],
+    F2: [
+      278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278,
+      278, 556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584,
+      584, 611, 975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611,
+      833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333,
+      278, 333, 584, 556, 333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278,
+      556, 278, 889, 611, 611, 611, 611, 389, 556, 333, 611, 556, 778, 556, 556,
+      500, 389, 280, 389, 584,
+    ],
+    F4: [
+      250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250,
+      278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 278, 278, 564, 564,
+      564, 444, 921, 722, 667, 667, 722, 611, 556, 722, 722, 333, 389, 722, 611,
+      889, 722, 722, 556, 722, 667, 556, 611, 722, 722, 944, 722, 722, 611, 333,
+      278, 333, 469, 500, 333, 444, 500, 444, 500, 444, 333, 500, 500, 278, 278,
+      500, 278, 778, 500, 500, 500, 500, 333, 389, 278, 500, 500, 722, 500, 500,
+      444, 480, 200, 480, 541,
+    ],
+    F5: [
+      250, 333, 420, 500, 500, 833, 778, 214, 333, 333, 500, 675, 250, 333, 250,
+      278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 675, 675,
+      675, 500, 920, 611, 611, 667, 722, 611, 611, 722, 722, 333, 444, 667, 556,
+      833, 667, 722, 611, 722, 611, 500, 556, 722, 611, 833, 611, 556, 556, 389,
+      278, 389, 422, 500, 333, 500, 500, 444, 500, 444, 278, 500, 500, 278, 278,
+      444, 278, 722, 500, 500, 500, 500, 389, 389, 278, 500, 444, 667, 444, 444,
+      389, 400, 275, 400, 541,
+    ],
+    F6: [
+      250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333,
+      250, 278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570,
+      570, 570, 500, 930, 722, 667, 722, 722, 667, 611, 778, 778, 389, 500, 778,
+      667, 944, 722, 778, 611, 778, 722, 556, 667, 722, 722, 1000, 722, 722,
+      667, 333, 278, 333, 581, 500, 333, 500, 556, 444, 556, 444, 333, 500, 556,
+      278, 333, 556, 278, 833, 556, 500, 556, 556, 444, 389, 333, 556, 500, 722,
+      500, 500, 444, 394, 220, 394, 520,
+    ],
+    F7: [
+      250, 389, 555, 500, 500, 833, 778, 278, 333, 333, 500, 570, 250, 333, 250,
+      278, 500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 333, 333, 570, 570,
+      570, 500, 832, 667, 667, 667, 722, 667, 667, 722, 778, 389, 500, 667, 611,
+      889, 722, 722, 611, 722, 667, 556, 611, 722, 667, 889, 667, 611, 611, 333,
+      278, 333, 570, 500, 333, 500, 500, 444, 500, 444, 333, 500, 556, 278, 278,
+      500, 278, 778, 556, 500, 500, 500, 389, 389, 278, 556, 444, 667, 500, 444,
+      389, 348, 220, 348, 570,
+    ],
+  };
+  // Width of the few special characters we allow (WinAnsi codes)
+  const SPECIAL = {
+    0x96: [556, 500], // en dash
+    0x97: [1000, 1000], // em dash
+    0x95: [350, 350], // bullet
+    0x91: [222, 333], // left quote
+    0x92: [222, 333], // right quote
+    0x93: [333, 444], // left double quote
+    0x94: [333, 444], // right double quote
+    0x85: [1000, 1000], // ellipsis
+    0x80: [556, 500], // euro sign
+    0xb7: [278, 250], // middle dot
+  };
+
+  /* ---------- Text helpers ---------- */
+  function clean(text) {
+    return String(text === undefined || text === null ? "" : text)
+      .replace(/[\u0000-\u001F\u007F]/g, " ")
+      .replace(/–/g, "\x96")
+      .replace(/—/g, "\x97")
+      .replace(/•/g, "\x95")
+      .replace(/‘/g, "\x91")
+      .replace(/’/g, "\x92")
+      .replace(/“/g, "\x93")
+      .replace(/”/g, "\x94")
+      .replace(/…/g, "\x85")
+      .replace(/€/g, "\x80")
+      .replace(/×/g, "x")
+      .replace(/[^\x20-\x7E\x80-\x97 -ÿ]/g, "?")
+      .replace(/\s+/g, " ")
+      .trim();
   }
-  return (
-    stamp(item.at) +
-    "  |  " +
-    (names[item.action] || item.action) +
-    extra +
-    (item.by ? "  |  " + item.by : "")
-  );
-}
 
-function certCard(cert) {
-  const card = el("div", "card order-card cert-card");
-  card.id = "cert-" + cert.id;
-  const top = el("div", "cert-card-top");
-  const heading = el("div");
-  heading.appendChild(el("h3", null, cert.recipient_name));
-  const badges = el("p");
-  badges.appendChild(statusBadge(cert.status));
-  badges.appendChild(
-    el("span", "badge", (KINDS[cert.category] || {}).label || cert.category),
-  );
-  if (cert.replaces_id) {
-    badges.appendChild(el("span", "badge", "Correction"));
-  }
-  heading.appendChild(badges);
-  top.appendChild(heading);
-  top.appendChild(
-    el("span", "cert-number", cert.certificate_number || "No number yet"),
-  );
-  card.appendChild(top);
-
-  meta(card, "Certificate:", cert.title);
-  meta(card, "For:", cert.statement + " " + cert.programme_name);
-  meta(card, "Award:", cert.award);
-  meta(card, "Achievement date:", longDate(cert.achievement_date));
-  meta(card, "Issue date:", longDate(cert.issue_date));
-  meta(card, "Place:", cert.location);
-  if (KINDS[cert.category] && KINDS[cert.category].prize) {
-    meta(card, "Prize:", A1CertPdf.prizeText(cert));
-  }
-  if (cert.status === "Revoked") {
-    meta(
-      card,
-      "Revoked:",
-      longDate(cert.revoked_at) +
-        (cert.revoked_by ? " by " + cert.revoked_by : ""),
-    );
-    meta(card, "Reason:", cert.revoke_reason);
-  }
-  if (cert.issued_by && cert.status !== "Draft") {
-    meta(card, "Issued by:", cert.issued_by);
+  function escapePdf(text) {
+    return text
+      .replace(/\\/g, "\\\\")
+      .replace(/\(/g, "\\(")
+      .replace(/\)/g, "\\)");
   }
 
-  const actions = el("div", "action-row");
-  const editArea = el("div");
-
-  if (cert.status === "Draft") {
-    const edit = el("button", "button button-secondary", "Edit");
-    edit.type = "button";
-    edit.addEventListener("click", () => {
-      if (editArea.childElementCount > 0) {
-        editArea.textContent = "";
-        return;
-      }
-      editArea.appendChild(
-        editor(cert, async (id) => {
-          editArea.textContent = "";
-          if (id) {
-            say("Changes saved.");
-            await loadList(true);
-          }
-        }),
-      );
-    });
-    const preview = el("button", "button button-secondary", "Preview PDF");
-    preview.type = "button";
-    preview.addEventListener("click", () => downloadPdf(cert, preview));
-
-    const issueDate = el("input");
-    issueDate.type = "date";
-    issueDate.id = "issue-" + cert.id.slice(0, 8);
-    issueDate.value = today();
-    issueDate.max = today();
-    const issueField = el("div", "inline-field");
-    const issueLabel = el("label", null, "Issue date");
-    issueLabel.htmlFor = issueDate.id;
-    issueField.append(issueLabel, issueDate);
-
-    const issue = el("button", "button", "Issue");
-    issue.type = "button";
-    issue.addEventListener("click", async () => {
-      const ok = window.confirm(
-        "Issue this certificate to " +
-          cert.recipient_name +
-          "?\n\nIt gets its number and QR code now. After this it cannot be changed. Mistakes can only be fixed with a replacement." +
-          (cert.replaces_id
-            ? "\n\nThe certificate it corrects will show REPLACED."
-            : ""),
-      );
-      if (!ok) {
-        return;
-      }
-      issue.disabled = true;
-      try {
-        const issued = await rpc("staff_cert_issue", {
-          p_id: cert.id,
-          p_issue_date: issueDate.value || null,
-        });
-        say(
-          "Issued: " +
-            issued.certificate_number +
-            ". Press Download PDF to save or print it.",
-        );
-        await loadList(true);
-      } catch (error) {
-        say(friendlyError(error));
-        issue.disabled = false;
-      }
-    });
-
-    const remove = el("button", "button button-danger", "Delete draft");
-    remove.type = "button";
-    remove.addEventListener("click", async () => {
-      if (
-        !window.confirm("Delete this draft for " + cert.recipient_name + "?")
-      ) {
-        return;
-      }
-      remove.disabled = true;
-      try {
-        await rpc("staff_cert_delete_draft", { p_id: cert.id });
-        say("Draft deleted.");
-        await loadList(true);
-      } catch (error) {
-        say(friendlyError(error));
-        remove.disabled = false;
-      }
-    });
-    actions.append(edit, preview, issueField, issue, remove);
-  } else {
-    const download = el(
-      "button",
-      cert.status === "Valid" ? "button" : "button button-secondary",
-      cert.status === "Valid" ? "Download PDF" : "Download (marked not valid)",
-    );
-    download.type = "button";
-    download.addEventListener("click", () => downloadPdf(cert, download));
-    actions.appendChild(download);
-
-    const copy = el("button", "button button-secondary", "Copy check link");
-    copy.type = "button";
-    copy.addEventListener("click", async () => {
-      const url = A1CertPdf.verifyUrl(cert.certificate_number);
-      try {
-        await navigator.clipboard.writeText(url);
-        copy.textContent = "Copied";
-      } catch (error) {
-        window.prompt("Copy this link:", url);
-      }
-    });
-    actions.appendChild(copy);
-
-    if (cert.status === "Valid") {
-      const replace = el(
-        "button",
-        "button button-secondary",
-        "Correct (replace)",
-      );
-      replace.type = "button";
-      replace.addEventListener("click", async () => {
-        const ok = window.confirm(
-          "Start a correction for " +
-            cert.certificate_number +
-            "?\n\nA draft copy is made. Change what is wrong, preview it, then press Issue. The new certificate gets a new number, and this one will show REPLACED. Until then, this one stays valid.",
-        );
-        if (!ok) {
-          return;
-        }
-        replace.disabled = true;
-        try {
-          const id = await rpc("staff_cert_replace", { p_id: cert.id });
-          filterStatus.value = "";
-          await loadList(true);
-          say(
-            "Correction draft ready. Press Edit on it, fix the mistake, preview it, then Issue.",
-          );
-          const draftCard = document.getElementById("cert-" + id);
-          if (draftCard) {
-            draftCard.classList.add("cert-card-focus");
-            draftCard.scrollIntoView({ behavior: "smooth", block: "center" });
-          }
-        } catch (error) {
-          say(friendlyError(error));
-          replace.disabled = false;
-        }
-      });
-      const revoke = el("button", "button button-danger", "Revoke");
-      revoke.type = "button";
-      revoke.addEventListener("click", async () => {
-        const reason = window.prompt(
-          "Why is " +
-            cert.certificate_number +
-            " being revoked? (This is kept in the records. The public check page will show REVOKED.)",
-          "",
-        );
-        if (reason === null) {
-          return;
-        }
-        if (reason.trim().length < 5) {
-          say("Please write a reason of at least 5 letters.");
-          return;
-        }
-        revoke.disabled = true;
-        try {
-          await rpc("staff_cert_revoke", {
-            p_id: cert.id,
-            p_reason: reason.trim(),
-          });
-          say(cert.certificate_number + " is now revoked.");
-          await loadList(true);
-        } catch (error) {
-          say(friendlyError(error));
-          revoke.disabled = false;
-        }
-      });
-      actions.append(replace, revoke);
+  function charWidth(code, font) {
+    if (font === "F3") {
+      return 600;
     }
-  }
-  card.appendChild(actions);
-  card.appendChild(editArea);
-
-  const history = el("details", "cert-history");
-  history.appendChild(el("summary", null, "History"));
-  const historyList = el("div");
-  history.appendChild(historyList);
-  let historyLoaded = false;
-  history.addEventListener("toggle", async () => {
-    if (!history.open || historyLoaded) {
-      return;
+    const table = WIDTHS[font] || WIDTHS.F1;
+    if (code >= 32 && code <= 126) {
+      return table[code - 32];
     }
-    historyList.textContent = "Loading...";
-    try {
-      const full = await rpc("staff_cert_get", { p_id: cert.id });
-      historyLoaded = true;
-      historyList.textContent = "";
-      if (full.replaces_number) {
-        historyList.appendChild(
-          el(
-            "p",
-            "cert-meta",
-            "This certificate corrects " + full.replaces_number + ".",
-          ),
-        );
-      }
-      if (full.replaced_by_number) {
-        historyList.appendChild(
-          el("p", "cert-meta", "Replaced by " + full.replaced_by_number + "."),
-        );
-      }
-      const list = el("ul", "cert-history-list");
-      (full.history || []).forEach((item) =>
-        list.appendChild(el("li", null, historyText(item))),
-      );
-      if ((full.history || []).length === 0) {
-        list.appendChild(el("li", null, "No history recorded."));
-      }
-      historyList.appendChild(list);
-    } catch (error) {
-      historyList.textContent = friendlyError(error);
+    const serif = font !== "F1" && font !== "F2";
+    if (SPECIAL[code]) {
+      return SPECIAL[code][serif ? 1 : 0];
     }
-  });
-  card.appendChild(history);
-  return card;
-}
-
-/* ---------- The list ---------- */
-
-function drawCounts(counts) {
-  certCounts.textContent = "";
-  if (!counts) {
-    return;
+    // Accented letters: about the width of an "o"
+    return table[111 - 32];
   }
-  [
-    ["Valid", "badge-good"],
-    ["Draft", "badge-warn"],
-    ["Revoked", "badge-bad"],
-    ["Replaced", "badge-warn"],
-  ].forEach(([status, kind]) => {
-    certCounts.appendChild(
-      el(
-        "span",
-        "badge " + kind,
-        (counts[status] || 0) + " " + status.toLowerCase(),
-      ),
-    );
-  });
-}
 
-async function loadList(fromStart) {
-  if (fromStart) {
-    items = [];
-  }
-  moreButton.hidden = true;
-  if (fromStart) {
-    certList.textContent = "Loading...";
-  }
-  try {
-    const result = await rpc("staff_cert_list", {
-      p_search: filterSearch.value.trim() || null,
-      p_category: filterCategory.value || null,
-      p_status: filterStatus.value || null,
-      p_year: filterYear.value ? Number(filterYear.value) : null,
-      p_limit: PAGE_SIZE,
-      p_offset: items.length,
-    });
-    const page = (result && result.items) || [];
-    total = Number((result && result.total) || 0);
-    drawCounts(result && result.counts);
-    if (fromStart) {
-      certList.textContent = "";
+  function textWidth(text, font, size, spacing) {
+    const str = clean(text);
+    let total = 0;
+    for (let i = 0; i < str.length; i += 1) {
+      total += charWidth(str.charCodeAt(i), font);
     }
-    items = items.concat(page);
-    page.forEach((cert) => certList.appendChild(certCard(cert)));
-    if (items.length === 0) {
-      certList.appendChild(el("p", null, "No certificates to show."));
-    }
-    moreButton.hidden = items.length >= total;
-  } catch (error) {
-    console.error("List error:", error);
-    certList.textContent = "";
-    say(friendlyError(error));
+    return (total * size) / 1000 + (spacing || 0) * Math.max(0, str.length - 1);
   }
-}
 
-function fillFilters() {
-  const all = el("option", null, "All kinds");
-  all.value = "";
-  filterCategory.appendChild(all);
-  Object.keys(KINDS).forEach((value) => {
-    const option = el("option", null, KINDS[value].label);
-    option.value = value;
-    filterCategory.appendChild(option);
-  });
-  const anyYear = el("option", null, "All years");
-  anyYear.value = "";
-  filterYear.appendChild(anyYear);
-  const thisYear = new Date().getFullYear();
-  for (let year = thisYear + 1; year >= 2026; year -= 1) {
-    const option = el("option", null, String(year));
-    option.value = String(year);
-    filterYear.appendChild(option);
-  }
-}
-
-/* ---------- Signature and signatory settings ---------- */
-
-function loadImageFile(file) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const image = new Image();
-    image.onload = () => {
-      URL.revokeObjectURL(url);
-      resolve(image);
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(
-        new Error(
-          "This picture could not be read. Please choose a JPG or PNG photo.",
-        ),
-      );
-    };
-    image.src = url;
-  });
-}
-
-// Makes the paper pure white, cuts away the empty edges, and shrinks it.
-async function cleanSignature(file) {
-  const image = await loadImageFile(file);
-  const scale = Math.min(
-    1,
-    1600 / Math.max(image.naturalWidth, image.naturalHeight),
-  );
-  const w = Math.max(1, Math.round(image.naturalWidth * scale));
-  const h = Math.max(1, Math.round(image.naturalHeight * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = w;
-  canvas.height = h;
-  const context = canvas.getContext("2d");
-  context.fillStyle = "#ffffff";
-  context.fillRect(0, 0, w, h);
-  context.drawImage(image, 0, 0, w, h);
-  const data = context.getImageData(0, 0, w, h);
-  const px = data.data;
-  let total = 0;
-  for (let i = 0; i < px.length; i += 4) {
-    total += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-  }
-  const paper = total / (px.length / 4);
-  const cut = Math.max(90, paper - 55);
-  let minX = w;
-  let minY = h;
-  let maxX = -1;
-  let maxY = -1;
-  for (let y = 0; y < h; y += 1) {
-    for (let x = 0; x < w; x += 1) {
-      const i = (y * w + x) * 4;
-      const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-      if (lum >= cut) {
-        px[i] = 255;
-        px[i + 1] = 255;
-        px[i + 2] = 255;
+  function wrap(text, font, size, maxWidth) {
+    const words = clean(text).split(" ").filter(Boolean);
+    const lines = [];
+    let line = "";
+    words.forEach((word) => {
+      const test = line ? line + " " + word : word;
+      if (line && textWidth(test, font, size) > maxWidth) {
+        lines.push(line);
+        line = word;
       } else {
-        // Ink: make it a little darker and clearer
-        const k = Math.max(0, Math.min(1, lum / cut));
-        px[i] = Math.round(px[i] * k * 0.8);
-        px[i + 1] = Math.round(px[i + 1] * k * 0.8);
-        px[i + 2] = Math.round(px[i + 2] * k * 0.8 + 20 * (1 - k));
-        if (x < minX) minX = x;
-        if (y < minY) minY = y;
-        if (x > maxX) maxX = x;
-        if (y > maxY) maxY = y;
+        line = test;
+      }
+    });
+    if (line) {
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function longDate(dateText) {
+    if (!dateText) {
+      return "";
+    }
+    const date = new Date(String(dateText).slice(0, 10) + "T00:00:00");
+    if (Number.isNaN(date.getTime())) {
+      return String(dateText);
+    }
+    return date.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  }
+
+  function prizeText(cert) {
+    const parts = [];
+    const amount = Number(cert.prize_amount);
+    if (
+      cert.prize_amount !== null &&
+      cert.prize_amount !== undefined &&
+      amount > 0 &&
+      cert.prize_currency
+    ) {
+      const whole = Math.round(amount) === amount;
+      parts.push(
+        cert.prize_currency +
+          " " +
+          amount.toLocaleString("en-GB", {
+            minimumFractionDigits: whole ? 0 : 2,
+            maximumFractionDigits: 2,
+          }),
+      );
+    }
+    if (cert.prize_note) {
+      parts.push(String(cert.prize_note).trim());
+    }
+    return parts.join(" + ");
+  }
+
+  function verifyUrl(number) {
+    return OFFICIAL_SITE + VERIFY_PAGE + "#c=" + encodeURIComponent(number);
+  }
+
+  /* ---------- Drawing kit ---------- */
+  function kit() {
+    const out = [];
+    const f = (n) => (Math.abs(n) < 0.0005 ? "0" : n.toFixed(3));
+    const fill = (c) => f(c[0]) + " " + f(c[1]) + " " + f(c[2]) + " rg";
+    const stroke = (c) => f(c[0]) + " " + f(c[1]) + " " + f(c[2]) + " RG";
+    const K = 0.5523;
+    const api = {
+      out: out,
+      rect(x, y, w, h, color) {
+        out.push(
+          fill(color) +
+            " " +
+            f(x) +
+            " " +
+            f(y) +
+            " " +
+            f(w) +
+            " " +
+            f(h) +
+            " re f",
+        );
+      },
+      frame(x, y, w, h, color, lineWidth) {
+        out.push(
+          stroke(color) +
+            " " +
+            f(lineWidth) +
+            " w " +
+            f(x) +
+            " " +
+            f(y) +
+            " " +
+            f(w) +
+            " " +
+            f(h) +
+            " re S",
+        );
+      },
+      line(x1, y1, x2, y2, color, lineWidth) {
+        out.push(
+          stroke(color) +
+            " " +
+            f(lineWidth) +
+            " w " +
+            f(x1) +
+            " " +
+            f(y1) +
+            " m " +
+            f(x2) +
+            " " +
+            f(y2) +
+            " l S",
+        );
+      },
+      polygon(points, color, mode) {
+        let path = f(points[0][0]) + " " + f(points[0][1]) + " m";
+        for (let i = 1; i < points.length; i += 1) {
+          path += " " + f(points[i][0]) + " " + f(points[i][1]) + " l";
+        }
+        out.push(
+          (mode === "S" ? stroke(color) + " 0.8 w " : fill(color) + " ") +
+            path +
+            " h " +
+            (mode || "f"),
+        );
+      },
+      circle(cx, cy, r, color, mode, lineWidth) {
+        const k = r * K;
+        const path =
+          f(cx + r) +
+          " " +
+          f(cy) +
+          " m " +
+          f(cx + r) +
+          " " +
+          f(cy + k) +
+          " " +
+          f(cx + k) +
+          " " +
+          f(cy + r) +
+          " " +
+          f(cx) +
+          " " +
+          f(cy + r) +
+          " c " +
+          f(cx - k) +
+          " " +
+          f(cy + r) +
+          " " +
+          f(cx - r) +
+          " " +
+          f(cy + k) +
+          " " +
+          f(cx - r) +
+          " " +
+          f(cy) +
+          " c " +
+          f(cx - r) +
+          " " +
+          f(cy - k) +
+          " " +
+          f(cx - k) +
+          " " +
+          f(cy - r) +
+          " " +
+          f(cx) +
+          " " +
+          f(cy - r) +
+          " c " +
+          f(cx + k) +
+          " " +
+          f(cy - r) +
+          " " +
+          f(cx + r) +
+          " " +
+          f(cy - k) +
+          " " +
+          f(cx + r) +
+          " " +
+          f(cy) +
+          " c";
+        if (mode === "S") {
+          out.push(
+            stroke(color) + " " + f(lineWidth || 1) + " w " + path + " S",
+          );
+        } else {
+          out.push(fill(color) + " " + path + " f");
+        }
+      },
+      text(x, y, str, font, size, color, spacing) {
+        out.push(
+          "BT " +
+            fill(color) +
+            " /" +
+            font +
+            " " +
+            f(size) +
+            " Tf " +
+            f(spacing || 0) +
+            " Tc " +
+            f(x) +
+            " " +
+            f(y) +
+            " Td (" +
+            escapePdf(clean(str)) +
+            ") Tj ET",
+        );
+      },
+      centered(y, str, font, size, color, centerX, spacing) {
+        const w = textWidth(str, font, size, spacing);
+        api.text(centerX - w / 2, y, str, font, size, color, spacing);
+        return w;
+      },
+      rotatedText(x, y, angleDeg, str, font, size, color) {
+        const a = (angleDeg * Math.PI) / 180;
+        const c = Math.cos(a);
+        const s = Math.sin(a);
+        out.push(
+          "BT " +
+            fill(color) +
+            " /" +
+            font +
+            " " +
+            f(size) +
+            " Tf 0 Tc " +
+            f(c) +
+            " " +
+            f(s) +
+            " " +
+            f(-s) +
+            " " +
+            f(c) +
+            " " +
+            f(x) +
+            " " +
+            f(y) +
+            " Tm (" +
+            escapePdf(clean(str)) +
+            ") Tj ET",
+        );
+      },
+      image(name, x, y, w, h) {
+        out.push(
+          "q " +
+            f(w) +
+            " 0 0 " +
+            f(h) +
+            " " +
+            f(x) +
+            " " +
+            f(y) +
+            " cm /" +
+            name +
+            " Do Q",
+        );
+      },
+      qr(url, x, y, size) {
+        if (!url || typeof A1Qr === "undefined") {
+          return false;
+        }
+        try {
+          const qr = A1Qr.make(url, "M");
+          const quiet = 4;
+          api.rect(x, y, size, size, WHITE);
+          const cell = (size - quiet * 2) / qr.size;
+          let path = "";
+          for (let row = 0; row < qr.size; row += 1) {
+            let col = 0;
+            while (col < qr.size) {
+              if (qr.isDark(col, row)) {
+                let end = col;
+                while (end + 1 < qr.size && qr.isDark(end + 1, row)) {
+                  end += 1;
+                }
+                path +=
+                  f(x + quiet + col * cell) +
+                  " " +
+                  f(y + size - quiet - (row + 1) * cell) +
+                  " " +
+                  f((end - col + 1) * cell + 0.02) +
+                  " " +
+                  f(cell + 0.02) +
+                  " re\n";
+                col = end + 1;
+              } else {
+                col += 1;
+              }
+            }
+          }
+          out.push(fill(BLACK) + "\n" + path + "f");
+          return true;
+        } catch (error) {
+          return false;
+        }
+      },
+    };
+    return api;
+  }
+
+  /* ---------- The seal (drawn, not a picture) ---------- */
+  function star(k, cx, cy, outer, color) {
+    const points = [];
+    for (let i = 0; i < 10; i += 1) {
+      const r = i % 2 === 0 ? outer : outer * 0.42;
+      const a = Math.PI / 2 + (i * Math.PI) / 5;
+      points.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    k.polygon(points, color);
+  }
+
+  function arcText(k, cx, cy, radius, str, font, size, color, top) {
+    const text = clean(str);
+    const gap = 0.6;
+    const widths = [];
+    let total = 0;
+    for (let i = 0; i < text.length; i += 1) {
+      const w = (charWidth(text.charCodeAt(i), font) * size) / 1000 + gap;
+      widths.push(w);
+      total += w;
+    }
+    const totalAngle = total / radius; // radians
+    let angle = top
+      ? Math.PI / 2 + totalAngle / 2
+      : (3 * Math.PI) / 2 - totalAngle / 2;
+    for (let i = 0; i < text.length; i += 1) {
+      const step = widths[i] / radius;
+      const mid = top ? angle - step / 2 : angle + step / 2;
+      const rot = top ? mid - Math.PI / 2 : mid + Math.PI / 2;
+      const half = (widths[i] - gap) / 2;
+      const px = cx + radius * Math.cos(mid) - half * Math.cos(rot);
+      const py = cy + radius * Math.sin(mid) - half * Math.sin(rot);
+      if (text[i] !== " ") {
+        k.rotatedText(
+          px,
+          py,
+          (rot * 180) / Math.PI,
+          text[i],
+          font,
+          size,
+          color,
+        );
+      }
+      angle = top ? angle - step : angle + step;
+    }
+  }
+
+  function seal(k, cx, cy, award) {
+    // Ribbon tails behind the seal
+    k.polygon(
+      [
+        [cx - 30, cy - 18],
+        [cx - 16, cy - 24],
+        [cx - 26, cy - 72],
+        [cx - 33, cy - 62],
+        [cx - 42, cy - 66],
+      ],
+      GOLD_DARK,
+    );
+    k.polygon(
+      [
+        [cx + 30, cy - 18],
+        [cx + 16, cy - 24],
+        [cx + 26, cy - 72],
+        [cx + 33, cy - 62],
+        [cx + 42, cy - 66],
+      ],
+      GOLD_DARK,
+    );
+
+    // Gold rosette edge
+    const points = [];
+    const teeth = 44;
+    for (let i = 0; i < teeth * 2; i += 1) {
+      const r = i % 2 === 0 ? 47 : 43.5;
+      const a = (i * Math.PI) / teeth;
+      points.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    k.polygon(points, GOLD);
+    k.circle(cx, cy, 41.5, NAVY);
+    k.circle(cx, cy, 39.5, GOLD_LIGHT, "S", 0.8);
+    k.circle(cx, cy, 27.5, GOLD_LIGHT, "S", 0.8);
+
+    arcText(
+      k,
+      cx,
+      cy,
+      31.2,
+      "AWAN KITCHEN AND CATERING",
+      "F2",
+      5.6,
+      WHITE,
+      true,
+    );
+    arcText(k, cx, cy, 36.6, "SERVICES", "F2", 5.6, WHITE, false);
+    star(k, cx - 25.5, cy - 13.5, 2.4, GOLD_LIGHT);
+    star(k, cx + 25.5, cy - 13.5, 2.4, GOLD_LIGHT);
+
+    k.centered(cy - 4, "A1", "F6", 22, GOLD_LIGHT, cx);
+    k.centered(cy - 14.5, "KITCHEN", "F2", 6.2, WHITE, cx, 1.2);
+    star(k, cx, cy + 19, 3.2, GOLD_LIGHT);
+
+    // Award banner
+    if (award) {
+      const label = clean(award).toUpperCase();
+      let size = 8.5;
+      while (size > 6 && textWidth(label, "F2", size, 0.8) > 150) {
+        size -= 0.25;
+      }
+      const w = Math.max(84, textWidth(label, "F2", size, 0.8) + 30);
+      const y = cy - 60;
+      k.polygon(
+        [
+          [cx - w / 2 - 8, y - 1],
+          [cx - w / 2, y + 8],
+          [cx - w / 2 - 8, y + 17],
+          [cx + w / 2 + 8, y + 17],
+          [cx + w / 2, y + 8],
+          [cx + w / 2 + 8, y - 1],
+        ],
+        NAVY,
+      );
+      k.rect(cx - w / 2, y + 1.2, w, 0.8, GOLD);
+      k.rect(cx - w / 2, y + 14, w, 0.8, GOLD);
+      k.centered(y + 5, label, "F2", size, WHITE, cx, 0.8);
+    }
+  }
+
+  /* ---------- The certificate page ---------- */
+  function drawCertificate(cert, opts) {
+    const W = 841.89;
+    const H = 595.28;
+    const k = kit();
+    const cx = W / 2;
+    const status = cert.status || "Draft";
+    const issued = status !== "Draft" && cert.certificate_number;
+
+    // Frame
+    k.rect(0, 0, W, H, WHITE);
+    k.frame(14, 14, W - 28, H - 28, NAVY, 7);
+    k.frame(25, 25, W - 50, H - 50, GOLD, 1.6);
+    k.frame(29.5, 29.5, W - 59, H - 59, GOLD, 0.5);
+    [
+      [36, 36, 1, 1],
+      [W - 36, 36, -1, 1],
+    ].forEach(([x, y, sx, sy]) => {
+      k.line(x, y, x + 26 * sx, y, GOLD, 1.4);
+      k.line(x, y, x, y + 26 * sy, GOLD, 1.4);
+      k.polygon(
+        [
+          [x + 6 * sx, y + 3 * sy],
+          [x + 9 * sx, y + 6 * sy],
+          [x + 6 * sx, y + 9 * sy],
+          [x + 3 * sx, y + 6 * sy],
+        ],
+        GOLD,
+      );
+    });
+
+    // Watermark for anything that is not a valid certificate
+    const mark =
+      status === "Draft"
+        ? "DRAFT - NOT VALID"
+        : status === "Revoked"
+          ? "REVOKED - NOT VALID"
+          : status === "Replaced"
+            ? "REPLACED - NOT VALID"
+            : "";
+    if (mark) {
+      const size = 58;
+      const w = textWidth(mark, "F2", size);
+      const a = (24 * Math.PI) / 180;
+      k.rotatedText(
+        cx - (w / 2) * Math.cos(a),
+        H / 2 - 30 - (w / 2) * Math.sin(a),
+        24,
+        mark,
+        "F2",
+        size,
+        MARK,
+      );
+    }
+
+    // Header band with logo
+    const bandH = 74;
+    const bandY = H - 31 - bandH;
+    k.rect(31, bandY, W - 62, bandH, NAVY);
+    k.rect(31, bandY - 3, W - 62, 3, GOLD);
+    if (opts.hasLogo) {
+      const lw = 200;
+      const lh = lw / opts.logoRatio;
+      k.image("Im1", cx - lw / 2, bandY + (bandH - lh) / 2, lw, lh);
+    } else {
+      k.centered(bandY + 28, "A1 KITCHEN", "F2", 26, WHITE, cx, 2);
+    }
+
+    // Title
+    let y = bandY - 46;
+    const title = clean(
+      cert.title || CATEGORIES[cert.category].title,
+    ).toUpperCase();
+    let titleSize = 30;
+    while (titleSize > 18 && textWidth(title, "F6", titleSize, 2.4) > 640) {
+      titleSize -= 1;
+    }
+    k.centered(y, title, "F6", titleSize, NAVY, cx, 2.4);
+    y -= 16;
+    k.line(cx - 120, y, cx - 10, y, GOLD, 1);
+    k.line(cx + 10, y, cx + 120, y, GOLD, 1);
+    k.polygon(
+      [
+        [cx, y + 4],
+        [cx + 4, y],
+        [cx, y - 4],
+        [cx - 4, y],
+      ],
+      GOLD,
+    );
+
+    y -= 26;
+    k.centered(
+      y,
+      "This certificate is proudly presented to",
+      "F5",
+      14,
+      GREY,
+      cx,
+    );
+
+    // Name: the most prominent line
+    y -= 50;
+    const name = clean(cert.recipient_name);
+    let nameSize = 46;
+    while (nameSize > 18 && textWidth(name, "F7", nameSize) > 620) {
+      nameSize -= 1;
+    }
+    const nameW = k.centered(y, name, "F7", nameSize, BLUE_DARK, cx);
+    y -= 12;
+    const ruleW = Math.min(660, Math.max(280, nameW + 60));
+    k.line(cx - ruleW / 2, y, cx + ruleW / 2, y, GOLD, 1.3);
+
+    // Statement and programme
+    y -= 26;
+    wrap(cert.statement, "F5", 15, 640)
+      .slice(0, 2)
+      .forEach((lineText) => {
+        k.centered(y, lineText, "F5", 15, GREY, cx);
+        y -= 19;
+      });
+    y -= 9;
+    let progSize = 23;
+    let progLines = wrap(cert.programme_name, "F6", progSize, 660);
+    while (progLines.length > 2 && progSize > 16) {
+      progSize -= 1;
+      progLines = wrap(cert.programme_name, "F6", progSize, 660);
+    }
+    progLines.slice(0, 2).forEach((lineText) => {
+      k.centered(y, lineText, "F6", progSize, NAVY, cx);
+      y -= progSize + 4;
+    });
+
+    // Date and place
+    y -= 4;
+    const when = [
+      longDate(cert.achievement_date),
+      cert.location ? clean(cert.location) : "",
+    ]
+      .filter(Boolean)
+      .join("  \x95  ");
+    if (when) {
+      k.centered(y, when, "F1", 11.5, GREY, cx);
+      y -= 18;
+    }
+    const prize =
+      CATEGORIES[cert.category] && CATEGORIES[cert.category].prize
+        ? prizeText(cert)
+        : "";
+    if (prize) {
+      k.centered(y, "Prize: " + prize, "F2", 12.5, GOLD_DARK, cx);
+    }
+
+    // Seal in the middle at the bottom
+    seal(k, cx, 140, cert.award);
+
+    // Signature block (left)
+    const sigX = 92;
+    const sigW = 210;
+    const sigLineY = 124;
+    if (opts.hasSignature) {
+      let sh = 54;
+      let sw = sh * opts.signatureRatio;
+      if (sw > sigW - 20) {
+        sw = sigW - 20;
+        sh = sw / opts.signatureRatio;
+      }
+      k.image("Im2", sigX + (sigW - sw) / 2, sigLineY + 3, sw, sh);
+    }
+    k.line(sigX, sigLineY, sigX + sigW, sigLineY, NAVY, 0.9);
+    const scx = sigX + sigW / 2;
+    // An issued certificate keeps the signatory details it was issued with
+    const snapshot = Boolean(cert.signatory_name);
+    const signerName = snapshot
+      ? cert.signatory_name
+      : opts.signatoryName || "Alpha Kpanda";
+    const signerTitle = snapshot
+      ? cert.signatory_honorific
+      : opts.signatoryHonorific;
+    const signer = [signerTitle, signerName].filter(Boolean).join(" ");
+    const positions = snapshot
+      ? cert.signatory_titles || ""
+      : opts.signatoryTitles || "Founder & Owner | Head Chef";
+    k.centered(sigLineY - 15, signer, "F2", 11.5, NAVY, scx);
+    k.centered(sigLineY - 28, positions, "F1", 9.5, GREY, scx);
+    k.centered(
+      sigLineY - 40,
+      ORGANISATION + " (" + BRAND + ")",
+      "F1",
+      7.8,
+      GREY,
+      scx,
+    );
+
+    // QR code (right)
+    const qrSize = 84;
+    const qrX = W - 92 - qrSize - 26;
+    const qrY = 102;
+    const qcx = qrX + qrSize / 2;
+    k.rect(qrX - 3, qrY - 3, qrSize + 6, qrSize + 6, GOLD);
+    k.rect(qrX - 2, qrY - 2, qrSize + 4, qrSize + 4, WHITE);
+    let drawn = false;
+    if (issued) {
+      drawn = k.qr(verifyUrl(cert.certificate_number), qrX, qrY, qrSize);
+    }
+    if (!drawn) {
+      k.rect(qrX, qrY, qrSize, qrSize, SOFT);
+      k.centered(qrY + 46, "QR CODE", "F2", 9, GREY, qcx);
+      k.centered(
+        qrY + 33,
+        issued ? "use the link" : "added when",
+        "F1",
+        8,
+        GREY,
+        qcx,
+      );
+      k.centered(qrY + 23, issued ? "below" : "issued", "F1", 8, GREY, qcx);
+    }
+    k.centered(qrY - 13, "Scan to verify", "F2", 8.5, NAVY, qcx);
+    k.centered(
+      qrY - 26,
+      issued ? cert.certificate_number : "CERT-DRAFT",
+      "F3",
+      10,
+      NAVY,
+      qcx,
+    );
+
+    // Footer: who issued it, and the check link
+    const links = [];
+    k.line(110, 64, W - 110, 64, GOLD, 0.6);
+    k.centered(
+      50,
+      "Issued by " +
+        ORGANISATION +
+        " (" +
+        BRAND +
+        "), Freetown, Sierra Leone   \x95   Issued on " +
+        (issued ? longDate(cert.issue_date) : "(date of issue)"),
+      "F1",
+      8.5,
+      GREY,
+      cx,
+    );
+    const label = "Verify online:";
+    const link = issued
+      ? verifyUrl(cert.certificate_number).replace("https://", "")
+      : OFFICIAL_SITE.replace("https://", "") +
+        VERIFY_PAGE +
+        "  (the full link is added when issued)";
+    const labelW = textWidth(label, "F1", 9) + 5;
+    const linkW = textWidth(link, "F2", 9);
+    const startX = cx - (labelW + linkW) / 2;
+    k.text(startX, 36, label, "F1", 9, GREY);
+    k.text(startX + labelW, 36, link, "F2", 9, BLUE_DARK);
+    if (issued) {
+      k.line(
+        startX + labelW,
+        34.4,
+        startX + labelW + linkW,
+        34.4,
+        BLUE_DARK,
+        0.5,
+      );
+      links.push({
+        rect: [startX + labelW, 32, startX + labelW + linkW, 46],
+        url: verifyUrl(cert.certificate_number),
+      });
+      if (drawn) {
+        links.push({
+          rect: [qrX, qrY, qrX + qrSize, qrY + qrSize],
+          url: verifyUrl(cert.certificate_number),
+        });
       }
     }
+    return { content: k.out.join("\n"), links: links };
   }
-  if (maxX < 0) {
-    throw new Error(
-      "No signature was found in this picture. Please use a clearer photo.",
+
+  /* ---------- Appreciation certificate: extra colours and drawing tools ---------- */
+  const CREAM = [1, 0.982, 0.94];
+  const NAVY_SOFT = [0.09, 0.2, 0.34];
+
+  CATEGORIES.customer_appreciation = {
+    label: "Customer Appreciation",
+    title: "Certificate of Appreciation",
+    statement:
+      "in appreciation of your loyalty and support to A1 Kitchen throughout " +
+      new Date().getFullYear() +
+      ". We wish you a happy and prosperous " +
+      (new Date().getFullYear() + 1) +
+      " and look forward to serving you again.",
+    programmeLabel: "Appreciation name",
+    award: "none",
+    prize: false,
+  };
+
+  function num(n) {
+    return Math.abs(n) < 0.0005 ? "0" : n.toFixed(3);
+  }
+
+  function fillColor(c) {
+    return num(c[0]) + " " + num(c[1]) + " " + num(c[2]) + " rg";
+  }
+
+  function circlePath(cx, cy, r) {
+    const k = r * 0.5523;
+    return [
+      num(cx + r),
+      num(cy),
+      "m",
+      num(cx + r),
+      num(cy + k),
+      num(cx + k),
+      num(cy + r),
+      num(cx),
+      num(cy + r),
+      "c",
+      num(cx - k),
+      num(cy + r),
+      num(cx - r),
+      num(cy + k),
+      num(cx - r),
+      num(cy),
+      "c",
+      num(cx - r),
+      num(cy - k),
+      num(cx - k),
+      num(cy - r),
+      num(cx),
+      num(cy - r),
+      "c",
+      num(cx + k),
+      num(cy - r),
+      num(cx + r),
+      num(cy - k),
+      num(cx + r),
+      num(cy),
+      "c",
+    ].join(" ");
+  }
+
+  // A picture cut into a circle (the customer's photo)
+  function circleImage(k, name, cx, cy, r) {
+    k.out.push(
+      "q " +
+        circlePath(cx, cy, r) +
+        " W n " +
+        num(2 * r) +
+        " 0 0 " +
+        num(2 * r) +
+        " " +
+        num(cx - r) +
+        " " +
+        num(cy - r) +
+        " cm /" +
+        name +
+        " Do Q",
     );
   }
-  context.putImageData(data, 0, 0);
-  const pad = Math.round(Math.max(maxX - minX, maxY - minY) * 0.04) + 4;
-  minX = Math.max(0, minX - pad);
-  minY = Math.max(0, minY - pad);
-  maxX = Math.min(w - 1, maxX + pad);
-  maxY = Math.min(h - 1, maxY + pad);
-  const cw = maxX - minX + 1;
-  const ch = maxY - minY + 1;
-  const outScale = Math.min(1, 900 / cw, 320 / ch);
-  const out = document.createElement("canvas");
-  out.width = Math.max(1, Math.round(cw * outScale));
-  out.height = Math.max(1, Math.round(ch * outScale));
-  const outContext = out.getContext("2d");
-  outContext.fillStyle = "#ffffff";
-  outContext.fillRect(0, 0, out.width, out.height);
-  outContext.drawImage(canvas, minX, minY, cw, ch, 0, 0, out.width, out.height);
-  let result = "";
-  for (const quality of [0.92, 0.85, 0.75, 0.65]) {
-    result = out.toDataURL("image/jpeg", quality);
-    if (result.length <= MAX_SIGNATURE_CHARS) {
-      break;
-    }
-  }
-  if (result.length > MAX_SIGNATURE_CHARS) {
-    throw new Error("This picture is too large. Please use a smaller photo.");
-  }
-  return result;
-}
 
-function drawSettings() {
-  settingsBox.textContent = "";
-  const s = settings || {};
-  settingsBox.appendChild(
-    el(
-      "p",
-      "field-help",
-      "These details are printed in the signature area of every new certificate. Certificates that were already issued keep the name and positions they were issued with.",
-    ),
-  );
-  const honorific = textInput("set-honorific", s.signatory_honorific, 20);
-  honorific.setAttribute("list", "honorific-options");
-  if (!document.getElementById("honorific-options")) {
-    const options = el("datalist");
-    options.id = "honorific-options";
-    [
-      "Mr.",
-      "Mrs.",
-      "Miss",
-      "Ms.",
-      "Dr.",
-      "Prof.",
-      "Chef",
-      "Alhaji",
-      "Hajia",
-      "Rev.",
-      "Hon.",
-    ].forEach((value) => {
-      const option = el("option");
-      option.value = value;
-      options.appendChild(option);
+  // A picture whose white background disappears into the paper
+  function blendImage(k, name, x, y, w, h) {
+    k.out.push(
+      "q /GS1 gs " +
+        num(w) +
+        " 0 0 " +
+        num(h) +
+        " " +
+        num(x) +
+        " " +
+        num(y) +
+        " cm /" +
+        name +
+        " Do Q",
+    );
+  }
+
+  // Text filled with a colour blend from top to bottom (like polished gold)
+  function gradientText(k, x, y, str, font, size, width, stops) {
+    const top = y + size * 0.8;
+    const bottom = y - size * 0.28;
+    const bands = 28;
+    const step = (top - bottom) / bands;
+    const parts = [
+      "q BT /" +
+        font +
+        " " +
+        num(size) +
+        " Tf 7 Tr " +
+        num(x) +
+        " " +
+        num(y) +
+        " Td (" +
+        escapePdf(clean(str)) +
+        ") Tj ET",
+    ];
+    for (let i = 0; i < bands; i += 1) {
+      const t = (i + 0.5) / bands;
+      const pos = t * (stops.length - 1);
+      const a = stops[Math.floor(pos)];
+      const b = stops[Math.min(stops.length - 1, Math.floor(pos) + 1)];
+      const m = pos - Math.floor(pos);
+      const c = [0, 1, 2].map((n) => a[n] + (b[n] - a[n]) * m);
+      parts.push(
+        fillColor(c) +
+          " " +
+          num(x - 2) +
+          " " +
+          num(top - (i + 1) * step) +
+          " " +
+          num(width + 4) +
+          " " +
+          num(step + 0.4) +
+          " re f",
+      );
+    }
+    parts.push("Q");
+    k.out.push(parts.join("\n"));
+  }
+
+  /* ---------- Customer appreciation certificate (with photo) ---------- */
+  const KEY_WORDS = {
+    loyalty: true,
+    support: true,
+    happy: true,
+    prosperous: true,
+  };
+
+  // Splits the wording into words, each with its own font and colour
+  function styledWords(text, size) {
+    const words = clean(text).split(" ").filter(Boolean);
+    return words.map((word, index) => {
+      const bare = word.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
+      const next = (words[index + 1] || "")
+        .replace(/[^A-Za-z]/g, "")
+        .toLowerCase();
+      const prev = (words[index - 1] || "")
+        .replace(/[^A-Za-z0-9]/g, "")
+        .toLowerCase();
+      let style = { font: "F5", color: GREY, size: size };
+      if (KEY_WORDS[bare]) {
+        style = { font: "F7", color: BLUE_DARK, size: size + 0.5 };
+      } else if (/^\d{4}$/.test(bare)) {
+        style = { font: "F6", color: GOLD_DARK, size: size + 1.5 };
+      } else if (
+        (bare === "a1" && next === "kitchen") ||
+        (bare === "kitchen" && prev === "a1")
+      ) {
+        style = { font: "F6", color: NAVY, size: size + 0.5 };
+      }
+      return {
+        text: word,
+        font: style.font,
+        color: style.color,
+        size: style.size,
+      };
     });
-    document.body.appendChild(options);
   }
-  const name = textInput("set-name", s.signatory_name, 80);
-  const titles = textInput("set-titles", s.signatory_titles, 100);
-  const printedAs = el("p", "cert-meta");
-  function showPrintedAs() {
-    printedAs.textContent = "";
-    printedAs.appendChild(el("strong", null, "Printed on certificates as: "));
-    printedAs.appendChild(
-      document.createTextNode(
-        [honorific.value.trim(), name.value.trim()].filter(Boolean).join(" ") +
-          "  |  " +
-          titles.value.trim(),
-      ),
+
+  function wordWidth(word) {
+    return textWidth(word.text, word.font, word.size);
+  }
+
+  function spaceWidth(size) {
+    return (250 * size) / 1000;
+  }
+
+  function styledLines(words, maxWidth) {
+    const lines = [];
+    let line = [];
+    let width = 0;
+    words.forEach((word) => {
+      const w = wordWidth(word);
+      const extra = line.length ? spaceWidth(word.size) : 0;
+      if (line.length && width + extra + w > maxWidth) {
+        lines.push({ words: line, width: width });
+        line = [word];
+        width = w;
+      } else {
+        line.push(word);
+        width += extra + w;
+      }
+    });
+    if (line.length) {
+      lines.push({ words: line, width: width });
+    }
+    return lines;
+  }
+
+  function drawStyledLine(k, line, centerX, y) {
+    let x = centerX - line.width / 2;
+    line.words.forEach((word, index) => {
+      if (index > 0) {
+        x += spaceWidth(word.size);
+      }
+      k.text(x, y, word.text, word.font, word.size, word.color);
+      x += wordWidth(word);
+    });
+  }
+
+  function diamond(k, x, y, r, color) {
+    k.polygon(
+      [
+        [x, y + r],
+        [x + r, y],
+        [x, y - r],
+        [x - r, y],
+      ],
+      color,
     );
   }
-  [honorific, name, titles].forEach((input) =>
-    input.addEventListener("input", showPrintedAs),
-  );
-  showPrintedAs();
-  settingsBox.append(
-    field(
-      "Title (optional)",
-      honorific,
-      "Printed before the name, for example Mr., Mrs., Miss, Dr. or Chef. Leave it empty for no title.",
-    ),
-    field("Full name of the person who signs *", name),
-    field("Positions *", titles, "For example: Founder & Owner | Head Chef"),
-    printedAs,
-  );
 
-  const sigBox = el("div", "photo-box");
-  sigBox.appendChild(el("h4", null, "Signature picture"));
-  sigBox.appendChild(
-    el(
-      "p",
-      "field-help",
-      "Only upload the real signature of the person named above, with their permission. Sign on clean white paper with a dark pen and take a photo from straight above. The page makes the paper white and cuts away the empty edges. If there is no signature picture, the line is left empty so the certificate can be signed by hand.",
-    ),
-  );
-  const current = el("img", "signature-preview");
-  current.alt = "Current signature";
-  const status = el("p", "cert-meta");
-  if (s.signature_image) {
-    current.src = s.signature_image;
-    status.textContent = "A signature picture is saved.";
-  } else {
-    current.hidden = true;
-    status.textContent =
-      "No signature picture yet. The signature line is left empty.";
+  function initials(name) {
+    const parts = clean(name).split(" ").filter(Boolean);
+    if (!parts.length) {
+      return "A1";
+    }
+    return (
+      parts[0].charAt(0) +
+      (parts.length > 1 ? parts[parts.length - 1].charAt(0) : "")
+    ).toUpperCase();
   }
-  const file = el("input");
-  file.id = "set-signature";
-  file.type = "file";
-  file.accept = "image/*";
-  const fileLabel = el("label", null, "Choose a new signature photo");
-  fileLabel.htmlFor = file.id;
-  let newSignature = null;
-  let removeSignature = false;
 
-  const message = el("p", "success-message");
-  message.setAttribute("role", "status");
-  message.setAttribute("aria-live", "polite");
+  function drawAppreciation(cert, opts) {
+    const W = 841.89;
+    const H = 595.28;
+    const k = kit();
+    const status = cert.status || "Draft";
+    const issued = status !== "Draft" && cert.certificate_number;
+    const yearMatch = String(cert.programme_name || "").match(/(\d{4})/);
+    const year = yearMatch
+      ? yearMatch[1]
+      : String(cert.achievement_date || new Date().getFullYear()).slice(0, 4);
 
-  file.addEventListener("change", async () => {
-    const picked = (file.files || [])[0];
-    newSignature = null;
-    if (!picked) {
-      return;
+    // Page, frames and cream paper
+    k.rect(0, 0, W, H, WHITE);
+    k.rect(31, 31, W - 62, H - 62, CREAM);
+    k.frame(14, 14, W - 28, H - 28, NAVY, 7);
+    k.frame(25, 25, W - 50, H - 50, GOLD, 1.6);
+    k.frame(29.5, 29.5, W - 59, H - 59, GOLD, 0.5);
+
+    // Left panel in navy with a gold edge
+    const panelX = 31;
+    const panelW = 246;
+    const panelCx = panelX + panelW / 2;
+    k.rect(panelX, 31, panelW, H - 62, NAVY);
+    k.rect(panelX + 10, 41, panelW - 20, H - 82, NAVY_SOFT);
+    k.frame(panelX + 10, 41, panelW - 20, H - 82, GOLD, 0.6);
+    k.rect(panelX + panelW, 31, 4, H - 62, GOLD);
+    k.rect(panelX + panelW + 6, 31, 1, H - 62, GOLD);
+
+    // Logo at the top of the panel
+    if (opts.hasLogo) {
+      const lw = 190;
+      const lh = lw / opts.logoRatio;
+      k.rect(panelCx - lw / 2 - 4, H - 64 - lh, lw + 8, lh + 8, NAVY);
+      k.image("Im1", panelCx - lw / 2, H - 60 - lh, lw, lh);
+    } else {
+      k.centered(H - 100, "A1 KITCHEN", "F2", 24, WHITE, panelCx, 2);
     }
-    message.textContent = "Preparing the signature...";
-    try {
-      newSignature = await cleanSignature(picked);
-      removeSignature = false;
-      current.src = newSignature;
-      current.hidden = false;
-      status.textContent =
-        "New signature ready. Press Save settings to keep it.";
-      message.textContent = "";
-    } catch (error) {
-      message.textContent = friendlyError(error);
-    }
-  });
 
-  const remove = el("button", "button button-danger", "Remove signature");
-  remove.type = "button";
-  remove.hidden = !s.signature_image;
-  remove.addEventListener("click", () => {
-    if (
-      !window.confirm(
-        "Remove the signature picture? New certificates will have an empty signature line.",
-      )
+    // Photo in a round gold frame
+    const pcy = 318;
+    const pr = 80;
+    k.circle(panelCx, pcy, pr + 11, GOLD);
+    k.circle(panelCx, pcy, pr + 7.5, GOLD_LIGHT, "S", 1);
+    k.circle(panelCx, pcy, pr + 4, WHITE);
+    if (opts.hasPhoto) {
+      circleImage(k, "Im3", panelCx, pcy, pr);
+    } else {
+      k.circle(panelCx, pcy, pr, BLUE_DARK);
+      k.centered(
+        pcy - 18,
+        initials(cert.recipient_name),
+        "F6",
+        52,
+        GOLD_LIGHT,
+        panelCx,
+      );
+    }
+    [0, 1, 2, 3, 4].forEach((i) => {
+      const a = Math.PI / 2 + ((i - 2) * Math.PI) / 9;
+      star(
+        k,
+        panelCx + (pr + 21) * Math.cos(a),
+        pcy + (pr + 21) * Math.sin(a),
+        i === 2 ? 5 : 3.4,
+        GOLD_LIGHT,
+      );
+    });
+
+    // "Valued customer" ribbon
+    const ry = 206;
+    const rw = 178;
+    k.polygon(
+      [
+        [panelCx - rw / 2 - 12, ry - 2],
+        [panelCx - rw / 2 - 2, ry + 9],
+        [panelCx - rw / 2 - 12, ry + 20],
+        [panelCx + rw / 2 + 12, ry + 20],
+        [panelCx + rw / 2 + 2, ry + 9],
+        [panelCx + rw / 2 + 12, ry - 2],
+      ],
+      GOLD,
+    );
+    k.rect(panelCx - rw / 2, ry, rw, 18, NAVY);
+    k.rect(panelCx - rw / 2, ry + 2, rw, 0.7, GOLD_LIGHT);
+    k.rect(panelCx - rw / 2, ry + 15.3, rw, 0.7, GOLD_LIGHT);
+    k.centered(
+      ry + 5.5,
+      cert.recipient_kind === "organisation"
+        ? "VALUED PARTNER"
+        : "VALUED CUSTOMER",
+      "F2",
+      10,
+      GOLD_LIGHT,
+      panelCx,
+      2.2,
+    );
+
+    // The year, big and golden
+    k.centered(138, year, "F6", 50, GOLD_LIGHT, panelCx, 3);
+    k.line(panelCx - 70, 124, panelCx - 12, 124, GOLD, 0.8);
+    k.line(panelCx + 12, 124, panelCx + 70, 124, GOLD, 0.8);
+    diamond(k, panelCx, 124, 3.5, GOLD);
+    k.centered(104, "THANK YOU", "F2", 11, WHITE, panelCx, 3.5);
+    k.centered(
+      88,
+      "for being part of A1 Kitchen",
+      "F5",
+      10.5,
+      GOLD_LIGHT,
+      panelCx,
+    );
+    k.centered(56, ORGANISATION, "F1", 7.2, [0.75, 0.8, 0.88], panelCx);
+
+    // Right side
+    const left = panelX + panelW + 14;
+    const right = W - 31;
+    const rx = (left + right) / 2;
+
+    // Little festive stars in the corners
+    [
+      [right - 30, H - 52, 4.5, GOLD],
+      [right - 52, H - 66, 2.6, GOLD_LIGHT],
+      [right - 22, H - 78, 2.2, GOLD_DARK],
+      [left + 22, H - 54, 3, GOLD],
+      [left + 40, H - 68, 2, GOLD_DARK],
+    ].forEach(([x, y, r, c]) => star(k, x, y, r, c));
+
+    // Watermark when not valid
+    const mark =
+      status === "Draft"
+        ? "DRAFT - NOT VALID"
+        : status === "Revoked"
+          ? "REVOKED - NOT VALID"
+          : status === "Replaced"
+            ? "REPLACED - NOT VALID"
+            : "";
+    if (mark) {
+      const size = 50;
+      const w = textWidth(mark, "F2", size);
+      const a = (22 * Math.PI) / 180;
+      k.rotatedText(
+        rx - (w / 2) * Math.cos(a),
+        H / 2 - 10 - (w / 2) * Math.sin(a),
+        22,
+        mark,
+        "F2",
+        size,
+        MARK,
+      );
+    }
+
+    // Title
+    k.centered(482, "CERTIFICATE", "F6", 42, NAVY, rx, 7);
+    k.line(rx - 190, 458, rx - 112, 458, GOLD, 1);
+    k.line(rx + 112, 458, rx + 190, 458, GOLD, 1);
+    k.centered(453, "OF APPRECIATION", "F2", 14, GOLD_DARK, rx, 5);
+    diamond(k, rx, 436, 4, GOLD);
+    k.line(rx - 60, 436, rx - 9, 436, GOLD, 0.7);
+    k.line(rx + 9, 436, rx + 60, 436, GOLD, 0.7);
+
+    k.centered(
+      408,
+      "This certificate is proudly presented to",
+      "F5",
+      14,
+      GREY,
+      rx,
+    );
+
+    // Name (a long name, like an organisation's, goes on two lines)
+    const name = clean(cert.recipient_name);
+    const nameGold = [
+      [0.98, 0.86, 0.45],
+      [0.85, 0.6, 0.1],
+      [0.62, 0.4, 0.02],
+      [0.86, 0.64, 0.16],
+      [0.55, 0.33, 0.0],
+    ];
+    let nameSize = 42;
+    while (nameSize > 22 && textWidth(name, "F7", nameSize) > 470) {
+      nameSize -= 1;
+    }
+    let nameLines = [name];
+    let nameY = 360;
+    if (textWidth(name, "F7", nameSize) > 470) {
+      // Split the words into two lines of nearly the same length
+      const words = name.split(" ");
+      let best = [name, ""];
+      let bestWidth = Infinity;
+      for (let i = 1; i < words.length; i += 1) {
+        const first = words.slice(0, i).join(" ");
+        const second = words.slice(i).join(" ");
+        const widest = Math.max(
+          textWidth(first, "F7", 22),
+          textWidth(second, "F7", 22),
+        );
+        if (widest < bestWidth) {
+          bestWidth = widest;
+          best = [first, second];
+        }
+      }
+      nameLines = best.filter(Boolean);
+      nameSize = 22;
+      while (
+        nameSize > 12 &&
+        Math.max(...nameLines.map((text) => textWidth(text, "F7", nameSize))) >
+          470
+      ) {
+        nameSize -= 1;
+      }
+      nameY = 379;
+    }
+    let nameWidest = 0;
+    nameLines.forEach((text) => {
+      const width = textWidth(text, "F7", nameSize);
+      const x = rx - width / 2;
+      nameWidest = Math.max(nameWidest, width);
+      k.text(x + 1.1, nameY - 1.1, text, "F7", nameSize, NAVY);
+      gradientText(k, x, nameY, text, "F7", nameSize, width, nameGold);
+      nameY -= nameSize + 3;
+    });
+    const ruleW = Math.min(480, Math.max(240, nameWidest + 50));
+    k.line(rx - ruleW / 2, 347, rx - 8, 347, GOLD, 1.2);
+    k.line(rx + 8, 347, rx + ruleW / 2, 347, GOLD, 1.2);
+    diamond(k, rx, 347, 3.5, GOLD);
+
+    // The wording, with the key words in colour
+    let wordSize = 14.5;
+    let lines = styledLines(styledWords(cert.statement, wordSize), 490);
+    // Avoid a lonely last word, and keep it to 4 lines at most
+    while (
+      wordSize > 11 &&
+      (lines.length > 4 || lines[lines.length - 1].words.length < 3)
     ) {
-      return;
+      wordSize -= 0.5;
+      lines = styledLines(styledWords(cert.statement, wordSize), 490);
     }
-    removeSignature = true;
-    newSignature = null;
-    current.hidden = true;
-    status.textContent =
-      "The signature will be removed when you press Save settings.";
-  });
+    let y = 318;
+    lines.slice(0, 4).forEach((line) => {
+      drawStyledLine(k, line, rx, y);
+      y -= wordSize + 8;
+    });
 
-  sigBox.append(current, status, fileLabel, file, remove);
-  settingsBox.appendChild(sigBox);
+    // A festive greeting when there is room
+    if (y - 18 > 222) {
+      const greeting = "Happy New Year!";
+      const gy = y - 20;
+      const gw = k.centered(gy, greeting, "F7", 22, GOLD_DARK, rx);
+      star(k, rx - gw / 2 - 16, gy + 7, 5, GOLD);
+      star(k, rx + gw / 2 + 16, gy + 7, 5, GOLD);
+    }
 
-  const save = el("button", "button", "Save settings");
-  save.type = "button";
-  save.addEventListener("click", async () => {
-    if (name.value.trim().length < 3 || titles.value.trim().length < 3) {
-      message.textContent = "Please fill in the name and the positions.";
-      return;
+    // Seal in the middle at the bottom
+    seal(k, rx + 40, 152, "THANK YOU");
+
+    // Signature (left)
+    const sigX = left + 18;
+    const sigW = 190;
+    const sigLineY = 122;
+    if (opts.hasSignature) {
+      let sh = 50;
+      let sw = sh * opts.signatureRatio;
+      if (sw > sigW - 16) {
+        sw = sigW - 16;
+        sh = sw / opts.signatureRatio;
+      }
+      blendImage(k, "Im2", sigX + (sigW - sw) / 2, sigLineY + 3, sw, sh);
     }
-    if (
-      honorific.value.trim() &&
-      !/^[A-Za-z][A-Za-z. ]*$/.test(honorific.value.trim())
-    ) {
-      message.textContent =
-        "The title can only use letters, spaces and full stops, for example Mr. or Dr.";
-      honorific.focus();
-      return;
+    k.line(sigX, sigLineY, sigX + sigW, sigLineY, NAVY, 0.9);
+    const scx = sigX + sigW / 2;
+    const snapshot = Boolean(cert.signatory_name);
+    const signerName = snapshot
+      ? cert.signatory_name
+      : opts.signatoryName || "Alpha Kpanda";
+    const signerTitle = snapshot
+      ? cert.signatory_honorific
+      : opts.signatoryHonorific;
+    const signer = [signerTitle, signerName].filter(Boolean).join(" ");
+    const positions = snapshot
+      ? cert.signatory_titles || ""
+      : opts.signatoryTitles || "Founder & Owner | Head Chef";
+    k.centered(sigLineY - 15, signer, "F2", 11.5, NAVY, scx);
+    k.centered(sigLineY - 28, positions, "F1", 9, GREY, scx);
+    k.centered(sigLineY - 40, BRAND, "F1", 8, GREY, scx);
+
+    // QR code (right)
+    const qrSize = 80;
+    const qrX = right - 26 - qrSize;
+    const qrY = 100;
+    const qcx = qrX + qrSize / 2;
+    k.rect(qrX - 3, qrY - 3, qrSize + 6, qrSize + 6, GOLD);
+    k.rect(qrX - 2, qrY - 2, qrSize + 4, qrSize + 4, WHITE);
+    let drawn = false;
+    if (issued) {
+      drawn = k.qr(verifyUrl(cert.certificate_number), qrX, qrY, qrSize);
     }
-    save.disabled = true;
-    message.textContent = "Saving...";
-    try {
-      await rpc("staff_cert_settings_save", {
-        p_signatory_name: name.value.trim(),
-        p_signatory_titles: titles.value.trim(),
-        p_signature: removeSignature ? "" : newSignature,
-        p_signatory_honorific: honorific.value.trim(),
+    if (!drawn) {
+      k.rect(qrX, qrY, qrSize, qrSize, SOFT);
+      k.centered(qrY + 44, "QR CODE", "F2", 9, GREY, qcx);
+      k.centered(
+        qrY + 31,
+        issued ? "use the link" : "added when",
+        "F1",
+        8,
+        GREY,
+        qcx,
+      );
+      k.centered(qrY + 21, issued ? "below" : "issued", "F1", 8, GREY, qcx);
+    }
+    k.centered(qrY - 13, "Scan to verify", "F2", 8.5, NAVY, qcx);
+    k.centered(
+      qrY - 25,
+      issued ? cert.certificate_number : "CERT-DRAFT",
+      "F3",
+      9.5,
+      NAVY,
+      qcx,
+    );
+
+    // Footer
+    const links = [];
+    k.line(left + 20, 62, right - 20, 62, GOLD, 0.6);
+    k.centered(
+      49,
+      "Issued by " +
+        BRAND +
+        ", Freetown, Sierra Leone   \x95   Issued on " +
+        (issued ? longDate(cert.issue_date) : "(date of issue)"),
+      "F1",
+      8.5,
+      GREY,
+      rx,
+    );
+    const label = "Verify online:";
+    const link = issued
+      ? verifyUrl(cert.certificate_number).replace("https://", "")
+      : OFFICIAL_SITE.replace("https://", "") + VERIFY_PAGE;
+    const labelW = textWidth(label, "F1", 8.5) + 5;
+    const linkW = textWidth(link, "F2", 8.5);
+    const startX = rx - (labelW + linkW) / 2;
+    k.text(startX, 36, label, "F1", 8.5, GREY);
+    k.text(startX + labelW, 36, link, "F2", 8.5, BLUE_DARK);
+    if (issued) {
+      k.line(
+        startX + labelW,
+        34.4,
+        startX + labelW + linkW,
+        34.4,
+        BLUE_DARK,
+        0.5,
+      );
+      links.push({
+        rect: [startX + labelW, 32, startX + labelW + linkW, 45],
+        url: verifyUrl(cert.certificate_number),
       });
-      settings = await rpc("staff_cert_settings_get");
-      drawSettings();
-      say("Signature settings saved.");
-    } catch (error) {
-      message.textContent = friendlyError(error);
-      save.disabled = false;
+      if (drawn) {
+        links.push({
+          rect: [qrX, qrY, qrX + qrSize, qrY + qrSize],
+          url: verifyUrl(cert.certificate_number),
+        });
+      }
     }
-  });
-  if (s.updated_by) {
-    settingsBox.appendChild(
-      el(
-        "p",
-        "field-help",
-        "Last changed " + stamp(s.updated_at) + " by " + s.updated_by + ".",
-      ),
+    return { content: k.out.join("\n"), links: links };
+  }
+
+  /* ---------- PDF file writer ---------- */
+  function toBytes(str) {
+    const bytes = new Uint8Array(str.length);
+    for (let i = 0; i < str.length; i += 1) {
+      bytes[i] = str.charCodeAt(i) & 0xff;
+    }
+    return bytes;
+  }
+
+  function jpegSize(bytes) {
+    let i = 2;
+    while (i + 8 < bytes.length) {
+      if (bytes[i] !== 0xff) {
+        i += 1;
+        continue;
+      }
+      const marker = bytes[i + 1];
+      if (
+        marker >= 0xc0 &&
+        marker <= 0xcf &&
+        marker !== 0xc4 &&
+        marker !== 0xc8 &&
+        marker !== 0xcc
+      ) {
+        return {
+          height: (bytes[i + 5] << 8) | bytes[i + 6],
+          width: (bytes[i + 7] << 8) | bytes[i + 8],
+          components: bytes[i + 9],
+        };
+      }
+      i += 2 + ((bytes[i + 2] << 8) | bytes[i + 3]);
+    }
+    return null;
+  }
+
+  function jpegFromDataUrl(dataUrl) {
+    if (!dataUrl || String(dataUrl).indexOf("data:image/jpeg;base64,") !== 0) {
+      return null;
+    }
+    const binary = atob(String(dataUrl).split("base64,")[1]);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const size = jpegSize(bytes);
+    return size
+      ? {
+          bytes: bytes,
+          width: size.width,
+          height: size.height,
+          components: size.components,
+        }
+      : null;
+  }
+
+  function writePdf(pageWidth, pageHeight, content, images, links) {
+    const linkList = links || [];
+    const chunks = [];
+    const offsets = [];
+    let length = 0;
+    function push(data) {
+      const bytes = typeof data === "string" ? toBytes(data) : data;
+      chunks.push(bytes);
+      length += bytes.length;
+    }
+    function start(n) {
+      offsets[n] = length;
+      push(n + " 0 obj\n");
+    }
+    const fontKeys = Object.keys(FONTS);
+    // 1 catalog, 2 pages, 3..9 fonts, 10 logo, 11 signature, 12 photo, 13 page, 14 content
+    push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+    start(1);
+    push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+    start(2);
+    push("<< /Type /Pages /Kids [13 0 R] /Count 1 >>\nendobj\n");
+    fontKeys.forEach((key, index) => {
+      start(3 + index);
+      push(
+        "<< /Type /Font /Subtype /Type1 /BaseFont /" +
+          FONTS[key] +
+          " /Encoding /WinAnsiEncoding >>\nendobj\n",
+      );
+    });
+    [images.logo, images.signature, images.photo].forEach((picture, index) => {
+      start(10 + index);
+      if (picture) {
+        push(
+          "<< /Type /XObject /Subtype /Image /Width " +
+            picture.width +
+            " /Height " +
+            picture.height +
+            " /ColorSpace /" +
+            (picture.components === 1 ? "DeviceGray" : "DeviceRGB") +
+            " /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+            picture.bytes.length +
+            " >>\nstream\n",
+        );
+        push(picture.bytes);
+        push("\nendstream\nendobj\n");
+      } else {
+        push(
+          "<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Length 1 >>\nstream\n\xFF\nendstream\nendobj\n",
+        );
+      }
+    });
+    const fontRefs = fontKeys
+      .map((key, index) => "/" + key + " " + (3 + index) + " 0 R")
+      .join(" ");
+    const annots = linkList.length
+      ? "/Annots [" +
+        linkList.map((item, index) => 15 + index + " 0 R").join(" ") +
+        "] "
+      : "";
+    start(13);
+    push(
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
+        pageWidth +
+        " " +
+        pageHeight +
+        "] " +
+        "/Resources << /Font << " +
+        fontRefs +
+        " >> /XObject << /Im1 10 0 R /Im2 11 0 R /Im3 12 0 R >>" +
+        " /ExtGState << /GS1 << /Type /ExtGState /BM /Multiply >> >> >> " +
+        annots +
+        "/Contents 14 0 R >>\nendobj\n",
+    );
+    const contentBytes = toBytes(content);
+    start(14);
+    push("<< /Length " + contentBytes.length + " >>\nstream\n");
+    push(contentBytes);
+    push("\nendstream\nendobj\n");
+    linkList.forEach((item, index) => {
+      start(15 + index);
+      push(
+        "<< /Type /Annot /Subtype /Link /Rect [" +
+          item.rect.map((n) => n.toFixed(2)).join(" ") +
+          "] /Border [0 0 0] /A << /S /URI /URI (" +
+          escapePdf(item.url) +
+          ") >> >>\nendobj\n",
+      );
+    });
+    const last = 14 + linkList.length;
+    const xrefStart = length;
+    let xref = "xref\n0 " + (last + 1) + "\n0000000000 65535 f \n";
+    for (let n = 1; n <= last; n += 1) {
+      xref += String(offsets[n]).padStart(10, "0") + " 00000 n \n";
+    }
+    push(xref);
+    push(
+      "trailer\n<< /Size " +
+        (last + 1) +
+        " /Root 1 0 R >>\nstartxref\n" +
+        xrefStart +
+        "\n%%EOF\n",
+    );
+    const result = new Uint8Array(length);
+    let position = 0;
+    chunks.forEach((chunk) => {
+      result.set(chunk, position);
+      position += chunk.length;
+    });
+    return result;
+  }
+
+  function build(cert, assets) {
+    const a = assets || {};
+    const logo = a.logo && a.logo.bytes && a.logo.bytes.length ? a.logo : null;
+    const signature =
+      a.signature && a.signature.bytes && a.signature.bytes.length
+        ? a.signature
+        : null;
+    const photo =
+      a.photo && a.photo.bytes && a.photo.bytes.length ? a.photo : null;
+    const draw =
+      cert.category === "customer_appreciation"
+        ? drawAppreciation
+        : drawCertificate;
+    const page = draw(cert, {
+      hasLogo: Boolean(logo),
+      logoRatio: logo ? logo.width / logo.height : 1,
+      hasSignature: Boolean(signature),
+      signatureRatio: signature ? signature.width / signature.height : 1,
+      hasPhoto: Boolean(photo),
+      signatoryName: a.signatoryName,
+      signatoryTitles: a.signatoryTitles,
+      signatoryHonorific: a.signatoryHonorific,
+    });
+    return writePdf(
+      841.89,
+      595.28,
+      page.content,
+      { logo: logo, signature: signature, photo: photo },
+      page.links,
     );
   }
-  settingsBox.append(save, message);
+
+  /* ---------- Browser helpers ---------- */
+  function loadLogo() {
+    return new Promise((resolve) => {
+      try {
+        const image = new Image();
+        image.onload = function () {
+          try {
+            const width = 900;
+            const height = Math.round(
+              (width * (image.naturalHeight || 68)) /
+                (image.naturalWidth || 260),
+            );
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const context = canvas.getContext("2d");
+            context.fillStyle = "#0c2340";
+            context.fillRect(0, 0, width, height);
+            context.drawImage(image, 0, 0, width, height);
+            resolve(jpegFromDataUrl(canvas.toDataURL("image/jpeg", 0.95)));
+          } catch (error) {
+            resolve(null);
+          }
+        };
+        image.onerror = function () {
+          resolve(null);
+        };
+        image.src = "images/logo-wide.webp";
+      } catch (error) {
+        resolve(null);
+      }
+    });
+  }
+
+  function save(bytes, fileName) {
+    const blob = new Blob([bytes], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  // settings: { signature_image, signatory_honorific, signatory_name, signatory_titles }
+  // cert.photo (appreciation certificates): a JPEG picture as a data URL
+  async function makeBytes(cert, settings) {
+    const s = settings || {};
+    const logo = await loadLogo();
+    return build(cert, {
+      logo: logo,
+      signature: jpegFromDataUrl(s.signature_image),
+      photo: jpegFromDataUrl(cert.photo),
+      signatoryName: s.signatory_name,
+      signatoryTitles: s.signatory_titles,
+      signatoryHonorific: s.signatory_honorific,
+    });
+  }
+
+  async function download(cert, settings, fileName) {
+    const bytes = await makeBytes(cert, settings);
+    save(bytes, fileName || "A1-Certificate.pdf");
+  }
+
+  // A PDF file object, for sharing to WhatsApp or email from a phone
+  async function file(cert, settings, fileName) {
+    const bytes = await makeBytes(cert, settings);
+    return new File([bytes], fileName || "A1-Certificate.pdf", {
+      type: "application/pdf",
+    });
+  }
+
+  return {
+    CATEGORIES: CATEGORIES,
+    ORGANISATION: ORGANISATION,
+    BRAND: BRAND,
+    build: build,
+    download: download,
+    file: file,
+    save: save,
+    prizeText: prizeText,
+    verifyUrl: verifyUrl,
+    longDate: longDate,
+    jpegFromDataUrl: jpegFromDataUrl,
+  };
+})();
+
+if (typeof module !== "undefined") {
+  module.exports = A1CertPdf;
 }
-
-/* ---------- Start ---------- */
-
-newButton.addEventListener("click", openNewEditor);
-refreshButton.addEventListener("click", () => loadList(true));
-filterApply.addEventListener("click", () => loadList(true));
-filterSearch.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    loadList(true);
-  }
-});
-moreButton.addEventListener("click", () => loadList(false));
-signOutButton.addEventListener("click", async () => {
-  await supabaseClient.auth.signOut();
-  goTo("staff-login.html");
-});
-
-async function start() {
-  const { data: session } = await supabaseClient.auth.getSession();
-  if (!session || !session.session) {
-    goTo("staff-login.html");
-    return;
-  }
-  const { data: info, error } = await supabaseClient.rpc("my_staff_info");
-  if (error || !info) {
-    await supabaseClient.auth.signOut();
-    goTo("staff-login.html");
-    return;
-  }
-  staff = info;
-  if (!can("certificates.manage")) {
-    goTo("chef-dashboard.html");
-    return;
-  }
-  document.getElementById("nav-menu").hidden = !can("menu.manage");
-  document.getElementById("nav-developer").hidden = !can("staff.manage");
-  document.getElementById("nav-events").hidden = !can("events.view");
-  document.getElementById("nav-competitions").hidden =
-    !can("competitions.manage") && !can("competitions.admin");
-  welcome.textContent =
-    "Signed in as " +
-    staff.full_name +
-    " (" +
-    staff.role.replace(/_/g, " ") +
-    ")";
-  fillFilters();
-  try {
-    settings = await rpc("staff_cert_settings_get");
-  } catch (loadError) {
-    settings = {};
-    say(friendlyError(loadError));
-  }
-  drawSettings();
-  await loadList(true);
-}
-
-start();

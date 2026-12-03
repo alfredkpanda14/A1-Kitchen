@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Customer Gifts</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="certificates-manager.html">Certificates</a>
+        <a href="appreciation-manager.html" class="active" aria-current="page"
+          >Customer Gifts</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Certificates</p>
+        <h1>Customer Appreciation Gifts</h1>
+        <p id="welcome">Loading...</p>
+        <p id="gift-summary" class="special-summary"></p>
+        <div class="dash-bar">
+          <label for="gift-year" class="gift-year-label">Year</label>
+          <select id="gift-year"></select>
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>How it works</h2>
+        <ol class="special-help">
+          <li>
+            <strong>Invite a customer</strong> below: a person, or an
+            organisation or institution. Send them the private form link on
+            WhatsApp and email. The form only says it is a small gift, so the
+            certificate stays a surprise.
+          </li>
+          <li>
+            The customer fills in their name, phone, email (if they have one)
+            and photo on their phone. An organisation adds its logo instead (if
+            it has one). They can change their details until you issue the
+            certificate.
+          </li>
+          <li>
+            Open the gift, check the name and photo (you can change them), then
+            press <strong>Issue certificate</strong>. It gets a number, a QR
+            code and Chef A1's signature.
+          </li>
+          <li>
+            Send it: <strong>Send gift: WhatsApp + Email</strong> sends the gift
+            link both ways at once. <strong>Share PDF</strong> sends the PDF
+            itself from a phone. <strong>Print copy</strong> is for a hard copy
+            on A4 paper, landscape.
+          </li>
+        </ol>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Invite a customer</h2>
+        <form id="invite-form" class="gift-invite" novalidate>
+          <div class="menu-field">
+            <label for="invite-kind">The gift is for</label>
+            <select id="invite-kind">
+              <option value="person">A person</option>
+              <option value="organisation">
+                An organisation or institution
+              </option>
+            </select>
+          </div>
+          <div class="menu-field">
+            <label for="invite-name" id="invite-name-label"
+              >Customer's name *</label
+            >
+            <input
+              type="text"
+              id="invite-name"
+              maxlength="120"
+              autocomplete="off"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="invite-phone">Phone (for WhatsApp)</label>
+            <input
+              type="tel"
+              id="invite-phone"
+              maxlength="30"
+              inputmode="tel"
+              autocomplete="off"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="invite-email">Email (if they have one)</label>
+            <input
+              type="email"
+              id="invite-email"
+              maxlength="120"
+              inputmode="email"
+              autocomplete="off"
+            />
+          </div>
+          <button type="submit" class="button" id="invite-button">
+            Create gift form
+          </button>
+        </form>
+        <p
+          id="invite-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <div id="invite-result"></div>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Gift forms</h2>
+        <div class="gift-filter">
+          <label for="gift-search">Search</label>
+          <input
+            type="search"
+            id="gift-search"
+            maxlength="60"
+            placeholder="Name, phone or certificate number"
+          />
+        </div>
+        <div id="gift-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="qr-code.js"></script>
+    <script src="certificate-pdf.js"></script>
+    <script src="gift-photo.js"></script>
+    <script src="appreciation-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

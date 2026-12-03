@@ -735,6 +735,37 @@ function eventCard(event) {
   badges.appendChild(el("span", "badge", longDate(event.event_date)));
   card.appendChild(badges);
 
+  // The form link for this event, to share on WhatsApp, Facebook or a flyer
+  const formUrl = window.location.origin + "/events.html#e=" + event.id;
+  const formRow = el("div", "action-row");
+  const copyForm = el("button", "button button-secondary", "Copy form link");
+  copyForm.type = "button";
+  copyForm.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(formUrl);
+      copyForm.textContent = "Copied";
+    } catch (error) {
+      window.prompt("Copy this link:", formUrl);
+    }
+  });
+  const shareForm = el(
+    "a",
+    "button button-secondary",
+    "Share form on WhatsApp",
+  );
+  shareForm.href =
+    "https://wa.me/?text=" +
+    encodeURIComponent(
+      "Get your tickets for " +
+        event.title +
+        " at A1 Kitchen! Register here: " +
+        formUrl,
+    );
+  shareForm.target = "_blank";
+  shareForm.rel = "noopener noreferrer";
+  formRow.append(copyForm, shareForm);
+  card.appendChild(formRow);
+
   if (can("events.manage")) {
     const fields = eventFields("event-" + event.id, event);
     card.appendChild(fields.wrapper);

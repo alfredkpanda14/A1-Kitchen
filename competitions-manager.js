@@ -92,6 +92,134 @@ async function rpc(name, params) {
   return data;
 }
 
+/* ---------- Sending links on WhatsApp and by email ---------- */
+
+// WhatsApp needs the number with the country code, for example 23276123456
+function waNumber(phone) {
+  let digits = String(phone || "").replace(/\D/g, "");
+  if (digits.indexOf("00") === 0) {
+    digits = digits.slice(2);
+  }
+  if (digits.indexOf("232") === 0 && digits.length >= 11) {
+    return digits;
+  }
+  if (digits.charAt(0) === "0") {
+    digits = digits.slice(1);
+  }
+  if (digits.length === 8) {
+    return "232" + digits;
+  }
+  return digits;
+}
+
+function whatsappUrl(phone, text) {
+  return (
+    "https://wa.me/" + waNumber(phone) + "?text=" + encodeURIComponent(text)
+  );
+}
+
+function emailUrl(address, subject, text) {
+  return (
+    "mailto:" +
+    encodeURIComponent(address || "").replace(/%40/g, "@") +
+    "?subject=" +
+    encodeURIComponent(subject) +
+    "&body=" +
+    encodeURIComponent(text)
+  );
+}
+
+function entryLink(entry) {
+  return window.location.origin + "/compete.html#g=" + entry.access_code;
+}
+
+function entryMessage(entry, comp) {
+  const first = String(entry.full_name || "").split(" ")[0] || "there";
+  const title = comp ? comp.title : "the competition";
+  if (entry.status === "Approved") {
+    return (
+      "Hello " +
+      first +
+      ", this is A1 Kitchen. You are approved for " +
+      title +
+      "! Your competitor ticket is ready on your page:\n" +
+      entryLink(entry) +
+      "\n\nPlease keep this link private. See you there!\nA1 Kitchen"
+    );
+  }
+  return (
+    "Hello " +
+    first +
+    ", this is A1 Kitchen. Good news: your form for " +
+    title +
+    " is accepted. Please open your page to pay the registration fee of " +
+    money(entry.fee_amount) +
+    ":\n" +
+    entryLink(entry) +
+    "\n\nAfter we check your payment, your competitor ticket appears on the same page. Registration fees are not refunded. Please keep this link private.\nA1 Kitchen"
+  );
+}
+
+// The buttons that send a participant the link to their own page
+function linkBox(entry, comp) {
+  const box = el("div", "send-link-box");
+  box.appendChild(
+    el(
+      "p",
+      "field-help",
+      entry.link_sent_at
+        ? "Link sent " +
+            shortStamp(entry.link_sent_at) +
+            ". You can send it again."
+        : "Send them the link to their page:",
+    ),
+  );
+  const subject = "A1 Kitchen: " + (comp ? comp.title : "your competition");
+  const text = entryMessage(entry, comp);
+  const row = el("div", "action-row");
+  function marked() {
+    rpc("staff_comp_link_sent", { p_entry_id: entry.id }).catch(() => {});
+  }
+  if (entry.email) {
+    const both = el("button", "button", "Send link: WhatsApp + Email");
+    both.type = "button";
+    both.addEventListener("click", () => {
+      window.open(whatsappUrl(entry.phone, text), "_blank", "noopener");
+      window.location.href = emailUrl(entry.email, subject, text);
+      marked();
+      say(
+        "WhatsApp opened in a new tab and your email app opened, both with the message ready. Press Send in each one.",
+      );
+    });
+    row.appendChild(both);
+  }
+  const wa = el("a", "button button-secondary", "WhatsApp link");
+  wa.href = whatsappUrl(entry.phone, text);
+  wa.target = "_blank";
+  wa.rel = "noopener noreferrer";
+  wa.addEventListener("click", marked);
+  row.appendChild(wa);
+  if (entry.email) {
+    const mail = el("a", "button button-secondary", "Email link");
+    mail.href = emailUrl(entry.email, subject, text);
+    mail.addEventListener("click", marked);
+    row.appendChild(mail);
+  }
+  const copy = el("button", "button button-secondary", "Copy link");
+  copy.type = "button";
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(entryLink(entry));
+      copy.textContent = "Copied";
+    } catch (error) {
+      window.prompt("Copy this link:", entryLink(entry));
+    }
+  });
+  row.appendChild(copy);
+  box.appendChild(row);
+  return box;
+}
+
 function field(labelText, input, helpText) {
   const wrapper = el("div", "menu-field");
   const label = el("label", null, labelText);
@@ -350,11 +478,7 @@ function competitionCard(comp) {
     await loadEntries();
   });
   actions.appendChild(manage);
-  const link = el(
-    "button",
-    "button button-secondary",
-    "Copy registration link",
-  );
+  const link = el("button", "button button-secondary", "Copy form link");
   link.type = "button";
   link.addEventListener("click", async () => {
     const url = window.location.origin + "/compete.html#c=" + comp.id;
@@ -366,6 +490,24 @@ function competitionCard(comp) {
     }
   });
   actions.appendChild(link);
+  const shareForm = el(
+    "a",
+    "button button-secondary",
+    "Share form on WhatsApp",
+  );
+  shareForm.href =
+    "https://wa.me/?text=" +
+    encodeURIComponent(
+      "Join the " +
+        comp.title +
+        " at A1 Kitchen! Fill in the form here: " +
+        window.location.origin +
+        "/compete.html#c=" +
+        comp.id,
+    );
+  shareForm.target = "_blank";
+  shareForm.rel = "noopener noreferrer";
+  actions.appendChild(shareForm);
   if (can("competitions.admin")) {
     const publish = el(
       "button",
@@ -497,8 +639,17 @@ function entryCard(entry, comp) {
       ),
     );
   }
+  const paid = Number(entry.fee_amount) > 0;
+  if (entry.status === "Pending" && paid) {
+    badges.appendChild(
+      el("span", "badge", entry.accepted ? "Form accepted" : "Form to check"),
+    );
+  }
   info.appendChild(badges);
   info.appendChild(el("p", null, "Phone: " + entry.phone));
+  if (entry.email) {
+    info.appendChild(el("p", null, "Email: " + entry.email));
+  }
   top.appendChild(info);
   card.appendChild(top);
 
@@ -516,7 +667,9 @@ function entryCard(entry, comp) {
               " (" +
               shortStamp(entry.payment_sent_at) +
               ")"
-            : "no screenshot yet"),
+            : entry.accepted
+              ? "no screenshot yet"
+              : "pays after you accept the form"),
       ),
     );
   } else {
@@ -585,7 +738,27 @@ function entryCard(entry, comp) {
   card.append(show, detailBox);
 
   const actions = el("div", "action-row");
-  if (entry.status !== "Approved") {
+  const waitingCheck = entry.status === "Pending" && paid && !entry.accepted;
+  if (waitingCheck) {
+    const accept = el("button", "button", "Accept form (they can pay)");
+    accept.type = "button";
+    accept.addEventListener("click", async () => {
+      accept.disabled = true;
+      try {
+        await rpc("staff_accept_entry", { p_entry_id: entry.id });
+        say(
+          entry.full_name +
+            "'s form is accepted. Now send them the link to their page so they can pay.",
+        );
+        await loadAll();
+      } catch (error) {
+        say(friendlyError(error));
+        accept.disabled = false;
+      }
+    });
+    actions.appendChild(accept);
+  }
+  if (entry.status !== "Approved" && !waitingCheck) {
     const approve = el("button", "button", "Approve");
     approve.type = "button";
     approve.addEventListener("click", async () => {
@@ -616,12 +789,18 @@ function entryCard(entry, comp) {
     const reject = el(
       "button",
       "button button-danger",
-      entry.status === "Approved" ? "Cancel approval" : "Reject",
+      entry.status === "Approved"
+        ? "Cancel approval"
+        : waitingCheck
+          ? "Not accepted"
+          : "Reject",
     );
     reject.type = "button";
     reject.addEventListener("click", async () => {
       const reason = window.prompt(
-        "Reason (the participant can see it). There is no refund:",
+        waitingCheck
+          ? "Reason (the participant can see it). They have not paid anything:"
+          : "Reason (the participant can see it). There is no refund:",
         "",
       );
       if (reason === null) {
@@ -644,6 +823,16 @@ function entryCard(entry, comp) {
     actions.appendChild(reject);
   }
   card.appendChild(actions);
+
+  // The link to their own page: after the form is accepted, or approved
+  if (
+    can("competitions.manage") &&
+    entry.access_code &&
+    entry.status !== "Rejected" &&
+    (entry.status === "Approved" || (paid && entry.accepted))
+  ) {
+    card.appendChild(linkBox(entry, comp));
+  }
 
   // Results (Developer) and certificate drafts (Developer and Head Chef)
   const canPlace = can("competitions.admin");

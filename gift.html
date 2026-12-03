@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="A small gift from A1 Kitchen." />
+    <title>A1 Kitchen | A Gift For You</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <meta name="theme-color" content="#0c2340" />
+  </head>
+
+  <body class="gift-page">
+    <main id="main-content" class="gift-main">
+      <div class="gift-card">
+        <div class="gift-top">
+          <img
+            class="gift-logo"
+            src="images/logo-mark.png"
+            alt="A1 Kitchen"
+            width="104"
+            height="105"
+          />
+          <p class="gift-brand">A1 KITCHEN</p>
+        </div>
+
+        <div id="gift-loading" class="gift-body">
+          <p class="gift-lead">Opening your gift form...</p>
+        </div>
+
+        <div id="gift-error" class="gift-body" hidden>
+          <h1>We could not open this link</h1>
+          <p class="gift-lead">
+            Please check that you opened the full link that A1 Kitchen sent you.
+            If it still does not work, please contact A1 Kitchen.
+          </p>
+        </div>
+
+        <form id="gift-form" class="gift-body" novalidate hidden>
+          <h1>A Little Gift For You <span aria-hidden="true">🎁</span></h1>
+          <p class="gift-lead" id="gift-hello"></p>
+          <p class="gift-lead" id="gift-intro">
+            A1 Kitchen management has a small New Year gift for you, to say
+            thank you for your support this year. Please fill in this short form
+            so we can prepare it.
+          </p>
+
+          <label for="gift-name" id="gift-name-label">Your full name *</label>
+          <input
+            type="text"
+            id="gift-name"
+            maxlength="120"
+            autocomplete="name"
+            required
+          />
+          <p class="field-help">
+            Write it exactly as you would like it to appear.
+          </p>
+
+          <div id="gift-contact-box" hidden>
+            <label for="gift-contact">Your name *</label>
+            <input
+              type="text"
+              id="gift-contact"
+              maxlength="120"
+              autocomplete="name"
+            />
+            <p class="field-help">
+              The person filling this form for the organisation.
+            </p>
+          </div>
+
+          <label for="gift-phone">Your phone number *</label>
+          <input
+            type="tel"
+            id="gift-phone"
+            maxlength="30"
+            autocomplete="tel"
+            inputmode="tel"
+            required
+          />
+
+          <label for="gift-email">Your email address</label>
+          <input
+            type="email"
+            id="gift-email"
+            maxlength="120"
+            autocomplete="email"
+            inputmode="email"
+          />
+          <p class="field-help">
+            We will send your gift to this email and on WhatsApp. If you do not
+            have an email address, you can leave this empty.
+          </p>
+
+          <p class="gift-label" id="gift-photo-title">Your photo *</p>
+          <div class="gift-photo">
+            <img id="gift-photo-preview" alt="Your photo" hidden />
+            <span
+              id="gift-photo-empty"
+              class="gift-photo-empty"
+              aria-hidden="true"
+              >📷</span
+            >
+          </div>
+          <label
+            for="gift-photo-input"
+            class="button button-secondary gift-photo-button"
+            ><span id="gift-photo-label">Add your photo</span></label
+          >
+          <input
+            type="file"
+            id="gift-photo-input"
+            class="gift-file"
+            accept="image/*"
+          />
+          <p class="field-help" id="gift-photo-help">
+            A clear photo of your face, like a passport photo. You can take a
+            new photo or choose one from your phone. It is only used for your
+            gift.
+          </p>
+
+          <label class="gift-check">
+            <input type="checkbox" id="gift-consent" />
+            <span id="gift-consent-text"
+              >I agree that A1 Kitchen may use my name and this photo to prepare
+              my gift.</span
+            >
+          </label>
+
+          <button type="submit" class="button gift-submit" id="gift-submit">
+            Send my details
+          </button>
+          <p
+            id="gift-message"
+            class="success-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <p class="field-help gift-safe">
+            A1 Kitchen will never ask for your PIN or password.
+          </p>
+        </form>
+
+        <div id="gift-done" class="gift-body" hidden>
+          <p class="gift-big" aria-hidden="true">🎉</p>
+          <h1 id="gift-done-title">Thank you!</h1>
+          <p class="gift-lead">
+            Your gift is being prepared. A1 Kitchen will send it to you soon.
+          </p>
+          <p class="gift-lead">
+            Keep this link. When your gift is ready, you can also open it here.
+          </p>
+          <button type="button" class="button button-secondary" id="gift-edit">
+            Change my details
+          </button>
+        </div>
+
+        <div id="gift-ready" class="gift-body" hidden>
+          <p class="gift-big" aria-hidden="true">🎁</p>
+          <h1 id="gift-ready-title">Your gift is ready!</h1>
+          <p class="gift-lead">
+            Thank you for your loyalty and support. Tap the button below to open
+            your gift from A1 Kitchen.
+          </p>
+          <button type="button" class="button gift-submit" id="gift-open">
+            Open my gift
+          </button>
+          <p
+            id="gift-ready-message"
+            class="success-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <p class="field-help">
+            Your gift opens as a PDF file. You can keep it on your phone, share
+            it or print it.
+          </p>
+        </div>
+
+        <div id="gift-closed" class="gift-body" hidden>
+          <h1>This gift link is closed</h1>
+          <p class="gift-lead">
+            Please contact A1 Kitchen if you have any questions.
+          </p>
+        </div>
+      </div>
+
+      <p class="gift-foot">
+        A1 Kitchen &bull; Food &bull; Catering &bull; Events<br />
+        <span data-info="whatsapp" data-type="whatsapp"></span>
+      </p>
+    </main>
+
+    <script src="site-info.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="qr-code.js"></script>
+    <script src="certificate-pdf.js"></script>
+    <script src="gift-photo.js"></script>
+    <script src="gift.js"></script>
+  </body>
+</html>

@@ -276,7 +276,7 @@ function competitionCard(comp) {
       Number(comp.fee) > 0
         ? "Registration fee: " +
             money(comp.fee) +
-            ". You pay after you register."
+            ". You pay only after A1 Kitchen accepts your form."
         : "Free to enter. There is no registration fee.",
     ),
   );
@@ -303,7 +303,7 @@ function registerView(comp) {
     el(
       "p",
       null,
-      "Fill in your details and add a clear photo of your face. A1 Kitchen checks every registration, and your approved competitor ticket (with your photo and a QR code) appears on your page.",
+      "Fill in your details and add a clear photo of your face. A1 Kitchen checks every form. When your form is accepted, A1 Kitchen sends you a link on WhatsApp (and by email if you give one) to your own page. There you pay the registration fee (if there is one) and get your competitor ticket with your photo and a QR code.",
     ),
   );
 
@@ -322,6 +322,14 @@ function registerView(comp) {
   phone.inputMode = "tel";
   const phoneLabel = el("label", null, "Phone number (WhatsApp if possible) *");
   phoneLabel.htmlFor = phone.id;
+  const email = el("input");
+  email.id = "comp-email";
+  email.type = "email";
+  email.maxLength = 120;
+  email.autocomplete = "email";
+  email.inputMode = "email";
+  const emailLabel = el("label", null, "Email address (if you have one)");
+  emailLabel.htmlFor = email.id;
   const picture = el("input");
   picture.id = "comp-photo";
   picture.type = "file";
@@ -370,7 +378,7 @@ function registerView(comp) {
   const rules = el(
     "p",
     "field-help",
-    "A1 Kitchen wants everyone to have the chance to show their skills. Registration fees are not refunded. If a registration is not approved, there is no refund. Your photo is printed on your competitor ticket and shown to our staff. If you win, your name and place are shown on our Competitions page and on your certificate.",
+    "A1 Kitchen wants everyone to have the chance to show their skills. You pay the registration fee only after A1 Kitchen accepts your form. Registration fees are not refunded. Your photo is printed on your competitor ticket and shown to our staff. If you win, your name and place are shown on our Competitions page and on your certificate.",
   );
   const message = el("p", "success-message");
   message.setAttribute("role", "status");
@@ -402,6 +410,13 @@ function registerView(comp) {
       phone.focus();
       return;
     }
+    const emailValue = email.value.trim();
+    if (emailValue && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailValue)) {
+      message.textContent =
+        "Please check the email address, or leave it empty.";
+      email.focus();
+      return;
+    }
     if (!photos) {
       message.textContent = "Please add your photo.";
       picture.focus();
@@ -417,6 +432,7 @@ function registerView(comp) {
         p_phone: phone.value.trim(),
         p_photo: photos.photo,
         p_thumb: photos.thumb,
+        p_email: emailValue || null,
       });
       localStorage.setItem(ENTRY_KEY, result.access_code);
       window.location.hash = "#g=" + result.access_code;
@@ -433,6 +449,8 @@ function registerView(comp) {
     name,
     phoneLabel,
     phone,
+    emailLabel,
+    email,
     pictureLabel,
     picture,
     preview,
@@ -640,7 +658,35 @@ function entryView(entry, code) {
     return;
   }
 
+  if (
+    Number(entry.fee_amount) > 0 &&
+    entry.status === "Pending" &&
+    !entry.accepted
+  ) {
+    compView.appendChild(
+      el(
+        "p",
+        "menu-notice",
+        "Thank you! Your form was received. A1 Kitchen will check it and send you a link on WhatsApp" +
+          (entry.email ? " and by email" : "") +
+          ". You pay the registration fee only after your form is accepted. Keep this page open. It updates by itself.",
+      ),
+    );
+    return;
+  }
+
   if (Number(entry.fee_amount) > 0 && entry.status === "Pending") {
+    if (!entry.payment_sent) {
+      compView.appendChild(
+        el(
+          "p",
+          "success-message",
+          "Good news! A1 Kitchen accepted your form. Please pay the registration fee of " +
+            money(entry.fee_amount) +
+            " below.",
+        ),
+      );
+    }
     if (entry.payment_sent) {
       compView.appendChild(
         el(
@@ -727,6 +773,9 @@ async function loadEntry(code, successText) {
           });
           if (fresh.status !== "Pending") {
             stopPolling();
+            entryView(fresh, code);
+          } else if (fresh.accepted !== entry.accepted) {
+            entry.accepted = fresh.accepted;
             entryView(fresh, code);
           }
         } catch (error) {

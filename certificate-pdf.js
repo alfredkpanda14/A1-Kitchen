@@ -908,6 +908,580 @@ const A1CertPdf = (function () {
     return { content: k.out.join("\n"), links: links };
   }
 
+  /* ---------- Appreciation certificate: extra colours and drawing tools ---------- */
+  const CREAM = [1, 0.982, 0.94];
+  const NAVY_SOFT = [0.09, 0.2, 0.34];
+
+  CATEGORIES.customer_appreciation = {
+    label: "Customer Appreciation",
+    title: "Certificate of Appreciation",
+    statement:
+      "in appreciation of your loyalty and support to A1 Kitchen throughout " +
+      new Date().getFullYear() +
+      ". We wish you a happy and prosperous " +
+      (new Date().getFullYear() + 1) +
+      " and look forward to serving you again.",
+    programmeLabel: "Appreciation name",
+    award: "none",
+    prize: false,
+  };
+
+  function num(n) {
+    return Math.abs(n) < 0.0005 ? "0" : n.toFixed(3);
+  }
+
+  function fillColor(c) {
+    return num(c[0]) + " " + num(c[1]) + " " + num(c[2]) + " rg";
+  }
+
+  function circlePath(cx, cy, r) {
+    const k = r * 0.5523;
+    return [
+      num(cx + r),
+      num(cy),
+      "m",
+      num(cx + r),
+      num(cy + k),
+      num(cx + k),
+      num(cy + r),
+      num(cx),
+      num(cy + r),
+      "c",
+      num(cx - k),
+      num(cy + r),
+      num(cx - r),
+      num(cy + k),
+      num(cx - r),
+      num(cy),
+      "c",
+      num(cx - r),
+      num(cy - k),
+      num(cx - k),
+      num(cy - r),
+      num(cx),
+      num(cy - r),
+      "c",
+      num(cx + k),
+      num(cy - r),
+      num(cx + r),
+      num(cy - k),
+      num(cx + r),
+      num(cy),
+      "c",
+    ].join(" ");
+  }
+
+  // A picture cut into a circle (the customer's photo)
+  function circleImage(k, name, cx, cy, r) {
+    k.out.push(
+      "q " +
+        circlePath(cx, cy, r) +
+        " W n " +
+        num(2 * r) +
+        " 0 0 " +
+        num(2 * r) +
+        " " +
+        num(cx - r) +
+        " " +
+        num(cy - r) +
+        " cm /" +
+        name +
+        " Do Q",
+    );
+  }
+
+  // A picture whose white background disappears into the paper
+  function blendImage(k, name, x, y, w, h) {
+    k.out.push(
+      "q /GS1 gs " +
+        num(w) +
+        " 0 0 " +
+        num(h) +
+        " " +
+        num(x) +
+        " " +
+        num(y) +
+        " cm /" +
+        name +
+        " Do Q",
+    );
+  }
+
+  // Text filled with a colour blend from top to bottom (like polished gold)
+  function gradientText(k, x, y, str, font, size, width, stops) {
+    const top = y + size * 0.8;
+    const bottom = y - size * 0.28;
+    const bands = 28;
+    const step = (top - bottom) / bands;
+    const parts = [
+      "q BT /" +
+        font +
+        " " +
+        num(size) +
+        " Tf 7 Tr " +
+        num(x) +
+        " " +
+        num(y) +
+        " Td (" +
+        escapePdf(clean(str)) +
+        ") Tj ET",
+    ];
+    for (let i = 0; i < bands; i += 1) {
+      const t = (i + 0.5) / bands;
+      const pos = t * (stops.length - 1);
+      const a = stops[Math.floor(pos)];
+      const b = stops[Math.min(stops.length - 1, Math.floor(pos) + 1)];
+      const m = pos - Math.floor(pos);
+      const c = [0, 1, 2].map((n) => a[n] + (b[n] - a[n]) * m);
+      parts.push(
+        fillColor(c) +
+          " " +
+          num(x - 2) +
+          " " +
+          num(top - (i + 1) * step) +
+          " " +
+          num(width + 4) +
+          " " +
+          num(step + 0.4) +
+          " re f",
+      );
+    }
+    parts.push("Q");
+    k.out.push(parts.join("\n"));
+  }
+
+  /* ---------- Customer appreciation certificate (with photo) ---------- */
+  const KEY_WORDS = {
+    loyalty: true,
+    support: true,
+    happy: true,
+    prosperous: true,
+  };
+
+  // Splits the wording into words, each with its own font and colour
+  function styledWords(text, size) {
+    const words = clean(text).split(" ").filter(Boolean);
+    return words.map((word, index) => {
+      const bare = word.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
+      const next = (words[index + 1] || "")
+        .replace(/[^A-Za-z]/g, "")
+        .toLowerCase();
+      const prev = (words[index - 1] || "")
+        .replace(/[^A-Za-z0-9]/g, "")
+        .toLowerCase();
+      let style = { font: "F5", color: GREY, size: size };
+      if (KEY_WORDS[bare]) {
+        style = { font: "F7", color: BLUE_DARK, size: size + 0.5 };
+      } else if (/^\d{4}$/.test(bare)) {
+        style = { font: "F6", color: GOLD_DARK, size: size + 1.5 };
+      } else if (
+        (bare === "a1" && next === "kitchen") ||
+        (bare === "kitchen" && prev === "a1")
+      ) {
+        style = { font: "F6", color: NAVY, size: size + 0.5 };
+      }
+      return {
+        text: word,
+        font: style.font,
+        color: style.color,
+        size: style.size,
+      };
+    });
+  }
+
+  function wordWidth(word) {
+    return textWidth(word.text, word.font, word.size);
+  }
+
+  function spaceWidth(size) {
+    return (250 * size) / 1000;
+  }
+
+  function styledLines(words, maxWidth) {
+    const lines = [];
+    let line = [];
+    let width = 0;
+    words.forEach((word) => {
+      const w = wordWidth(word);
+      const extra = line.length ? spaceWidth(word.size) : 0;
+      if (line.length && width + extra + w > maxWidth) {
+        lines.push({ words: line, width: width });
+        line = [word];
+        width = w;
+      } else {
+        line.push(word);
+        width += extra + w;
+      }
+    });
+    if (line.length) {
+      lines.push({ words: line, width: width });
+    }
+    return lines;
+  }
+
+  function drawStyledLine(k, line, centerX, y) {
+    let x = centerX - line.width / 2;
+    line.words.forEach((word, index) => {
+      if (index > 0) {
+        x += spaceWidth(word.size);
+      }
+      k.text(x, y, word.text, word.font, word.size, word.color);
+      x += wordWidth(word);
+    });
+  }
+
+  function diamond(k, x, y, r, color) {
+    k.polygon(
+      [
+        [x, y + r],
+        [x + r, y],
+        [x, y - r],
+        [x - r, y],
+      ],
+      color,
+    );
+  }
+
+  function initials(name) {
+    const parts = clean(name).split(" ").filter(Boolean);
+    if (!parts.length) {
+      return "A1";
+    }
+    return (
+      parts[0].charAt(0) +
+      (parts.length > 1 ? parts[parts.length - 1].charAt(0) : "")
+    ).toUpperCase();
+  }
+
+  function drawAppreciation(cert, opts) {
+    const W = 841.89;
+    const H = 595.28;
+    const k = kit();
+    const status = cert.status || "Draft";
+    const issued = status !== "Draft" && cert.certificate_number;
+    const yearMatch = String(cert.programme_name || "").match(/(\d{4})/);
+    const year = yearMatch
+      ? yearMatch[1]
+      : String(cert.achievement_date || new Date().getFullYear()).slice(0, 4);
+
+    // Page, frames and cream paper
+    k.rect(0, 0, W, H, WHITE);
+    k.rect(31, 31, W - 62, H - 62, CREAM);
+    k.frame(14, 14, W - 28, H - 28, NAVY, 7);
+    k.frame(25, 25, W - 50, H - 50, GOLD, 1.6);
+    k.frame(29.5, 29.5, W - 59, H - 59, GOLD, 0.5);
+
+    // Left panel in navy with a gold edge
+    const panelX = 31;
+    const panelW = 246;
+    const panelCx = panelX + panelW / 2;
+    k.rect(panelX, 31, panelW, H - 62, NAVY);
+    k.rect(panelX + 10, 41, panelW - 20, H - 82, NAVY_SOFT);
+    k.frame(panelX + 10, 41, panelW - 20, H - 82, GOLD, 0.6);
+    k.rect(panelX + panelW, 31, 4, H - 62, GOLD);
+    k.rect(panelX + panelW + 6, 31, 1, H - 62, GOLD);
+
+    // Logo at the top of the panel
+    if (opts.hasLogo) {
+      const lw = 190;
+      const lh = lw / opts.logoRatio;
+      k.rect(panelCx - lw / 2 - 4, H - 64 - lh, lw + 8, lh + 8, NAVY);
+      k.image("Im1", panelCx - lw / 2, H - 60 - lh, lw, lh);
+    } else {
+      k.centered(H - 100, "A1 KITCHEN", "F2", 24, WHITE, panelCx, 2);
+    }
+
+    // Photo in a round gold frame
+    const pcy = 318;
+    const pr = 80;
+    k.circle(panelCx, pcy, pr + 11, GOLD);
+    k.circle(panelCx, pcy, pr + 7.5, GOLD_LIGHT, "S", 1);
+    k.circle(panelCx, pcy, pr + 4, WHITE);
+    if (opts.hasPhoto) {
+      circleImage(k, "Im3", panelCx, pcy, pr);
+    } else {
+      k.circle(panelCx, pcy, pr, BLUE_DARK);
+      k.centered(
+        pcy - 18,
+        initials(cert.recipient_name),
+        "F6",
+        52,
+        GOLD_LIGHT,
+        panelCx,
+      );
+    }
+    [0, 1, 2, 3, 4].forEach((i) => {
+      const a = Math.PI / 2 + ((i - 2) * Math.PI) / 9;
+      star(
+        k,
+        panelCx + (pr + 21) * Math.cos(a),
+        pcy + (pr + 21) * Math.sin(a),
+        i === 2 ? 5 : 3.4,
+        GOLD_LIGHT,
+      );
+    });
+
+    // "Valued customer" ribbon
+    const ry = 206;
+    const rw = 178;
+    k.polygon(
+      [
+        [panelCx - rw / 2 - 12, ry - 2],
+        [panelCx - rw / 2 - 2, ry + 9],
+        [panelCx - rw / 2 - 12, ry + 20],
+        [panelCx + rw / 2 + 12, ry + 20],
+        [panelCx + rw / 2 + 2, ry + 9],
+        [panelCx + rw / 2 + 12, ry - 2],
+      ],
+      GOLD,
+    );
+    k.rect(panelCx - rw / 2, ry, rw, 18, NAVY);
+    k.rect(panelCx - rw / 2, ry + 2, rw, 0.7, GOLD_LIGHT);
+    k.rect(panelCx - rw / 2, ry + 15.3, rw, 0.7, GOLD_LIGHT);
+    k.centered(
+      ry + 5.5,
+      cert.recipient_kind === "organisation"
+        ? "VALUED PARTNER"
+        : "VALUED CUSTOMER",
+      "F2",
+      10,
+      GOLD_LIGHT,
+      panelCx,
+      2.2,
+    );
+
+    // The year, big and golden
+    k.centered(138, year, "F6", 50, GOLD_LIGHT, panelCx, 3);
+    k.line(panelCx - 70, 124, panelCx - 12, 124, GOLD, 0.8);
+    k.line(panelCx + 12, 124, panelCx + 70, 124, GOLD, 0.8);
+    diamond(k, panelCx, 124, 3.5, GOLD);
+    k.centered(104, "THANK YOU", "F2", 11, WHITE, panelCx, 3.5);
+    k.centered(
+      88,
+      "for being part of A1 Kitchen",
+      "F5",
+      10.5,
+      GOLD_LIGHT,
+      panelCx,
+    );
+    k.centered(56, ORGANISATION, "F1", 7.2, [0.75, 0.8, 0.88], panelCx);
+
+    // Right side
+    const left = panelX + panelW + 14;
+    const right = W - 31;
+    const rx = (left + right) / 2;
+
+    // Little festive stars in the corners
+    [
+      [right - 30, H - 52, 4.5, GOLD],
+      [right - 52, H - 66, 2.6, GOLD_LIGHT],
+      [right - 22, H - 78, 2.2, GOLD_DARK],
+      [left + 22, H - 54, 3, GOLD],
+      [left + 40, H - 68, 2, GOLD_DARK],
+    ].forEach(([x, y, r, c]) => star(k, x, y, r, c));
+
+    // Watermark when not valid
+    const mark =
+      status === "Draft"
+        ? "DRAFT - NOT VALID"
+        : status === "Revoked"
+          ? "REVOKED - NOT VALID"
+          : status === "Replaced"
+            ? "REPLACED - NOT VALID"
+            : "";
+    if (mark) {
+      const size = 50;
+      const w = textWidth(mark, "F2", size);
+      const a = (22 * Math.PI) / 180;
+      k.rotatedText(
+        rx - (w / 2) * Math.cos(a),
+        H / 2 - 10 - (w / 2) * Math.sin(a),
+        22,
+        mark,
+        "F2",
+        size,
+        MARK,
+      );
+    }
+
+    // Title
+    k.centered(482, "CERTIFICATE", "F6", 42, NAVY, rx, 7);
+    k.line(rx - 190, 458, rx - 112, 458, GOLD, 1);
+    k.line(rx + 112, 458, rx + 190, 458, GOLD, 1);
+    k.centered(453, "OF APPRECIATION", "F2", 14, GOLD_DARK, rx, 5);
+    diamond(k, rx, 436, 4, GOLD);
+    k.line(rx - 60, 436, rx - 9, 436, GOLD, 0.7);
+    k.line(rx + 9, 436, rx + 60, 436, GOLD, 0.7);
+
+    k.centered(
+      408,
+      "This certificate is proudly presented to",
+      "F5",
+      14,
+      GREY,
+      rx,
+    );
+
+    // Name in polished gold with a navy shadow
+    const name = clean(cert.recipient_name);
+    let nameSize = 42;
+    while (nameSize > 20 && textWidth(name, "F7", nameSize) > 470) {
+      nameSize -= 1;
+    }
+    const nameW = textWidth(name, "F7", nameSize);
+    const nameX = rx - nameW / 2;
+    k.text(nameX + 1.1, 358.9, name, "F7", nameSize, NAVY);
+    gradientText(k, nameX, 360, name, "F7", nameSize, nameW, [
+      [0.98, 0.86, 0.45],
+      [0.85, 0.6, 0.1],
+      [0.62, 0.4, 0.02],
+      [0.86, 0.64, 0.16],
+      [0.55, 0.33, 0.0],
+    ]);
+    const ruleW = Math.min(480, Math.max(240, nameW + 50));
+    k.line(rx - ruleW / 2, 347, rx - 8, 347, GOLD, 1.2);
+    k.line(rx + 8, 347, rx + ruleW / 2, 347, GOLD, 1.2);
+    diamond(k, rx, 347, 3.5, GOLD);
+
+    // The wording, with the key words in colour
+    let wordSize = 14.5;
+    let lines = styledLines(styledWords(cert.statement, wordSize), 490);
+    // Avoid a lonely last word, and keep it to 4 lines at most
+    while (
+      wordSize > 11 &&
+      (lines.length > 4 || lines[lines.length - 1].words.length < 3)
+    ) {
+      wordSize -= 0.5;
+      lines = styledLines(styledWords(cert.statement, wordSize), 490);
+    }
+    let y = 318;
+    lines.slice(0, 4).forEach((line) => {
+      drawStyledLine(k, line, rx, y);
+      y -= wordSize + 8;
+    });
+
+    // A festive greeting when there is room
+    if (y - 18 > 222) {
+      const greeting = "Happy New Year!";
+      const gy = y - 20;
+      const gw = k.centered(gy, greeting, "F7", 22, GOLD_DARK, rx);
+      star(k, rx - gw / 2 - 16, gy + 7, 5, GOLD);
+      star(k, rx + gw / 2 + 16, gy + 7, 5, GOLD);
+    }
+
+    // Seal in the middle at the bottom
+    seal(k, rx + 40, 152, "THANK YOU");
+
+    // Signature (left)
+    const sigX = left + 18;
+    const sigW = 190;
+    const sigLineY = 122;
+    if (opts.hasSignature) {
+      let sh = 50;
+      let sw = sh * opts.signatureRatio;
+      if (sw > sigW - 16) {
+        sw = sigW - 16;
+        sh = sw / opts.signatureRatio;
+      }
+      blendImage(k, "Im2", sigX + (sigW - sw) / 2, sigLineY + 3, sw, sh);
+    }
+    k.line(sigX, sigLineY, sigX + sigW, sigLineY, NAVY, 0.9);
+    const scx = sigX + sigW / 2;
+    const snapshot = Boolean(cert.signatory_name);
+    const signerName = snapshot
+      ? cert.signatory_name
+      : opts.signatoryName || "Alpha Kpanda";
+    const signerTitle = snapshot
+      ? cert.signatory_honorific
+      : opts.signatoryHonorific;
+    const signer = [signerTitle, signerName].filter(Boolean).join(" ");
+    const positions = snapshot
+      ? cert.signatory_titles || ""
+      : opts.signatoryTitles || "Founder & Owner | Head Chef";
+    k.centered(sigLineY - 15, signer, "F2", 11.5, NAVY, scx);
+    k.centered(sigLineY - 28, positions, "F1", 9, GREY, scx);
+    k.centered(sigLineY - 40, BRAND, "F1", 8, GREY, scx);
+
+    // QR code (right)
+    const qrSize = 80;
+    const qrX = right - 26 - qrSize;
+    const qrY = 100;
+    const qcx = qrX + qrSize / 2;
+    k.rect(qrX - 3, qrY - 3, qrSize + 6, qrSize + 6, GOLD);
+    k.rect(qrX - 2, qrY - 2, qrSize + 4, qrSize + 4, WHITE);
+    let drawn = false;
+    if (issued) {
+      drawn = k.qr(verifyUrl(cert.certificate_number), qrX, qrY, qrSize);
+    }
+    if (!drawn) {
+      k.rect(qrX, qrY, qrSize, qrSize, SOFT);
+      k.centered(qrY + 44, "QR CODE", "F2", 9, GREY, qcx);
+      k.centered(
+        qrY + 31,
+        issued ? "use the link" : "added when",
+        "F1",
+        8,
+        GREY,
+        qcx,
+      );
+      k.centered(qrY + 21, issued ? "below" : "issued", "F1", 8, GREY, qcx);
+    }
+    k.centered(qrY - 13, "Scan to verify", "F2", 8.5, NAVY, qcx);
+    k.centered(
+      qrY - 25,
+      issued ? cert.certificate_number : "CERT-DRAFT",
+      "F3",
+      9.5,
+      NAVY,
+      qcx,
+    );
+
+    // Footer
+    const links = [];
+    k.line(left + 20, 62, right - 20, 62, GOLD, 0.6);
+    k.centered(
+      49,
+      "Issued by " +
+        BRAND +
+        ", Freetown, Sierra Leone   \x95   Issued on " +
+        (issued ? longDate(cert.issue_date) : "(date of issue)"),
+      "F1",
+      8.5,
+      GREY,
+      rx,
+    );
+    const label = "Verify online:";
+    const link = issued
+      ? verifyUrl(cert.certificate_number).replace("https://", "")
+      : OFFICIAL_SITE.replace("https://", "") + VERIFY_PAGE;
+    const labelW = textWidth(label, "F1", 8.5) + 5;
+    const linkW = textWidth(link, "F2", 8.5);
+    const startX = rx - (labelW + linkW) / 2;
+    k.text(startX, 36, label, "F1", 8.5, GREY);
+    k.text(startX + labelW, 36, link, "F2", 8.5, BLUE_DARK);
+    if (issued) {
+      k.line(
+        startX + labelW,
+        34.4,
+        startX + labelW + linkW,
+        34.4,
+        BLUE_DARK,
+        0.5,
+      );
+      links.push({
+        rect: [startX + labelW, 32, startX + labelW + linkW, 45],
+        url: verifyUrl(cert.certificate_number),
+      });
+      if (drawn) {
+        links.push({
+          rect: [qrX, qrY, qrX + qrSize, qrY + qrSize],
+          url: verifyUrl(cert.certificate_number),
+        });
+      }
+    }
+    return { content: k.out.join("\n"), links: links };
+  }
+
   /* ---------- PDF file writer ---------- */
   function toBytes(str) {
     const bytes = new Uint8Array(str.length);
@@ -978,12 +1552,12 @@ const A1CertPdf = (function () {
       push(n + " 0 obj\n");
     }
     const fontKeys = Object.keys(FONTS);
-    // 1 catalog, 2 pages, 3..9 fonts, 10 logo, 11 signature, 12 page, 13 content
+    // 1 catalog, 2 pages, 3..9 fonts, 10 logo, 11 signature, 12 photo, 13 page, 14 content
     push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
     start(1);
     push("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
     start(2);
-    push("<< /Type /Pages /Kids [12 0 R] /Count 1 >>\nendobj\n");
+    push("<< /Type /Pages /Kids [13 0 R] /Count 1 >>\nendobj\n");
     fontKeys.forEach((key, index) => {
       start(3 + index);
       push(
@@ -992,7 +1566,7 @@ const A1CertPdf = (function () {
           " /Encoding /WinAnsiEncoding >>\nendobj\n",
       );
     });
-    [images.logo, images.signature].forEach((picture, index) => {
+    [images.logo, images.signature, images.photo].forEach((picture, index) => {
       start(10 + index);
       if (picture) {
         push(
@@ -1019,10 +1593,10 @@ const A1CertPdf = (function () {
       .join(" ");
     const annots = linkList.length
       ? "/Annots [" +
-        linkList.map((item, index) => 14 + index + " 0 R").join(" ") +
+        linkList.map((item, index) => 15 + index + " 0 R").join(" ") +
         "] "
       : "";
-    start(12);
+    start(13);
     push(
       "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " +
         pageWidth +
@@ -1031,17 +1605,18 @@ const A1CertPdf = (function () {
         "] " +
         "/Resources << /Font << " +
         fontRefs +
-        " >> /XObject << /Im1 10 0 R /Im2 11 0 R >> >> " +
+        " >> /XObject << /Im1 10 0 R /Im2 11 0 R /Im3 12 0 R >>" +
+        " /ExtGState << /GS1 << /Type /ExtGState /BM /Multiply >> >> >> " +
         annots +
-        "/Contents 13 0 R >>\nendobj\n",
+        "/Contents 14 0 R >>\nendobj\n",
     );
     const contentBytes = toBytes(content);
-    start(13);
+    start(14);
     push("<< /Length " + contentBytes.length + " >>\nstream\n");
     push(contentBytes);
     push("\nendstream\nendobj\n");
     linkList.forEach((item, index) => {
-      start(14 + index);
+      start(15 + index);
       push(
         "<< /Type /Annot /Subtype /Link /Rect [" +
           item.rect.map((n) => n.toFixed(2)).join(" ") +
@@ -1050,7 +1625,7 @@ const A1CertPdf = (function () {
           ") >> >>\nendobj\n",
       );
     });
-    const last = 13 + linkList.length;
+    const last = 14 + linkList.length;
     const xrefStart = length;
     let xref = "xref\n0 " + (last + 1) + "\n0000000000 65535 f \n";
     for (let n = 1; n <= last; n += 1) {
@@ -1080,11 +1655,18 @@ const A1CertPdf = (function () {
       a.signature && a.signature.bytes && a.signature.bytes.length
         ? a.signature
         : null;
-    const page = drawCertificate(cert, {
+    const photo =
+      a.photo && a.photo.bytes && a.photo.bytes.length ? a.photo : null;
+    const draw =
+      cert.category === "customer_appreciation"
+        ? drawAppreciation
+        : drawCertificate;
+    const page = draw(cert, {
       hasLogo: Boolean(logo),
       logoRatio: logo ? logo.width / logo.height : 1,
       hasSignature: Boolean(signature),
       signatureRatio: signature ? signature.width / signature.height : 1,
+      hasPhoto: Boolean(photo),
       signatoryName: a.signatoryName,
       signatoryTitles: a.signatoryTitles,
       signatoryHonorific: a.signatoryHonorific,
@@ -1093,7 +1675,7 @@ const A1CertPdf = (function () {
       841.89,
       595.28,
       page.content,
-      { logo: logo, signature: signature },
+      { logo: logo, signature: signature, photo: photo },
       page.links,
     );
   }
@@ -1145,17 +1727,31 @@ const A1CertPdf = (function () {
   }
 
   // settings: { signature_image, signatory_honorific, signatory_name, signatory_titles }
-  async function download(cert, settings, fileName) {
+  // cert.photo (appreciation certificates): a JPEG picture as a data URL
+  async function makeBytes(cert, settings) {
     const s = settings || {};
     const logo = await loadLogo();
-    const bytes = build(cert, {
+    return build(cert, {
       logo: logo,
       signature: jpegFromDataUrl(s.signature_image),
+      photo: jpegFromDataUrl(cert.photo),
       signatoryName: s.signatory_name,
       signatoryTitles: s.signatory_titles,
       signatoryHonorific: s.signatory_honorific,
     });
+  }
+
+  async function download(cert, settings, fileName) {
+    const bytes = await makeBytes(cert, settings);
     save(bytes, fileName || "A1-Certificate.pdf");
+  }
+
+  // A PDF file object, for sharing to WhatsApp or email from a phone
+  async function file(cert, settings, fileName) {
+    const bytes = await makeBytes(cert, settings);
+    return new File([bytes], fileName || "A1-Certificate.pdf", {
+      type: "application/pdf",
+    });
   }
 
   return {
@@ -1164,6 +1760,8 @@ const A1CertPdf = (function () {
     BRAND: BRAND,
     build: build,
     download: download,
+    file: file,
+    save: save,
     prizeText: prizeText,
     verifyUrl: verifyUrl,
     longDate: longDate,

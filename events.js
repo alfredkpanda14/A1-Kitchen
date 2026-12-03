@@ -10,11 +10,17 @@ const TOKEN_PATTERN =
 /* When someone presses "Add more tickets" on their dashboard, the link
    carries their private code (#c=...). New tickets then join that dashboard. */
 let addToCode = "";
+/* A form link from A1 Kitchen (#e=...) opens just that one event */
+let onlyEvent = "";
 (function readCodeFromLink() {
   const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const code = (params.get("c") || "").trim().toLowerCase();
   if (TOKEN_PATTERN.test(code)) {
     addToCode = code;
+  }
+  const eventId = (params.get("e") || "").trim().toLowerCase();
+  if (TOKEN_PATTERN.test(eventId)) {
+    onlyEvent = eventId;
   }
 })();
 
@@ -135,6 +141,7 @@ function registrationForm(event) {
 
   let nameInput = null;
   let phoneInput = null;
+  let emailInput = null;
 
   if (addToCode) {
     wrapper.appendChild(
@@ -168,7 +175,30 @@ function registrationForm(event) {
       "Phone number (WhatsApp if possible) *",
     );
     phoneLabel.htmlFor = phoneInput.id;
-    wrapper.append(nameLabel, nameInput, phoneLabel, phoneInput);
+
+    emailInput = el("input");
+    emailInput.type = "email";
+    emailInput.id = id + "-email";
+    emailInput.maxLength = 120;
+    emailInput.autocomplete = "email";
+    emailInput.inputMode = "email";
+    emailInput.value = person.email || "";
+    const emailLabel = el("label", null, "Email address (if you have one)");
+    emailLabel.htmlFor = emailInput.id;
+    const emailHelp = el(
+      "p",
+      "field-help",
+      "A1 Kitchen sends your ticket link on WhatsApp, and by email if you give one.",
+    );
+    wrapper.append(
+      nameLabel,
+      nameInput,
+      phoneLabel,
+      phoneInput,
+      emailLabel,
+      emailInput,
+      emailHelp,
+    );
   }
 
   wrapper.appendChild(
@@ -257,12 +287,20 @@ function registrationForm(event) {
     }
     let name = "";
     let phone = "";
+    let email = "";
     if (!addToCode) {
       name = nameInput.value.trim();
       phone = phoneInput.value.trim();
       if (name.length < 2) {
         message.textContent = "Please enter your full name.";
         nameInput.focus();
+        return;
+      }
+      email = emailInput.value.trim();
+      if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        message.textContent =
+          "Please check the email address, or leave it empty.";
+        emailInput.focus();
         return;
       }
       if (!isValidPhone(phone)) {
@@ -304,11 +342,12 @@ function registrationForm(event) {
         p_items: items,
         p_notes: notesInput.value.trim() || null,
         p_customer_code: addToCode || null,
+        p_email: email || null,
       });
       if (!addToCode) {
         localStorage.setItem(
           EVENT_PERSON_KEY,
-          JSON.stringify({ name: name, phone: phone }),
+          JSON.stringify({ name: name, phone: phone, email: email }),
         );
       }
       localStorage.setItem(CUSTOMER_KEY, result.customer_code);
@@ -418,7 +457,24 @@ async function loadEvents() {
       );
       return;
     }
-    events.forEach((event) => eventsList.appendChild(eventCard(event)));
+    const chosen = onlyEvent
+      ? events.filter((event) => event.id === onlyEvent)
+      : events;
+    if (onlyEvent) {
+      const note = el("p", "menu-notice");
+      note.appendChild(
+        document.createTextNode(
+          chosen.length
+            ? "You opened the form for this event. "
+            : "This event is no longer open for registration. ",
+        ),
+      );
+      const all = el("a", null, "See all events");
+      all.href = "events.html";
+      note.appendChild(all);
+      eventsList.appendChild(note);
+    }
+    chosen.forEach((event) => eventsList.appendChild(eventCard(event)));
   } catch (error) {
     console.error("Events load error:", error);
     eventsMessage.textContent =

@@ -112,6 +112,85 @@
     return window.location.origin + "/my-registration.html#c=" + code;
   }
 
+  function emailUrl(address, subject, text) {
+    return (
+      "mailto:" +
+      encodeURIComponent(address || "").replace(/%40/g, "@") +
+      "?subject=" +
+      encodeURIComponent(subject) +
+      "&body=" +
+      encodeURIComponent(text)
+    );
+  }
+
+  function ticketText(row) {
+    return (
+      "Dear " +
+      row.full_name +
+      ", this is A1 Kitchen. Your payment for " +
+      (row.event_title || "our event") +
+      " is approved and your ticket is ready. Open your dashboard to see and download your tickets:\n" +
+      dashboardUrl(row.customer_code) +
+      "\n\nEvery ticket includes free food, drinks and water. Please keep this link private.\nA1 Kitchen"
+    );
+  }
+
+  // Buttons that send the customer the link to their tickets
+  function ticketLinkBox(row) {
+    const box = el("div", "send-link-box");
+    box.appendChild(
+      el(
+        "p",
+        "field-help",
+        row.link_sent_at
+          ? "Ticket link sent " +
+              formatDate(row.link_sent_at) +
+              ". You can send it again."
+          : "Send the customer the link to their tickets:",
+      ),
+    );
+    const subject = "Your A1 Kitchen ticket: " + (row.event_title || "");
+    const text = ticketText(row);
+    const waUrl =
+      "https://wa.me/" +
+      whatsappDigits(row.phone) +
+      "?text=" +
+      encodeURIComponent(text);
+    function marked() {
+      rpc("staff_event_link_sent", {
+        p_registration_id: row.registration_id || row.id,
+      }).catch(() => {});
+    }
+    const actions = el("div", "action-row");
+    if (row.email) {
+      const both = el("button", "button", "Send ticket link: WhatsApp + Email");
+      both.type = "button";
+      both.addEventListener("click", () => {
+        window.open(waUrl, "_blank", "noopener");
+        window.location.href = emailUrl(row.email, subject, text);
+        marked();
+        say(
+          "WhatsApp opened in a new tab and your email app opened, both with the message ready. Press Send in each one.",
+        );
+      });
+      actions.appendChild(both);
+    }
+    const wa = el("a", "button button-secondary", "WhatsApp ticket link");
+    wa.href = waUrl;
+    wa.target = "_blank";
+    wa.rel = "noopener noreferrer";
+    wa.addEventListener("click", marked);
+    actions.appendChild(wa);
+    if (row.email) {
+      const mail = el("a", "button button-secondary", "Email ticket link");
+      mail.href = emailUrl(row.email, subject, text);
+      mail.addEventListener("click", marked);
+      actions.appendChild(mail);
+    }
+    box.appendChild(actions);
+    return box;
+  }
+
   function itemsList(items) {
     const list = el("ul");
     (items || []).forEach((item) => {
@@ -212,6 +291,7 @@
     }
     detail(card, "Ticket number:", payment.ticket_number);
     detail(card, "Reason given:", payment.reject_reason);
+    detail(card, "Email:", payment.email);
 
     const shotHolder = el("div");
     const shotButton = el(
@@ -270,9 +350,16 @@
           say(
             "Approved. Ticket " +
               result.ticket_number +
-              " is now on the customer's dashboard.",
+              " is now on the customer's dashboard. Now send them the ticket link.",
           );
-          await loadAll();
+          // Show the same card as approved, with the buttons to send the link
+          payment.status = "Verified";
+          payment.ticket_number = result.ticket_number;
+          payment.reviewed_at = new Date().toISOString();
+          payment.amount = amount;
+          const fresh = paymentCard(payment);
+          card.replaceWith(fresh);
+          fresh.scrollIntoView({ behavior: "smooth", block: "center" });
         } catch (error) {
           console.error("Approve failed:", error);
           say(friendlyError(error));
@@ -334,6 +421,9 @@
         reject,
       );
       card.appendChild(box);
+    }
+    if (payment.status === "Verified" && payment.customer_code) {
+      card.appendChild(ticketLinkBox(payment));
     }
     return card;
   }
@@ -513,6 +603,23 @@
         }
       });
       card.appendChild(enter);
+    }
+    if (row.customer_code && row.email) {
+      const mail = el(
+        "a",
+        "button button-secondary",
+        "Send dashboard link by email",
+      );
+      mail.href = emailUrl(
+        row.email,
+        "Your A1 Kitchen dashboard",
+        "Dear " +
+          row.full_name +
+          ", this is A1 Kitchen. Here is your private link to your tickets and payments:\n" +
+          dashboardUrl(row.customer_code) +
+          "\n\nPlease keep it safe.\nA1 Kitchen",
+      );
+      card.appendChild(mail);
     }
     if (row.customer_code) {
       const text =
