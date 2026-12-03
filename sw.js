@@ -10,7 +10,7 @@
     here: only this website's own pages, styles, scripts and pictures.
   Change VERSION when you want every phone to drop its old saved copies.
 */
-const VERSION = "a1-app-v2";
+const VERSION = "a1-app-v3";
 const OFFLINE_PAGE = "offline.html";
 const CORE = [
   "index.html",
@@ -25,6 +25,7 @@ const CORE = [
   "theme-init.js",
   "site-extras.js",
   "supabase-config.js",
+  "supabase.js",
   "images/logo-wide.webp",
   "images/logo-mark.png",
   "images/app-icon-192.png",
