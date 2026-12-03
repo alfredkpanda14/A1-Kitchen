@@ -7,7 +7,7 @@
   and placed in the middle of a white square.
 */
 const A1GiftPhoto = (function () {
-  const SIZE = 560;
+  const SIZE = 800;
   const MAX_CHARS = 330000;
   const MAX_FILE = 20 * 1024 * 1024;
 
@@ -77,7 +77,7 @@ const A1GiftPhoto = (function () {
       const sy = Math.max(0, (height - side) * 0.35);
       context.drawImage(image, sx, sy, side, side, 0, 0, SIZE, SIZE);
     }
-    let quality = 0.86;
+    let quality = 0.9;
     let data = canvas.toDataURL("image/jpeg", quality);
     while (data.length > MAX_CHARS && quality > 0.4) {
       quality -= 0.08;

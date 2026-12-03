@@ -152,17 +152,17 @@ const A1CertPdf = (function () {
   function clean(text) {
     return String(text === undefined || text === null ? "" : text)
       .replace(/[\u0000-\u001F\u007F]/g, " ")
-      .replace(/\u2013/g, "\x96")
-      .replace(/\u2014/g, "\x97")
-      .replace(/\u2022/g, "\x95")
-      .replace(/\u2018/g, "\x91")
-      .replace(/\u2019/g, "\x92")
-      .replace(/\u201C/g, "\x93")
-      .replace(/\u201D/g, "\x94")
-      .replace(/\u2026/g, "\x85")
-      .replace(/\u20AC/g, "\x80")
-      .replace(/\u00D7/g, "x")
-      .replace(/[^\x20-\x7E\x80-\x97\u00A0-\u00FF]/g, "?")
+      .replace(/–/g, "\x96")
+      .replace(/—/g, "\x97")
+      .replace(/•/g, "\x95")
+      .replace(/‘/g, "\x91")
+      .replace(/’/g, "\x92")
+      .replace(/“/g, "\x93")
+      .replace(/”/g, "\x94")
+      .replace(/…/g, "\x85")
+      .replace(/€/g, "\x80")
+      .replace(/×/g, "x")
+      .replace(/[^\x20-\x7E\x80-\x97 -ÿ]/g, "?")
       .replace(/\s+/g, " ")
       .trim();
   }
@@ -459,13 +459,13 @@ const A1CertPdf = (function () {
             " Do Q",
         );
       },
-      qr(url, x, y, size) {
+      qr(url, x, y, size, quietZone) {
         if (!url || typeof A1Qr === "undefined") {
           return false;
         }
         try {
           const qr = A1Qr.make(url, "M");
-          const quiet = 4;
+          const quiet = quietZone || 4;
           api.rect(x, y, size, size, WHITE);
           const cell = (size - quiet * 2) / qr.size;
           let path = "";
@@ -916,7 +916,7 @@ const A1CertPdf = (function () {
     label: "Customer Appreciation",
     title: "Certificate of Appreciation",
     statement:
-      "in appreciation of your loyalty and support to A1 Kitchen throughout " +
+      "in appreciation of your loyalty and support to Awan Kitchen and Catering Services throughout " +
       new Date().getFullYear() +
       ". We wish you a happy and prosperous " +
       (new Date().getFullYear() + 1) +
@@ -1058,26 +1058,41 @@ const A1CertPdf = (function () {
     prosperous: true,
   };
 
+  // The business names are shown in bold navy
+  const BUSINESS_NAMES = [
+    ["awan", "kitchen", "and", "catering", "services"],
+    ["a1", "kitchen"],
+  ];
+
+  function businessWords(words) {
+    const bare = words.map((word) =>
+      word.replace(/[^A-Za-z0-9]/g, "").toLowerCase(),
+    );
+    const marked = {};
+    for (let i = 0; i < bare.length; i += 1) {
+      BUSINESS_NAMES.forEach((parts) => {
+        if (parts.every((part, n) => bare[i + n] === part)) {
+          parts.forEach((part, n) => {
+            marked[i + n] = true;
+          });
+        }
+      });
+    }
+    return marked;
+  }
+
   // Splits the wording into words, each with its own font and colour
   function styledWords(text, size) {
     const words = clean(text).split(" ").filter(Boolean);
+    const business = businessWords(words);
     return words.map((word, index) => {
       const bare = word.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
-      const next = (words[index + 1] || "")
-        .replace(/[^A-Za-z]/g, "")
-        .toLowerCase();
-      const prev = (words[index - 1] || "")
-        .replace(/[^A-Za-z0-9]/g, "")
-        .toLowerCase();
       let style = { font: "F5", color: GREY, size: size };
       if (KEY_WORDS[bare]) {
         style = { font: "F7", color: BLUE_DARK, size: size + 0.5 };
       } else if (/^\d{4}$/.test(bare)) {
         style = { font: "F6", color: GOLD_DARK, size: size + 1.5 };
-      } else if (
-        (bare === "a1" && next === "kitchen") ||
-        (bare === "kitchen" && prev === "a1")
-      ) {
+      } else if (business[index]) {
         style = { font: "F6", color: NAVY, size: size + 0.5 };
       }
       return {
@@ -1192,8 +1207,8 @@ const A1CertPdf = (function () {
     }
 
     // Photo in a round gold frame
-    const pcy = 318;
-    const pr = 80;
+    const pcy = 326;
+    const pr = 88;
     k.circle(panelCx, pcy, pr + 11, GOLD);
     k.circle(panelCx, pcy, pr + 7.5, GOLD_LIGHT, "S", 1);
     k.circle(panelCx, pcy, pr + 4, WHITE);
@@ -1205,7 +1220,7 @@ const A1CertPdf = (function () {
         pcy - 18,
         initials(cert.recipient_name),
         "F6",
-        52,
+        56,
         GOLD_LIGHT,
         panelCx,
       );
@@ -1257,14 +1272,23 @@ const A1CertPdf = (function () {
     diamond(k, panelCx, 124, 3.5, GOLD);
     k.centered(104, "THANK YOU", "F2", 11, WHITE, panelCx, 3.5);
     k.centered(
-      88,
+      86,
       "for being part of A1 Kitchen",
-      "F5",
-      10.5,
-      GOLD_LIGHT,
+      "F7",
+      12.5,
+      [1, 0.92, 0.66],
       panelCx,
+      0.3,
     );
-    k.centered(56, ORGANISATION, "F1", 7.2, [0.75, 0.8, 0.88], panelCx);
+    k.centered(
+      56,
+      ORGANISATION.toUpperCase(),
+      "F2",
+      6.6,
+      [0.82, 0.86, 0.92],
+      panelCx,
+      0.5,
+    );
 
     // Right side
     const left = panelX + panelW + 14;
@@ -1322,26 +1346,77 @@ const A1CertPdf = (function () {
       rx,
     );
 
-    // Name in polished gold with a navy shadow
+    // Name (a long name, like an organisation's, goes on two lines)
     const name = clean(cert.recipient_name);
-    let nameSize = 42;
-    while (nameSize > 20 && textWidth(name, "F7", nameSize) > 470) {
-      nameSize -= 1;
-    }
-    const nameW = textWidth(name, "F7", nameSize);
-    const nameX = rx - nameW / 2;
-    k.text(nameX + 1.1, 358.9, name, "F7", nameSize, NAVY);
-    gradientText(k, nameX, 360, name, "F7", nameSize, nameW, [
+    const nameGold = [
       [0.98, 0.86, 0.45],
       [0.85, 0.6, 0.1],
       [0.62, 0.4, 0.02],
       [0.86, 0.64, 0.16],
       [0.55, 0.33, 0.0],
-    ]);
-    const ruleW = Math.min(480, Math.max(240, nameW + 50));
-    k.line(rx - ruleW / 2, 347, rx - 8, 347, GOLD, 1.2);
-    k.line(rx + 8, 347, rx + ruleW / 2, 347, GOLD, 1.2);
-    diamond(k, rx, 347, 3.5, GOLD);
+    ];
+    let nameSize = 46;
+    while (nameSize > 22 && textWidth(name, "F7", nameSize) > 490) {
+      nameSize -= 1;
+    }
+    let nameLines = [name];
+    let nameY = 362;
+    if (textWidth(name, "F7", nameSize) > 490) {
+      // Split the words into two lines of nearly the same length
+      const words = name.split(" ");
+      let best = [name, ""];
+      let bestWidth = Infinity;
+      for (let i = 1; i < words.length; i += 1) {
+        const first = words.slice(0, i).join(" ");
+        const second = words.slice(i).join(" ");
+        const widest = Math.max(
+          textWidth(first, "F7", 22),
+          textWidth(second, "F7", 22),
+        );
+        if (widest < bestWidth) {
+          bestWidth = widest;
+          best = [first, second];
+        }
+      }
+      nameLines = best.filter(Boolean);
+      nameSize = 22;
+      while (
+        nameSize > 12 &&
+        Math.max(...nameLines.map((text) => textWidth(text, "F7", nameSize))) >
+          490
+      ) {
+        nameSize -= 1;
+      }
+      nameY = 379;
+    }
+    let nameWidest = 0;
+    nameLines.forEach((text) => {
+      const width = textWidth(text, "F7", nameSize);
+      const x = rx - width / 2;
+      nameWidest = Math.max(nameWidest, width);
+      // Navy shadow, polished gold, then a fine dark-gold edge for sharpness
+      const shadow = nameSize * 0.03;
+      k.text(x + shadow, nameY - shadow, text, "F7", nameSize, NAVY);
+      gradientText(k, x, nameY, text, "F7", nameSize, width, nameGold);
+      k.out.push(
+        "q 0.45 0.29 0 RG " +
+          num(nameSize * 0.007) +
+          " w BT /F7 " +
+          num(nameSize) +
+          " Tf 1 Tr " +
+          num(x) +
+          " " +
+          num(nameY) +
+          " Td (" +
+          escapePdf(clean(text)) +
+          ") Tj ET Q",
+      );
+      nameY -= nameSize + 3;
+    });
+    const ruleW = Math.min(480, Math.max(240, nameWidest + 50));
+    k.line(rx - ruleW / 2, 345, rx - 8, 345, GOLD, 1.2);
+    k.line(rx + 8, 345, rx + ruleW / 2, 345, GOLD, 1.2);
+    diamond(k, rx, 345, 3.5, GOLD);
 
     // The wording, with the key words in colour
     let wordSize = 14.5;
@@ -1400,81 +1475,91 @@ const A1CertPdf = (function () {
       : opts.signatoryTitles || "Founder & Owner | Head Chef";
     k.centered(sigLineY - 15, signer, "F2", 11.5, NAVY, scx);
     k.centered(sigLineY - 28, positions, "F1", 9, GREY, scx);
-    k.centered(sigLineY - 40, BRAND, "F1", 8, GREY, scx);
+    k.centered(sigLineY - 40, ORGANISATION, "F1", 7.8, GREY, scx);
 
-    // QR code (right)
-    const qrSize = 80;
-    const qrX = right - 26 - qrSize;
-    const qrY = 100;
-    const qcx = qrX + qrSize / 2;
-    k.rect(qrX - 3, qrY - 3, qrSize + 6, qrSize + 6, GOLD);
-    k.rect(qrX - 2, qrY - 2, qrSize + 4, qrSize + 4, WHITE);
+    // Verification: a large QR code with a wide white margin, so phones read it easily
+    const qrBox = 112;
+    const qrX = right - 20 - qrBox;
+    const qrY = 96;
+    const qcx = qrX + qrBox / 2;
+    k.rect(qrX - 1.6, qrY - 1.6, qrBox + 3.2, qrBox + 3.2, GOLD);
+    k.rect(qrX, qrY, qrBox, qrBox, WHITE);
     let drawn = false;
     if (issued) {
-      drawn = k.qr(verifyUrl(cert.certificate_number), qrX, qrY, qrSize);
+      drawn = k.qr(verifyUrl(cert.certificate_number), qrX, qrY, qrBox, 11);
     }
     if (!drawn) {
-      k.rect(qrX, qrY, qrSize, qrSize, SOFT);
-      k.centered(qrY + 44, "QR CODE", "F2", 9, GREY, qcx);
+      k.rect(qrX + 11, qrY + 11, qrBox - 22, qrBox - 22, SOFT);
+      k.centered(qrY + 62, "QR CODE", "F2", 9, GREY, qcx);
       k.centered(
-        qrY + 31,
+        qrY + 48,
         issued ? "use the link" : "added when",
         "F1",
         8,
         GREY,
         qcx,
       );
-      k.centered(qrY + 21, issued ? "below" : "issued", "F1", 8, GREY, qcx);
+      k.centered(qrY + 37, issued ? "below" : "issued", "F1", 8, GREY, qcx);
     }
-    k.centered(qrY - 13, "Scan to verify", "F2", 8.5, NAVY, qcx);
+    k.centered(qrY - 12, "SCAN TO VERIFY", "F2", 8, NAVY, qcx, 1.2);
     k.centered(
-      qrY - 25,
+      qrY - 24,
       issued ? cert.certificate_number : "CERT-DRAFT",
       "F3",
-      9.5,
+      10,
       NAVY,
       qcx,
     );
 
-    // Footer
+    // Footer: the business, the date, and the check link
     const links = [];
-    k.line(left + 20, 62, right - 20, 62, GOLD, 0.6);
-    k.centered(
-      49,
+    const INK = [0.2, 0.24, 0.31];
+    k.line(left + 20, 58, right - 20, 58, GOLD, 0.6);
+    const issuedLine =
       "Issued by " +
-        BRAND +
-        ", Freetown, Sierra Leone   \x95   Issued on " +
-        (issued ? longDate(cert.issue_date) : "(date of issue)"),
-      "F1",
-      8.5,
-      GREY,
-      rx,
-    );
-    const label = "Verify online:";
+      ORGANISATION +
+      " (" +
+      BRAND +
+      ")   \x95   Freetown, Sierra Leone   \x95   " +
+      (issued ? longDate(cert.issue_date) : "Date of issue");
+    let footSize = 9;
+    while (footSize > 7.5 && textWidth(issuedLine, "F1", footSize) > 500) {
+      footSize -= 0.25;
+    }
+    k.centered(46, issuedLine, "F1", footSize, INK, rx);
+    const label = "Verify this certificate at";
     const link = issued
       ? verifyUrl(cert.certificate_number).replace("https://", "")
       : OFFICIAL_SITE.replace("https://", "") + VERIFY_PAGE;
-    const labelW = textWidth(label, "F1", 8.5) + 5;
-    const linkW = textWidth(link, "F2", 8.5);
+    let linkSize = 9;
+    while (
+      linkSize > 7.5 &&
+      textWidth(label, "F1", linkSize) + 5 + textWidth(link, "F2", linkSize) >
+        500
+    ) {
+      linkSize -= 0.25;
+    }
+    const labelW = textWidth(label, "F1", linkSize) + 5;
+    const linkW = textWidth(link, "F2", linkSize);
     const startX = rx - (labelW + linkW) / 2;
-    k.text(startX, 36, label, "F1", 8.5, GREY);
-    k.text(startX + labelW, 36, link, "F2", 8.5, BLUE_DARK);
+    k.text(startX, 34, label, "F1", linkSize, INK);
+    k.text(startX + labelW, 34, link, "F2", linkSize, BLUE_DARK);
     if (issued) {
       k.line(
         startX + labelW,
-        34.4,
+        32.4,
         startX + labelW + linkW,
-        34.4,
+        32.4,
         BLUE_DARK,
         0.5,
       );
       links.push({
-        rect: [startX + labelW, 32, startX + labelW + linkW, 45],
+        rect: [startX + labelW, 30, startX + labelW + linkW, 44],
         url: verifyUrl(cert.certificate_number),
       });
       if (drawn) {
         links.push({
-          rect: [qrX, qrY, qrX + qrSize, qrY + qrSize],
+          rect: [qrX, qrY, qrX + qrBox, qrY + qrBox],
           url: verifyUrl(cert.certificate_number),
         });
       }
@@ -1576,7 +1661,7 @@ const A1CertPdf = (function () {
             picture.height +
             " /ColorSpace /" +
             (picture.components === 1 ? "DeviceGray" : "DeviceRGB") +
-            " /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+            " /BitsPerComponent 8 /Interpolate true /Filter /DCTDecode /Length " +
             picture.bytes.length +
             " >>\nstream\n",
         );
@@ -1687,7 +1772,7 @@ const A1CertPdf = (function () {
         const image = new Image();
         image.onload = function () {
           try {
-            const width = 900;
+            const width = Math.max(900, image.naturalWidth || 0);
             const height = Math.round(
               (width * (image.naturalHeight || 68)) /
                 (image.naturalWidth || 260),
