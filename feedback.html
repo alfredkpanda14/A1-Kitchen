@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Tell A1 Kitchen how we did." />
+    <title>A1 Kitchen | Your Feedback</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <meta name="theme-color" content="#0c2340" />
+  </head>
+
+  <body class="gift-page">
+    <main id="main-content" class="gift-main">
+      <div class="gift-card">
+        <div class="gift-top">
+          <img
+            class="gift-logo"
+            src="images/logo-mark.png"
+            alt="A1 Kitchen"
+            width="104"
+            height="105"
+          />
+          <p class="gift-brand">A1 KITCHEN</p>
+        </div>
+
+        <div id="fb-loading" class="gift-body">
+          <p class="gift-lead">Opening your feedback form...</p>
+        </div>
+
+        <div id="fb-error" class="gift-body" hidden>
+          <h1>We could not open this link</h1>
+          <p class="gift-lead">
+            Please check that you opened the full link that A1 Kitchen sent you.
+            If it still does not work, please contact A1 Kitchen.
+          </p>
+        </div>
+
+        <form id="fb-form" class="gift-body" novalidate hidden>
+          <h1>How Did We Do? <span aria-hidden="true">⭐</span></h1>
+          <p class="gift-lead" id="fb-hello"></p>
+          <p class="gift-lead" id="fb-intro">
+            Thank you for choosing A1 Kitchen. We would love to hear what you
+            think. It only takes a minute.
+          </p>
+
+          <fieldset class="star-pick" id="fb-stars">
+            <legend>Your rating *</legend>
+          </fieldset>
+          <p class="field-help" id="fb-stars-word">Tap the stars.</p>
+
+          <label for="fb-message">Your message</label>
+          <textarea id="fb-message" rows="5" maxlength="2000"></textarea>
+          <p class="field-help">
+            Write in your own words, or record a voice note below. You can do
+            both.
+          </p>
+
+          <p class="gift-label">Your voice note (up to 4 minutes)</p>
+          <div id="fb-voice"></div>
+
+          <label for="fb-name">Your name *</label>
+          <input
+            type="text"
+            id="fb-name"
+            maxlength="80"
+            autocomplete="name"
+            required
+          />
+          <p class="field-help">This is the name we show with your feedback.</p>
+
+          <label for="fb-phone">Your phone number</label>
+          <input
+            type="tel"
+            id="fb-phone"
+            maxlength="30"
+            autocomplete="tel"
+            inputmode="tel"
+          />
+
+          <label class="gift-check">
+            <input type="checkbox" id="fb-public" />
+            <span
+              >A1 Kitchen may show my feedback (my name, stars, message and
+              voice note) on the A1 Kitchen website.</span
+            >
+          </label>
+          <p class="field-help">
+            If you do not tick this, only A1 Kitchen management will see it.
+          </p>
+
+          <button type="submit" class="button gift-submit" id="fb-submit">
+            Send my feedback
+          </button>
+          <p
+            id="fb-message-box"
+            class="success-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <p class="field-help gift-safe">
+            A1 Kitchen will never ask for your PIN or password.
+          </p>
+        </form>
+
+        <div id="fb-done" class="gift-body" hidden>
+          <p class="gift-big" aria-hidden="true">💛</p>
+          <h1 id="fb-done-title">Thank you!</h1>
+          <p class="gift-lead">
+            Your feedback has reached A1 Kitchen management. It means a lot to
+            us.
+          </p>
+          <p class="gift-lead">You can still change it until it is reviewed.</p>
+          <button type="button" class="button button-secondary" id="fb-edit">
+            Change my feedback
+          </button>
+        </div>
+
+        <div id="fb-closed" class="gift-body" hidden>
+          <p class="gift-big" aria-hidden="true">💛</p>
+          <h1>Thank you!</h1>
+          <p class="gift-lead">
+            Your feedback has been received and reviewed. We look forward to
+            serving you again.
+          </p>
+          <p class="home-actions">
+            <a href="gallery.html" class="button button-secondary"
+              >See what other customers say</a
+            >
+          </p>
+        </div>
+      </div>
+
+      <p class="gift-foot">
+        A1 Kitchen &bull; Food &bull; Catering &bull; Events<br />
+        <span data-info="whatsapp" data-type="whatsapp"></span>
+      </p>
+    </main>
+
+    <script src="site-info.js"></script>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="voice-note.js"></script>
+    <script src="feedback.js"></script>
+  </body>
+</html>

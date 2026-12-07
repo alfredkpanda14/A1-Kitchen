@@ -25,6 +25,22 @@
       needs: [],
     },
     {
+      id: "bookings",
+      href: "requests-manager.html",
+      icon: "📋",
+      title: "Catering and Bookings",
+      text: "Catering, service and food bookings: agree prices, take deposits and give receipts.",
+      needs: ["catering.view"],
+    },
+    {
+      id: "messages",
+      href: "messages-manager.html",
+      icon: "🗓️",
+      title: "Messages and Important Days",
+      text: "Happy New Month and Blessed Week messages, pictures to share, and the important days marked on the home page calendar.",
+      needs: ["messages.manage"],
+    },
+    {
       id: "events",
       href: "events-manager.html",
       icon: "🎟️",
@@ -77,7 +93,7 @@
       href: "appreciation-manager.html",
       icon: "🎁",
       title: "Customer Gifts",
-      text: "New Year appreciation certificates with the customer's photo: send forms, issue and share.",
+      text: "Appreciation certificates for New Year, Ramadan, birthdays, weddings and events: send forms, issue and share.",
       needs: ["certificates.manage"],
     },
     {
@@ -121,6 +137,14 @@
       needs: ["ratings.manage"],
     },
     {
+      id: "feedback",
+      href: "feedback-manager.html",
+      icon: "💬",
+      title: "Customer Feedback",
+      text: "Send feedback links after a program. Read, listen and approve testimonies.",
+      needs: ["feedback.manage"],
+    },
+    {
       id: "reports",
       href: "reports.html",
       icon: "📊",
@@ -151,6 +175,14 @@
       title: "Gallery Manager",
       text: "Photos, videos, testimonies and About page pictures.",
       needs: ["gallery.manage"],
+    },
+    {
+      id: "signin",
+      href: "my-sign-in.html",
+      icon: "👆",
+      title: "My Sign-in",
+      text: "Sign in with your fingerprint, face or phone PIN instead of typing your password.",
+      needs: [],
     },
     {
       id: "developer",
@@ -399,6 +431,22 @@
             ? "new (" + ratings.low_pending + " low)"
             : "new",
         );
+      } catch (error) {
+        /* ignore */
+      }
+    }
+    if (can("feedback.manage")) {
+      try {
+        const newFeedback = await rpc("staff_feedback_pending_count");
+        setCount("feedback", Number(newFeedback), "new");
+      } catch (error) {
+        /* ignore */
+      }
+    }
+    if (can("catering.view")) {
+      try {
+        const newBookings = await rpc("staff_booking_pending_count");
+        setCount("bookings", Number(newBookings), "new");
       } catch (error) {
         /* ignore */
       }

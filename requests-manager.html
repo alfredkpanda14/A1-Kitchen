@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Catering and Bookings</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="requests-manager.html" class="active" aria-current="page"
+          >Catering and Bookings</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="request.html">View the form</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Requests</p>
+        <h1>Catering and Bookings</h1>
+        <p id="welcome">Loading...</p>
+        <p id="bm-summary" class="special-summary"></p>
+        <div class="dash-bar">
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>How it works</h2>
+        <ol class="special-help">
+          <li>
+            Customers send a request from the website, or from a private form
+            link you send on WhatsApp: <strong>catering</strong> for an event,
+            <strong>A1 Kitchen's services</strong>, or
+            <strong>food in advance</strong> (from the menu and/or typed).
+          </li>
+          <li>
+            Check the request and talk with the customer. Then press
+            <strong>Set the price</strong> to record the agreed price and the
+            deposit, and send it to them on WhatsApp.
+          </li>
+          <li>
+            When the customer pays, the Head Chef, a Manager or the Developer
+            presses <strong>Record a payment</strong>. This makes a receipt and
+            confirms the booking. Send the receipt on WhatsApp.
+          </li>
+          <li>
+            The customer can follow everything on their own request page: the
+            status, the price, what is left to pay and their receipts.
+          </li>
+        </ol>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Send a booking form link</h2>
+        <form id="invite-form" class="gift-invite" novalidate>
+          <div class="menu-field">
+            <label for="invite-kind">The customer wants</label>
+            <select id="invite-kind"></select>
+          </div>
+          <div class="menu-field">
+            <label for="invite-name">Customer's name *</label>
+            <input
+              type="text"
+              id="invite-name"
+              maxlength="100"
+              autocomplete="off"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="invite-phone">Phone (for WhatsApp) *</label>
+            <input
+              type="tel"
+              id="invite-phone"
+              maxlength="20"
+              inputmode="tel"
+              autocomplete="off"
+            />
+          </div>
+          <button type="submit" class="button" id="invite-button">
+            Create form link
+          </button>
+        </form>
+        <p
+          id="invite-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <div id="invite-result"></div>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Requests</h2>
+        <div id="bm-tabs" class="gallery-filters"></div>
+        <div class="gift-filters">
+          <div class="gift-filter">
+            <label for="bm-search">Search</label>
+            <input
+              type="search"
+              id="bm-search"
+              maxlength="60"
+              placeholder="Name, phone, request number, place or food"
+            />
+          </div>
+        </div>
+        <div id="bm-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="booking-common.js"></script>
+    <script src="requests-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

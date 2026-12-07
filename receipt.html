@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>A1 Kitchen | Payment Receipt</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <meta name="theme-color" content="#0c2340" />
+  </head>
+
+  <body class="receipt-page">
+    <main id="main-content" class="receipt-main">
+      <div class="receipt-tools" id="rc-tools" hidden>
+        <button type="button" class="button" id="rc-print">
+          Print or save as PDF
+        </button>
+        <button type="button" class="button button-secondary" id="rc-share">
+          Share
+        </button>
+        <a class="button button-secondary" id="rc-back" href="index.html"
+          >See the request</a
+        >
+      </div>
+      <p
+        id="rc-msg"
+        class="success-message receipt-msg"
+        role="status"
+        aria-live="polite"
+      >
+        Opening the receipt...
+      </p>
+
+      <article class="receipt-paper" id="rc-paper" hidden>
+        <header class="receipt-head">
+          <img
+            src="images/logo-wide.webp"
+            alt="A1 Kitchen"
+            width="260"
+            height="68"
+          />
+          <div class="receipt-head-text">
+            <p class="receipt-business">Awan Kitchen and Catering Services</p>
+            <p id="rc-contact" class="receipt-contact"></p>
+          </div>
+        </header>
+
+        <div class="receipt-title-row">
+          <div>
+            <h1>Payment Receipt</h1>
+            <p class="receipt-kind" id="rc-kind"></p>
+          </div>
+          <div class="receipt-number-box">
+            <span>Receipt No.</span>
+            <strong id="rc-number"></strong>
+            <span id="rc-issued"></span>
+          </div>
+        </div>
+
+        <p class="receipt-void" id="rc-void" hidden>CANCELLED</p>
+
+        <div class="receipt-grid">
+          <section>
+            <h2>Received from</h2>
+            <p class="receipt-big-name" id="rc-name"></p>
+            <p id="rc-phone"></p>
+          </section>
+          <section>
+            <h2>For</h2>
+            <p id="rc-for"></p>
+            <p id="rc-request"></p>
+            <p id="rc-date"></p>
+          </section>
+        </div>
+
+        <div class="receipt-amount">
+          <span>Amount received</span>
+          <strong id="rc-amount"></strong>
+          <span id="rc-method"></span>
+        </div>
+
+        <table class="receipt-table">
+          <tbody id="rc-table"></tbody>
+        </table>
+
+        <p class="receipt-state" id="rc-state"></p>
+        <p class="receipt-note" id="rc-note" hidden></p>
+
+        <div class="receipt-foot">
+          <div class="receipt-sign">
+            <p class="receipt-sign-line" id="rc-by"></p>
+            <p>Received by, for A1 Kitchen</p>
+          </div>
+          <div class="receipt-check">
+            <div id="rc-qr" class="receipt-qr" aria-hidden="true"></div>
+            <p>Scan to check this receipt</p>
+          </div>
+        </div>
+        <p class="receipt-small">
+          Deposits and part payments are not refundable if the customer cancels
+          the booking. Keep this receipt. A1 Kitchen will never ask for your PIN
+          or password.
+        </p>
+      </article>
+    </main>
+
+    <script src="site-info.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="qr-code.js"></script>
+    <script src="booking-common.js"></script>
+    <script src="receipt.js"></script>
+  </body>
+</html>

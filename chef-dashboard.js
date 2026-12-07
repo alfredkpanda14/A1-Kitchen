@@ -37,6 +37,7 @@ const ST_CANCELLED = "Cancelled";
 const CATERING_STATUSES = [
   "Pending",
   "Contacted",
+  "Verified",
   "Confirmed",
   "Declined",
   "Completed",

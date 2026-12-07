@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Customer Feedback</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="feedback-manager.html" class="active" aria-current="page"
+          >Customer Feedback</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="gallery.html">View testimonies</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Testimonies</p>
+        <h1>Customer Feedback</h1>
+        <p id="welcome">Loading...</p>
+        <p id="fb-summary" class="special-summary"></p>
+        <div class="dash-bar">
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>How it works</h2>
+        <ol class="special-help">
+          <li>
+            After a program or an order, create a <strong>feedback link</strong>
+            for the customer and send it on WhatsApp.
+          </li>
+          <li>
+            The customer gives stars, writes a message and/or records a voice
+            note (up to 4 minutes), and says if we may show it on the website.
+          </li>
+          <li>
+            A Manager, the Head Chef or the Developer reads or listens to it.
+            <strong>Approve and show</strong> puts it under Customer testimonies
+            on the Gallery page. <strong>Keep private</strong> does not show it.
+          </li>
+          <li>
+            You can also <strong>add a testimony</strong> yourself, for example
+            kind words a customer said to you, when they agree to share it.
+          </li>
+        </ol>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Ask a customer for feedback</h2>
+        <form id="ask-form" class="gift-invite" novalidate>
+          <div class="menu-field">
+            <label for="ask-name">Customer's name *</label>
+            <input
+              type="text"
+              id="ask-name"
+              maxlength="80"
+              autocomplete="off"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="ask-phone">Phone (for WhatsApp) *</label>
+            <input
+              type="tel"
+              id="ask-phone"
+              maxlength="30"
+              inputmode="tel"
+              autocomplete="off"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="ask-event">Program or order</label>
+            <input
+              type="text"
+              id="ask-event"
+              maxlength="120"
+              autocomplete="off"
+              placeholder="For example: Wedding of Aminata and Mohamed"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="ask-date">Date of the program</label>
+            <input type="date" id="ask-date" />
+          </div>
+          <button type="submit" class="button" id="ask-button">
+            Create feedback link
+          </button>
+        </form>
+        <p
+          id="ask-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+        <div id="ask-result"></div>
+      </section>
+
+      <section class="dash-panel">
+        <details class="fb-add">
+          <summary>Add a testimony yourself</summary>
+          <form id="add-form" class="fb-add-form" novalidate>
+            <div class="menu-field">
+              <label for="add-name">Customer's name *</label>
+              <input
+                type="text"
+                id="add-name"
+                maxlength="80"
+                autocomplete="off"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="add-rating">Stars *</label>
+              <select id="add-rating">
+                <option value="5">★★★★★ Excellent</option>
+                <option value="4">★★★★ Very good</option>
+                <option value="3">★★★ Good</option>
+                <option value="2">★★ Fair</option>
+                <option value="1">★ Poor</option>
+              </select>
+            </div>
+            <div class="menu-field">
+              <label for="add-event">Program or order</label>
+              <input
+                type="text"
+                id="add-event"
+                maxlength="120"
+                autocomplete="off"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="add-date">Date</label>
+              <input type="date" id="add-date" />
+            </div>
+            <div class="menu-field fb-wide">
+              <label for="add-message">What the customer said</label>
+              <textarea id="add-message" rows="4" maxlength="2000"></textarea>
+            </div>
+            <div class="menu-field fb-wide">
+              <p class="gift-label">Voice note (if you have one)</p>
+              <div id="add-voice"></div>
+            </div>
+            <label class="gift-check fb-wide">
+              <input type="checkbox" id="add-consent" />
+              <span
+                >The customer agreed that A1 Kitchen may show this on the
+                website.</span
+              >
+            </label>
+            <button type="submit" class="button" id="add-button">
+              Add and show on the website
+            </button>
+          </form>
+          <p
+            id="add-message-box"
+            class="success-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </details>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Feedback</h2>
+        <div id="fb-tabs" class="gallery-filters"></div>
+        <div class="gift-filters">
+          <div class="gift-filter">
+            <label for="fb-search">Search</label>
+            <input
+              type="search"
+              id="fb-search"
+              maxlength="60"
+              placeholder="Name, phone, program or words"
+            />
+          </div>
+        </div>
+        <div id="fb-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="voice-note.js"></script>
+    <script src="feedback-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

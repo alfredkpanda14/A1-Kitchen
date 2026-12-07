@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | My Sign-in</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="my-sign-in.html" class="active" aria-current="page"
+          >My Sign-in</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Staff</p>
+        <h1>My Sign-in</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Fingerprint, face or phone PIN</h2>
+        <ol class="special-help">
+          <li>
+            Set up each phone or computer you use for A1 Kitchen work. After
+            that, you sign in by touching the fingerprint sensor, looking at the
+            camera, or typing the PIN or pattern that unlocks the device.
+          </li>
+          <li>
+            Your fingerprint, face and PIN stay on your device. A1 Kitchen never
+            sees them or keeps them.
+          </li>
+          <li>
+            Keep your email and password safe as well. You still need them on a
+            new device, or if a device is lost.
+          </li>
+          <li>
+            If a phone is lost, stolen or sold, remove it from the list below
+            straight away, using another device.
+          </li>
+        </ol>
+
+        <div id="setup-box" class="passkey-setup">
+          <div class="menu-field">
+            <label for="device-name">Name for this device</label>
+            <input type="text" id="device-name" maxlength="60" />
+            <p class="field-help">
+              For example: My Tecno phone, or Office laptop.
+            </p>
+          </div>
+          <button type="button" class="button" id="setup-button">
+            👆 Set up this device
+          </button>
+        </div>
+        <p id="setup-note" class="passkey-status" hidden></p>
+        <p
+          id="sign-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>My devices</h2>
+        <ul id="device-list" class="day-list"></ul>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="staff-passkey.js"></script>
+    <script src="my-sign-in.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

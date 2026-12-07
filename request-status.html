@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>A1 Kitchen | My Request</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <meta name="theme-color" content="#0c2340" />
+  </head>
+
+  <body class="gift-page booking-page">
+    <main id="main-content" class="gift-main booking-main">
+      <div class="gift-card">
+        <div class="gift-top">
+          <a href="index.html"
+            ><img
+              class="gift-logo"
+              src="images/logo-mark.png"
+              alt="A1 Kitchen home"
+              width="104"
+              height="105"
+          /></a>
+          <p class="gift-brand">A1 KITCHEN</p>
+        </div>
+
+        <div id="rs-loading" class="gift-body">
+          <p class="gift-lead">Opening your request...</p>
+        </div>
+
+        <div id="rs-error" class="gift-body" hidden>
+          <h1>We could not open this link</h1>
+          <p class="gift-lead">
+            Please check that you opened the full link. If it still does not
+            work, please contact A1 Kitchen.
+          </p>
+        </div>
+
+        <div id="rs-view" class="gift-body" hidden>
+          <p class="booking-number-label" id="rs-kind"></p>
+          <h1 id="rs-number"></h1>
+          <p class="booking-status-line">
+            <span id="rs-status" class="badge"></span>
+          </p>
+          <ol id="rs-steps" class="booking-steps"></ol>
+          <div id="rs-note" class="booking-note" hidden>
+            <strong>Message from A1 Kitchen</strong>
+            <p id="rs-note-text"></p>
+          </div>
+          <div id="rs-money" class="booking-money" hidden></div>
+          <div id="rs-pay" class="booking-pay" hidden>
+            <h2>How to pay your deposit</h2>
+            <p id="rs-pay-amount" class="booking-pay-amount"></p>
+            <ul id="rs-pay-ways" class="booking-pay-ways"></ul>
+            <p class="field-help">
+              Please write your request number
+              <strong id="rs-pay-ref"></strong> in the payment reference. After
+              paying, send us the payment message on WhatsApp. A1 Kitchen will
+              then give you a receipt here.
+            </p>
+            <a
+              id="rs-pay-whatsapp"
+              class="button"
+              href="contact.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              >I have paid: tell A1 Kitchen</a
+            >
+            <p class="field-help">
+              Deposits are not refundable if you cancel the booking.
+            </p>
+          </div>
+          <div id="rs-receipts" hidden>
+            <h2>Your receipts</h2>
+            <ul id="rs-receipt-list" class="booking-receipts"></ul>
+          </div>
+          <h2>Your request</h2>
+          <div id="rs-details"></div>
+          <div class="action-row booking-actions">
+            <a id="rs-edit" class="button button-secondary" href="request.html"
+              >Change my request</a
+            >
+            <a
+              id="rs-whatsapp"
+              class="button button-secondary"
+              href="contact.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Message A1 Kitchen</a
+            >
+          </div>
+        </div>
+      </div>
+
+      <p class="gift-foot">
+        A1 Kitchen &bull; Food &bull; Catering &bull; Events<br />
+        <span data-info="whatsapp" data-type="whatsapp"></span>
+      </p>
+    </main>
+
+    <script src="site-info.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="booking-common.js"></script>
+    <script src="request-status.js"></script>
+  </body>
+</html>

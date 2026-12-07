@@ -84,7 +84,19 @@
           Catering for any event in Sierra Leone
         </div>
       </section>
-
+      <!-- Wall calendar, clock and the message of the month or week -->
+      <section
+        class="home-time"
+        id="home-time"
+        aria-label="Today at A1 Kitchen"
+        hidden
+      >
+        <div class="home-time-wall">
+          <div class="wall-calendar" id="wall-calendar"></div>
+          <article class="wall-message" id="wall-message"></article>
+          <div class="wall-clock" id="wall-clock"></div>
+        </div>
+      </section>
       <!-- How ordering works -->
       <section class="home-section">
         <h2>How Ordering Works</h2>
@@ -328,6 +340,8 @@
     </footer>
     <script src="supabase-config.js"></script>
     <script src="home.js"></script>
+    <script src="a1-seasons.js"></script>
+    <script src="home-time.js"></script>
     <script src="site-extras.js" defer></script>
   </body>
 </html>

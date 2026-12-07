@@ -1056,7 +1056,28 @@ const A1CertPdf = (function () {
     support: true,
     happy: true,
     prosperous: true,
+    blessed: true,
+    blessings: true,
+    joy: true,
+    love: true,
+    peace: true,
+    congratulations: true,
   };
+
+  // What the left panel shows for each occasion (instead of the year)
+  const OCCASION_HEADLINES = {
+    ramadan: ["RAMADAN"],
+    birthday: ["BIRTHDAY"],
+    wedding: ["WEDDING"],
+    naming: ["NAMING", "CEREMONY"],
+    memorial: ["WITH", "SYMPATHY"],
+  };
+
+  // A small gold crescent moon (for Ramadan)
+  function crescent(k, cx, cy, r, color, paper) {
+    k.circle(cx, cy, r, color);
+    k.circle(cx + r * 0.42, cy + r * 0.18, r * 0.82, paper);
+  }
 
   // The business names are shown in bold navy
   const BUSINESS_NAMES = [
@@ -1174,6 +1195,8 @@ const A1CertPdf = (function () {
     const k = kit();
     const status = cert.status || "Draft";
     const issued = status !== "Draft" && cert.certificate_number;
+    const occasion = cert.occasion || "new_year";
+    const calm = occasion === "memorial";
     const yearMatch = String(cert.programme_name || "").match(/(\d{4})/);
     const year = yearMatch
       ? yearMatch[1]
@@ -1265,15 +1288,43 @@ const A1CertPdf = (function () {
       2.2,
     );
 
-    // The year, big and golden
-    k.centered(138, year, "F6", 50, GOLD_LIGHT, panelCx, 3);
+    // The year (or the occasion), big and golden
+    const headline = OCCASION_HEADLINES[occasion];
+    if (headline) {
+      let size = headline.length > 1 ? 26 : 38;
+      while (
+        size > 14 &&
+        Math.max(...headline.map((text) => textWidth(text, "F6", size, 2))) >
+          196
+      ) {
+        size -= 1;
+      }
+      if (headline.length > 1) {
+        k.centered(161, headline[0], "F6", size, GOLD_LIGHT, panelCx, 2);
+        k.centered(134, headline[1], "F6", size, GOLD_LIGHT, panelCx, 2);
+      } else {
+        k.centered(
+          152 - size * 0.33,
+          headline[0],
+          "F6",
+          size,
+          GOLD_LIGHT,
+          panelCx,
+          2,
+        );
+      }
+    } else {
+      k.centered(138, year, "F6", 50, GOLD_LIGHT, panelCx, 3);
+    }
     k.line(panelCx - 70, 124, panelCx - 12, 124, GOLD, 0.8);
     k.line(panelCx + 12, 124, panelCx + 70, 124, GOLD, 0.8);
     diamond(k, panelCx, 124, 3.5, GOLD);
     k.centered(104, "THANK YOU", "F2", 11, WHITE, panelCx, 3.5);
     k.centered(
       86,
-      "for being part of A1 Kitchen",
+      ["naming", "memorial", "event"].includes(occasion)
+        ? "for trusting A1 Kitchen"
+        : "for being part of A1 Kitchen",
       "F7",
       12.5,
       [1, 0.92, 0.66],
@@ -1295,14 +1346,18 @@ const A1CertPdf = (function () {
     const right = W - 31;
     const rx = (left + right) / 2;
 
-    // Little festive stars in the corners
+    // Little festive stars in the corners (not for a funeral or memorial)
     [
       [right - 30, H - 52, 4.5, GOLD],
       [right - 52, H - 66, 2.6, GOLD_LIGHT],
       [right - 22, H - 78, 2.2, GOLD_DARK],
       [left + 22, H - 54, 3, GOLD],
       [left + 40, H - 68, 2, GOLD_DARK],
-    ].forEach(([x, y, r, c]) => star(k, x, y, r, c));
+    ].forEach(([x, y, r, c]) => {
+      if (!calm) {
+        star(k, x, y, r, c);
+      }
+    });
 
     // Watermark when not valid
     const mark =
@@ -1332,7 +1387,16 @@ const A1CertPdf = (function () {
     k.centered(482, "CERTIFICATE", "F6", 42, NAVY, rx, 7);
     k.line(rx - 190, 458, rx - 112, 458, GOLD, 1);
     k.line(rx + 112, 458, rx + 190, 458, GOLD, 1);
-    k.centered(453, "OF APPRECIATION", "F2", 14, GOLD_DARK, rx, 5);
+    // "Certificate of Celebration" shows "OF CELEBRATION" under the big word
+    const titleText = clean(cert.title || "Certificate of Appreciation");
+    let subtitle = /^certificate\s+/i.test(titleText)
+      ? titleText.replace(/^certificate\s+/i, "").toUpperCase()
+      : titleText.toUpperCase();
+    let subSize = 14;
+    while (subSize > 9 && textWidth(subtitle, "F2", subSize, 5) > 210) {
+      subSize -= 0.5;
+    }
+    k.centered(453, subtitle, "F2", subSize, GOLD_DARK, rx, 5);
     diamond(k, rx, 436, 4, GOLD);
     k.line(rx - 60, 436, rx - 9, 436, GOLD, 0.7);
     k.line(rx + 9, 436, rx + 60, 436, GOLD, 0.7);
@@ -1435,13 +1499,19 @@ const A1CertPdf = (function () {
       y -= wordSize + 8;
     });
 
-    // A festive greeting when there is room
-    if (y - 18 > 222) {
-      const greeting = "Happy New Year!";
+    // The greeting for the occasion, when there is room
+    const greeting =
+      cert.greeting || (occasion === "new_year" ? "Happy New Year!" : "");
+    if (greeting && y - 18 > 222) {
       const gy = y - 20;
       const gw = k.centered(gy, greeting, "F7", 22, GOLD_DARK, rx);
-      star(k, rx - gw / 2 - 16, gy + 7, 5, GOLD);
-      star(k, rx + gw / 2 + 16, gy + 7, 5, GOLD);
+      if (occasion === "ramadan") {
+        crescent(k, rx - gw / 2 - 16, gy + 7, 6, GOLD, CREAM);
+        crescent(k, rx + gw / 2 + 16, gy + 7, 6, GOLD, CREAM);
+      } else {
+        star(k, rx - gw / 2 - 16, gy + 7, 5, GOLD);
+        star(k, rx + gw / 2 + 16, gy + 7, 5, GOLD);
+      }
     }
 
     // Seal in the middle at the bottom

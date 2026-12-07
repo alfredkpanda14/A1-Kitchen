@@ -26,6 +26,22 @@
         </div>
         <h1>Staff Sign In</h1>
         <p>For A1 Kitchen staff only.</p>
+
+        <div id="passkey-box" class="passkey-box" hidden>
+          <button
+            type="button"
+            class="button passkey-button"
+            id="passkey-button"
+          >
+            <span class="passkey-icon" aria-hidden="true">👆</span>
+            Sign in with fingerprint, face or phone PIN
+          </button>
+          <p class="passkey-help">
+            Works on a phone or computer you have set up on the My Sign-in page.
+          </p>
+          <p class="passkey-or"><span>or use your email and password</span></p>
+        </div>
+
         <form id="login-form">
           <label for="login-email">Email</label>
           <input
@@ -43,6 +59,24 @@
           />
           <button type="submit" class="button">Sign in</button>
         </form>
+        <section id="passkey-offer" class="passkey-offer" hidden>
+          <p class="passkey-offer-icon" aria-hidden="true">👆</p>
+          <h2>Sign in faster next time?</h2>
+          <p>
+            Use the fingerprint, face or PIN that unlocks this
+            <span id="offer-device">device</span> instead of typing your
+            password. Your fingerprint and face stay on the device. A1 Kitchen
+            never sees them.
+          </p>
+          <div class="passkey-offer-actions">
+            <button type="button" class="button" id="offer-yes">
+              Yes, set it up
+            </button>
+            <button type="button" class="button button-secondary" id="offer-no">
+              Not now
+            </button>
+          </div>
+        </section>
         <p
           id="login-message"
           class="success-message"
@@ -54,6 +88,7 @@
     </main>
     <script src="supabase.js"></script>
     <script src="supabase-config.js"></script>
+    <script src="staff-passkey.js"></script>
     <script src="staff-login.js"></script>
     <script src="site-extras.js" defer></script>
   </body>

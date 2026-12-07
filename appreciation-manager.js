@@ -14,12 +14,15 @@ const inviteButton = document.getElementById("invite-button");
 const inviteMessage = document.getElementById("invite-message");
 const inviteResult = document.getElementById("invite-result");
 const searchInput = document.getElementById("gift-search");
+const occasionFilter = document.getElementById("gift-occasion-filter");
+const inviteDetailsSlot = document.getElementById("invite-details");
 const list = document.getElementById("gift-list");
 
 let staff = null;
 let settings = null;
 let items = [];
 let searchTimer = null;
+let inviteDetails = null;
 
 /* ---------- Small helpers ---------- */
 
@@ -131,35 +134,67 @@ function waNumber(phone) {
   return digits;
 }
 
+function occasionOf(item) {
+  return A1Occasions.get(item.occasion);
+}
+
 function formText(item) {
-  if (isOrg(item)) {
-    return (
-      "Dear " +
-      item.invite_name +
-      " 👋\n\nA1 Kitchen management has a small New Year gift for your organisation, to thank you for your support this year 🎁\n\nPlease fill in this short form so we can prepare it:\n" +
-      giftLink(item) +
-      "\n\nThank you!\nA1 Kitchen"
-    );
-  }
+  const occ = occasionOf(item);
+  const calm = item.occasion === "memorial";
+  const hello = isOrg(item)
+    ? "Dear " + item.invite_name
+    : (calm ? "Dear " : "Hello ") + (firstName(item.invite_name) || "there");
   return (
-    "Hello " +
-    (firstName(item.invite_name) || "there") +
-    " 👋\n\nA1 Kitchen management has a small New Year gift for you, to thank you for your support this year 🎁\n\nPlease fill in this short form so we can prepare it:\n" +
+    hello +
+    (calm ? ",\n\n" : " 👋\n\n") +
+    occ.intro +
+    (calm ? "" : " " + occ.icon) +
+    "\n\nPlease fill in this short form so we can prepare it:\n" +
     giftLink(item) +
     "\n\nThank you!\nA1 Kitchen"
   );
 }
 
+function formSubject(item) {
+  const occ = occasionOf(item);
+  return item.occasion === "memorial"
+    ? "A token of appreciation from A1 Kitchen"
+    : "A small " + occ.gift + " from A1 Kitchen " + occ.icon;
+}
+
+function giftSubject(item) {
+  const occ = occasionOf(item);
+  return item.occasion === "memorial"
+    ? "A token of appreciation from A1 Kitchen"
+    : "Your " + occ.gift + " from A1 Kitchen " + occ.icon;
+}
+
 function giftText(item) {
+  const occ = occasionOf(item);
+  if (item.occasion === "memorial") {
+    return (
+      "Dear " +
+      greetingName(item) +
+      ",\n\nThe token of appreciation for your family from A1 Kitchen is ready. You can open it here:\n" +
+      giftLink(item) +
+      "\n\nWith our heartfelt condolences,\nA1 Kitchen"
+    );
+  }
   return (
     (isOrg(item) ? "Dear " : "Hello ") +
     greetingName(item) +
-    " 🎉\n\n" +
-    (isOrg(item)
-      ? "Your organisation's New Year gift from A1 Kitchen is ready! Open it here:\n"
-      : "Your New Year gift from A1 Kitchen is ready! Open it here:\n") +
+    " " +
+    occ.icon +
+    "\n\n" +
+    (isOrg(item) ? "Your organisation's " : "Your ") +
+    occ.gift +
+    " from A1 Kitchen is ready! Open it here:\n" +
     giftLink(item) +
-    "\n\nThank you for your loyalty and support. Happy New Year!\nA1 Kitchen"
+    "\n\nThank you for your loyalty and support." +
+    (item.greeting || occ.greeting
+      ? " " + (item.greeting || occ.greeting)
+      : "") +
+    "\nA1 Kitchen"
   );
 }
 
@@ -246,9 +281,7 @@ function formButtons(item, note) {
   if (hasEmail(item)) {
     const both = button("Send form: WhatsApp + Email", false);
     both.addEventListener("click", () =>
-      sendBoth(item, "A small gift from A1 Kitchen 🎁", formText(item), note, [
-        "form",
-      ]),
+      sendBoth(item, formSubject(item), formText(item), note, ["form"]),
     );
     row.appendChild(both);
   }
@@ -261,7 +294,7 @@ function formButtons(item, note) {
     row.appendChild(
       linkButton(
         "Email form",
-        emailUrl(item, "A small gift from A1 Kitchen 🎁", formText(item)),
+        emailUrl(item, formSubject(item), formText(item)),
         () => mark(item, "form"),
       ),
     );
@@ -310,13 +343,17 @@ function giftButtons(item, note) {
       if (navigator.canShare && navigator.canShare({ files: [pdf] })) {
         await navigator.share({
           files: [pdf],
-          title: "Your New Year gift from A1 Kitchen",
+          title: giftSubject(item),
           text:
-            "Thank you for your loyalty and support, " +
-            (isOrg(item)
-              ? cert.recipient_name
-              : firstName(cert.recipient_name) || "friend") +
-            ". Happy New Year! - A1 Kitchen",
+            item.occasion === "memorial"
+              ? "With our heartfelt condolences and thanks - A1 Kitchen"
+              : "Thank you for your loyalty and support, " +
+                (isOrg(item)
+                  ? cert.recipient_name
+                  : firstName(cert.recipient_name) || "friend") +
+                ". " +
+                (item.greeting || occasionOf(item).greeting || "") +
+                " - A1 Kitchen",
         });
         note.textContent = "Shared.";
         mark(item, "whatsapp");
@@ -354,13 +391,10 @@ function giftButtons(item, note) {
   if (hasEmail(item)) {
     const both = button("Send gift: WhatsApp + Email", false);
     both.addEventListener("click", () =>
-      sendBoth(
-        item,
-        "Your New Year gift from A1 Kitchen 🎉",
-        giftText(item),
-        note,
-        ["whatsapp", "email"],
-      ),
+      sendBoth(item, giftSubject(item), giftText(item), note, [
+        "whatsapp",
+        "email",
+      ]),
     );
     row.appendChild(both);
   }
@@ -374,7 +408,7 @@ function giftButtons(item, note) {
     row.appendChild(
       linkButton(
         "Email gift link",
-        emailUrl(item, "Your New Year gift from A1 Kitchen 🎉", giftText(item)),
+        emailUrl(item, giftSubject(item), giftText(item)),
         () => mark(item, "email"),
       ),
     );
@@ -384,6 +418,211 @@ function giftButtons(item, note) {
 }
 
 /* ---------- Checking and changing the details ---------- */
+
+/* ---------- The occasion and its wording ---------- */
+
+// Occasion, event name, date, title, greeting and wording, used when
+// inviting and when checking a gift. The wording fills itself in.
+function detailsEditor(initial, prefix) {
+  const start = initial || {};
+  const box = el("div", "gift-details");
+  const id = (name) => prefix + "-" + name;
+
+  function labelled(text, input, help) {
+    const wrapper = el("div", "menu-field");
+    const label = el("label", null, text);
+    label.htmlFor = input.id;
+    wrapper.append(label, input);
+    if (help) {
+      wrapper.appendChild(el("p", "field-help", help));
+    }
+    return wrapper;
+  }
+
+  const occasion = el("select");
+  occasion.id = id("occasion");
+  A1Occasions.KEYS.forEach((key) => {
+    const occ = A1Occasions.get(key);
+    const option = el("option", null, occ.icon + " " + occ.label);
+    option.value = key;
+    occasion.appendChild(option);
+  });
+  occasion.value = start.occasion || "new_year";
+
+  const eventName = el("input");
+  eventName.id = id("event");
+  eventName.type = "text";
+  eventName.maxLength = 120;
+  eventName.autocomplete = "off";
+  eventName.value = start.event_name || "";
+
+  const date = el("input");
+  date.id = id("date");
+  date.type = "date";
+  date.value = start.event_date || "";
+
+  const title = el("select");
+  title.id = id("title");
+  A1Occasions.TITLES.forEach((text) => {
+    const option = el("option", null, text);
+    option.value = text;
+    title.appendChild(option);
+  });
+
+  const greeting = el("input");
+  greeting.id = id("greeting");
+  greeting.type = "text";
+  greeting.maxLength = 40;
+  greeting.autocomplete = "off";
+
+  const wording = el("textarea");
+  wording.id = id("wording");
+  wording.rows = 4;
+  wording.maxLength = 600;
+
+  const resetWording = el("button", "button button-secondary", "Reset wording");
+  resetWording.type = "button";
+
+  const eventField = labelled("Event name", eventName);
+  const dateField = labelled("Date", date);
+  const titleField = labelled("Certificate title", title);
+  const greetingField = labelled(
+    "Greeting under the wording (optional)",
+    greeting,
+    "For example: Ramadan Mubarak! Leave it empty for no greeting.",
+  );
+  const wordingField = labelled(
+    "Wording on the certificate *",
+    wording,
+    "It comes after the person's name. You can change any word.",
+  );
+  wordingField.appendChild(resetWording);
+
+  let wordingEdited = Boolean(start.wording);
+  wording.value = start.wording || "";
+  if (start.cert_title && A1Occasions.TITLES.includes(start.cert_title)) {
+    title.value = start.cert_title;
+  }
+  greeting.value =
+    start.greeting !== undefined && start.greeting !== null
+      ? start.greeting
+      : "";
+  // A gift made before occasions existed: show the usual title and greeting
+  if (start.occasion && !start.wording) {
+    const occ = A1Occasions.get(start.occasion);
+    title.value = start.cert_title || occ.title;
+    greeting.value = start.greeting || occ.greeting;
+  }
+
+  function yearFor() {
+    if (date.value) {
+      return Number(date.value.slice(0, 4));
+    }
+    return start.year || selectedYear();
+  }
+
+  function fillWording() {
+    const occ = A1Occasions.get(occasion.value);
+    wording.value = occ.wording({
+      year: yearFor(),
+      eventName: eventName.value.trim(),
+      date: date.value,
+    });
+  }
+
+  function showOccasion(fromUser) {
+    const key = occasion.value;
+    const occ = A1Occasions.get(key);
+    eventField.hidden = key === "new_year" || key === "birthday";
+    dateField.hidden = key === "new_year";
+    eventField.querySelector("label").textContent =
+      key === "ramadan" ? "Name for this gift" : "Event name";
+    eventName.placeholder = occ.eventHint || "";
+    dateField.querySelector("label").textContent = occ.dateLabel || "Date";
+    if (fromUser) {
+      title.value = occ.title;
+      greeting.value = occ.greeting;
+      if (key === "ramadan" && !eventName.value.trim()) {
+        eventName.value = "Ramadan " + yearFor();
+      }
+      wordingEdited = false;
+    }
+    if (!wordingEdited) {
+      fillWording();
+    }
+  }
+
+  occasion.addEventListener("change", () => showOccasion(true));
+  [eventName, date].forEach((input) =>
+    input.addEventListener("input", () => {
+      // "Ramadan 2026" follows the year of the date
+      if (
+        input === date &&
+        occasion.value === "ramadan" &&
+        date.value &&
+        /^Ramadan \d{4}$/.test(eventName.value.trim())
+      ) {
+        eventName.value = "Ramadan " + date.value.slice(0, 4);
+      }
+      if (!wordingEdited) {
+        fillWording();
+      }
+    }),
+  );
+  wording.addEventListener("input", () => {
+    wordingEdited = true;
+  });
+  resetWording.addEventListener("click", () => {
+    wordingEdited = false;
+    fillWording();
+  });
+
+  box.append(
+    labelled("Occasion", occasion),
+    eventField,
+    dateField,
+    titleField,
+    greetingField,
+    wordingField,
+  );
+  if (!start.occasion) {
+    showOccasion(true);
+  } else {
+    showOccasion(false);
+  }
+
+  return {
+    box: box,
+    year: yearFor,
+    occasion: () => occasion.value,
+    read() {
+      return {
+        occasion: occasion.value,
+        event_name: eventField.hidden ? "" : eventName.value.trim(),
+        event_date: dateField.hidden ? "" : date.value,
+        cert_title: title.value,
+        greeting: greeting.value.trim(),
+        wording: wording.value.trim().replace(/\s+/g, " "),
+      };
+    },
+    check() {
+      const data = this.read();
+      if (
+        ["naming", "memorial", "event", "custom"].includes(data.occasion) &&
+        data.event_name.length < 3
+      ) {
+        return "Please enter the event name.";
+      }
+      if (data.occasion === "ramadan" && !data.event_date) {
+        return "Please enter the date Ramadan starts.";
+      }
+      if (data.wording.length < 10) {
+        return "Please write the wording for the certificate.";
+      }
+      return "";
+    },
+  };
+}
 
 function textField(labelText, value, maxLength, type) {
   const wrapper = el("div", "menu-field");
@@ -493,6 +732,19 @@ async function openEditor(item, box, issued) {
     );
   }
 
+  const details = detailsEditor(
+    {
+      occasion: full.occasion,
+      event_name: full.event_name,
+      event_date: full.event_date,
+      cert_title: full.cert_title,
+      greeting: full.greeting,
+      wording: full.wording,
+      year: full.year,
+    },
+    "gd-" + item.id.slice(0, 8),
+  );
+
   // Words change for an organisation (logo instead of photo)
   function showKind() {
     const org = kindSelect.value === "organisation";
@@ -535,9 +787,13 @@ async function openEditor(item, box, issued) {
   });
 
   async function save() {
+    const problem = details.check();
+    if (problem) {
+      throw new Error(problem);
+    }
     await rpc("staff_appr_save", {
       p_id: item.id,
-      p_data: {
+      p_data: Object.assign(details.read(), {
         kind: kindSelect.value,
         contact_name: contactField.input.value.trim(),
         invite_name: inviteField.input.value.trim(),
@@ -545,7 +801,7 @@ async function openEditor(item, box, issued) {
         phone: phoneField.input.value.trim(),
         email: emailField.input.value.trim(),
         photo: newPhoto,
-      },
+      }),
     });
     newPhoto = null;
   }
@@ -610,7 +866,7 @@ async function openEditor(item, box, issued) {
   actions.append(issueButton, saveButton);
 
   editor.append(photoWrap, fields);
-  box.append(editor, actions, note);
+  box.append(editor, details.box, actions, note);
 }
 
 /* ---------- The list ---------- */
@@ -632,6 +888,10 @@ function card(item) {
   heading.appendChild(el("h3", null, item.full_name || item.invite_name));
   const badges = el("p");
   const look = statusOf(item);
+  const occ = occasionOf(item);
+  badges.appendChild(
+    el("span", "badge badge-occasion", occ.icon + " " + occ.label),
+  );
   badges.appendChild(el("span", "badge " + look.kind, look.text));
   if (isOrg(item)) {
     badges.appendChild(el("span", "badge", "🏢 Organisation"));
@@ -649,6 +909,18 @@ function card(item) {
   const facts = [];
   if (item.full_name && item.full_name !== item.invite_name) {
     facts.push("Invited as " + item.invite_name);
+  }
+  if (item.event_name) {
+    facts.push(item.event_name);
+  }
+  if (item.event_date) {
+    facts.push(
+      (item.occasion === "birthday" ? "Birthday: " : "Date: ") +
+        A1Occasions.niceDate(item.event_date).replace(
+          / \d{4}$/,
+          item.occasion === "birthday" ? "" : "$&",
+        ),
+    );
   }
   if (item.contact_name) {
     facts.push("Contact: " + item.contact_name);
@@ -743,7 +1015,12 @@ function card(item) {
 
 function draw() {
   list.textContent = "";
-  if (items.length === 0) {
+  const shown = occasionFilter.value
+    ? items.filter(
+        (item) => (item.occasion || "new_year") === occasionFilter.value,
+      )
+    : items;
+  if (shown.length === 0) {
     list.appendChild(
       el(
         "p",
@@ -757,7 +1034,7 @@ function draw() {
     );
     return;
   }
-  items.forEach((item) => list.appendChild(card(item)));
+  shown.forEach((item) => list.appendChild(card(item)));
 }
 
 async function load() {
@@ -792,6 +1069,11 @@ inviteForm.addEventListener("submit", async (event) => {
     inviteName.focus();
     return;
   }
+  const problem = inviteDetails.check();
+  if (problem) {
+    inviteMessage.textContent = problem;
+    return;
+  }
   if (!invitePhone.value.trim() && !inviteEmail.value.trim()) {
     inviteMessage.textContent =
       "Please enter the phone number or the email address, so you can send the form.";
@@ -805,13 +1087,16 @@ inviteForm.addEventListener("submit", async (event) => {
       p_name: inviteName.value.trim(),
       p_phone: invitePhone.value.trim() || null,
       p_email: inviteEmail.value.trim() || null,
-      p_year: selectedYear(),
+      p_year: inviteDetails.year(),
       p_kind: inviteKind.value,
+      p_details: inviteDetails.read(),
     });
     const item = {
       id: created.id,
       code: created.code,
       kind: inviteKind.value,
+      occasion: inviteDetails.occasion(),
+      greeting: inviteDetails.read().greeting,
       invite_name: inviteName.value.trim(),
       invite_phone: invitePhone.value.trim(),
       invite_email: inviteEmail.value.trim(),
@@ -827,6 +1112,7 @@ inviteForm.addEventListener("submit", async (event) => {
     inviteResult.appendChild(box);
     inviteForm.reset();
     showInviteKind();
+    newInviteDetails();
     await load();
   } catch (error) {
     inviteMessage.textContent = friendlyError(error);
@@ -842,6 +1128,25 @@ function showInviteKind() {
 }
 inviteKind.addEventListener("change", showInviteKind);
 
+function newInviteDetails() {
+  inviteDetails = detailsEditor(null, "invite");
+  inviteDetailsSlot.textContent = "";
+  inviteDetailsSlot.appendChild(inviteDetails.box);
+}
+
+function fillOccasionFilter() {
+  const all = el("option", null, "All occasions");
+  all.value = "";
+  occasionFilter.appendChild(all);
+  A1Occasions.KEYS.forEach((key) => {
+    const occ = A1Occasions.get(key);
+    const option = el("option", null, occ.icon + " " + occ.label);
+    option.value = key;
+    occasionFilter.appendChild(option);
+  });
+  occasionFilter.addEventListener("change", draw);
+}
+
 searchInput.addEventListener("input", () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
@@ -850,6 +1155,7 @@ searchInput.addEventListener("input", () => {
 });
 
 yearSelect.addEventListener("change", () => {
+  newInviteDetails();
   inviteResult.textContent = "";
   inviteMessage.textContent = "";
   load().catch((error) => say(friendlyError(error)));
@@ -898,6 +1204,8 @@ async function start() {
     String(staff.role || "").replace(/_/g, " ") +
     ")";
   fillYears();
+  fillOccasionFilter();
+  newInviteDetails();
   try {
     settings = await rpc("staff_cert_settings_get");
   } catch (error) {

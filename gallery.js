@@ -7,9 +7,13 @@ const photoDialog = document.getElementById("photo-dialog");
 const photoDialogImage = document.getElementById("photo-dialog-image");
 const photoDialogCaption = document.getElementById("photo-dialog-caption");
 const photoDialogClose = document.getElementById("photo-dialog-close");
+const testimonyBox = document.getElementById("testimony-list");
+const testimonyMore = document.getElementById("testimony-more");
 
 const BUCKET_URL = SUPABASE_URL + "/storage/v1/object/public/gallery/";
+const VOICE_URL = SUPABASE_URL + "/storage/v1/object/public/feedback-voice/";
 const PAGE_SIZE = 12;
+const WORDS_PAGE = 10;
 const SECTIONS = [
   ["", "All"],
   ["work", "Our work"],
@@ -19,6 +23,8 @@ const SECTIONS = [
 
 let currentSection = "";
 let offset = 0;
+let wordsOffset = 0;
+let wordsTotal = 0;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -141,6 +147,135 @@ function card(item) {
   return node;
 }
 
+/* ---------- Customer testimonies (words and voice notes) ---------- */
+
+function starsText(rating) {
+  const n = Math.max(0, Math.min(5, Number(rating) || 0));
+  return "★".repeat(n) + "☆".repeat(5 - n);
+}
+
+function shortDate(value) {
+  const date = new Date(String(value || "").slice(0, 10) + "T00:00:00");
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+  return date.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+}
+
+function clock(seconds) {
+  const s = Math.max(0, Math.round(Number(seconds) || 0));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+function preview(text) {
+  const flat = String(text || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return flat.length > 110 ? flat.slice(0, 107).trim() + "..." : flat;
+}
+
+function testimonyCard(item) {
+  const box = el("details", "testimony");
+  const head = el("summary", "testimony-head");
+  const top = el("span", "testimony-top");
+  top.appendChild(el("strong", "testimony-name", item.name));
+  const stars = el("span", "testimony-stars", starsText(item.rating));
+  stars.setAttribute("aria-label", item.rating + " out of 5 stars");
+  top.appendChild(stars);
+  head.appendChild(top);
+  const about = [item.event_name, shortDate(item.date)].filter(Boolean);
+  if (about.length) {
+    head.appendChild(el("span", "testimony-about", about.join(" • ")));
+  }
+  if (item.message) {
+    head.appendChild(
+      el("span", "testimony-preview", "“" + preview(item.message) + "”"),
+    );
+  }
+  if (item.voice_path) {
+    head.appendChild(
+      el(
+        "span",
+        "testimony-voice-tag",
+        "🎙️ Voice note " + clock(item.voice_seconds),
+      ),
+    );
+  }
+  head.appendChild(
+    el(
+      "span",
+      "testimony-open",
+      !item.voice_path
+        ? "Read more"
+        : item.message
+          ? "Read and listen"
+          : "Listen",
+    ),
+  );
+  box.appendChild(head);
+
+  const body = el("div", "testimony-body");
+  if (item.message) {
+    body.appendChild(el("p", "testimony-text", item.message));
+  }
+  if (item.voice_path) {
+    const audio = el("audio");
+    audio.controls = true;
+    audio.preload = "none";
+    body.appendChild(audio);
+    box.addEventListener("toggle", () => {
+      if (box.open && !audio.getAttribute("src")) {
+        audio.src = VOICE_URL + item.voice_path;
+      }
+      if (!box.open) {
+        audio.pause();
+      }
+    });
+  }
+  box.appendChild(body);
+  return box;
+}
+
+async function loadTestimonies(fresh) {
+  if (fresh) {
+    wordsOffset = 0;
+    wordsTotal = 0;
+    testimonyBox.textContent = "";
+  }
+  testimonyMore.hidden = true;
+  try {
+    const result = await callRpc("get_public_testimonies", {
+      p_limit: WORDS_PAGE,
+      p_offset: wordsOffset,
+    });
+    const items = (result && result.items) || [];
+    wordsTotal = Number(result && result.total) || 0;
+    if (fresh && wordsTotal > 0 && result.average) {
+      const head = el("p", "testimony-summary");
+      head.appendChild(
+        el("span", "testimony-stars", starsText(Math.round(result.average))),
+      );
+      head.appendChild(
+        document.createTextNode(
+          " " +
+            Number(result.average).toFixed(1) +
+            " out of 5 from " +
+            wordsTotal +
+            (wordsTotal === 1 ? " customer" : " customers") +
+            ". Tap a name to read or listen.",
+        ),
+      );
+      testimonyBox.appendChild(head);
+    }
+    items.forEach((item) => testimonyBox.appendChild(testimonyCard(item)));
+    wordsOffset += items.length;
+    testimonyMore.hidden = wordsOffset >= wordsTotal;
+  } catch (error) {
+    console.error("Testimonies load error:", error);
+  }
+  testimonyBox.hidden = wordsTotal === 0;
+}
+
 function drawTabs() {
   galleryTabs.textContent = "";
   SECTIONS.forEach(([value, label]) => {
@@ -170,6 +305,15 @@ async function loadGallery(fresh) {
   }
   moreButton.hidden = true;
   galleryMessage.textContent = "Loading...";
+  if (fresh) {
+    if (currentSection === "testimony") {
+      await loadTestimonies(true);
+    } else {
+      testimonyBox.hidden = true;
+      testimonyMore.hidden = true;
+      wordsTotal = 0;
+    }
+  }
   try {
     const result = await callRpc("get_public_gallery", {
       p_section: currentSection || null,
@@ -180,8 +324,11 @@ async function loadGallery(fresh) {
     const items = (result && result.items) || [];
     items.forEach((item) => galleryGrid.appendChild(card(item)));
     offset += items.length;
-    if (offset === 0) {
-      galleryMessage.textContent = "Photos and videos will appear here soon.";
+    if (offset === 0 && !(currentSection === "testimony" && wordsTotal > 0)) {
+      galleryMessage.textContent =
+        currentSection === "testimony"
+          ? "Customer testimonies will appear here soon."
+          : "Photos and videos will appear here soon.";
     }
     moreButton.hidden = !(result && result.has_more);
   } catch (error) {
@@ -192,6 +339,7 @@ async function loadGallery(fresh) {
 }
 
 moreButton.addEventListener("click", () => loadGallery(false));
+testimonyMore.addEventListener("click", () => loadTestimonies(false));
 
 if (photoDialog) {
   photoDialogClose.addEventListener("click", () => photoDialog.close());

@@ -715,11 +715,71 @@ function registrationsSection(event) {
 }
 
 /* ---------- Event cards ---------- */
-function eventCard(event) {
-  const card = el("div", "card order-card");
-  card.appendChild(el("h3", null, event.title));
 
-  const badges = el("p");
+// Which cards are open, so they stay open after saving
+const openCards = new Set();
+
+// A card that folds: the summary is always shown, the rest opens on a tap
+function foldCard(key, summaryParts, extraClass) {
+  const card = el(
+    "details",
+    "card ev-fold" + (extraClass ? " " + extraClass : ""),
+  );
+  card.open = openCards.has(key);
+  card.addEventListener("toggle", () => {
+    if (card.open) {
+      openCards.add(key);
+    } else {
+      openCards.delete(key);
+    }
+  });
+  const summary = el("summary", "ev-fold-summary");
+  summaryParts.forEach((part) => summary.appendChild(part));
+  const body = el("div", "ev-fold-body");
+  card.append(summary, body);
+  return { card: card, body: body };
+}
+
+function deleteSection(event) {
+  const box = el("div", "ev-delete");
+  box.appendChild(el("h4", null, "Delete this event"));
+  box.appendChild(
+    el(
+      "p",
+      "field-help",
+      "Use this for an event added by mistake or no longer needed. An event that people registered for cannot be deleted. End it instead, so their tickets and payments stay safe.",
+    ),
+  );
+  const button = el("button", "button button-danger", "Delete this event");
+  button.type = "button";
+  button.addEventListener("click", () => {
+    const question =
+      "Delete " +
+      event.title +
+      " (" +
+      longDate(event.event_date) +
+      ")?\n\nThe event, its ticket categories and its updates will be removed for good. This cannot be undone.";
+
+    if (!window.confirm(question)) {
+      return;
+    }
+
+    runAction(
+      button,
+      async () => {
+        await rpc("staff_delete_event", { p_event_id: event.id });
+        openCards.delete(event.id);
+      },
+      event.title + " has been deleted.",
+    );
+  });
+  box.appendChild(button);
+  return box;
+}
+
+function eventCard(event) {
+  const title = el("h3", "ev-fold-title", event.title);
+  const badges = el("p", "ev-fold-badges");
   badges.appendChild(
     el(
       "span",
@@ -733,7 +793,20 @@ function eventCard(event) {
     ),
   );
   badges.appendChild(el("span", "badge", longDate(event.event_date)));
-  card.appendChild(badges);
+  if (event.reg_count) {
+    badges.appendChild(
+      el(
+        "span",
+        "badge",
+        event.reg_count +
+          (event.reg_count === 1 ? " registration" : " registrations"),
+      ),
+    );
+  }
+  const hint = el("span", "ev-fold-hint");
+  hint.setAttribute("aria-hidden", "true");
+  const fold = foldCard(event.id, [title, badges, hint]);
+  const card = fold.body;
 
   // The form link for this event, to share on WhatsApp, Facebook or a flyer
   const formUrl = window.location.origin + "/events.html#e=" + event.id;
@@ -807,12 +880,21 @@ function eventCard(event) {
 
   card.appendChild(updatesSection(event));
   card.appendChild(registrationsSection(event));
-  return card;
+  if (can("events.manage")) {
+    card.appendChild(deleteSection(event));
+  }
+  return fold.card;
 }
 
 function newEventCard() {
-  const card = el("div", "card order-card");
-  card.appendChild(el("h3", null, "Add a new event"));
+  const hint = el("span", "ev-fold-hint");
+  hint.setAttribute("aria-hidden", "true");
+  const fold = foldCard(
+    "new",
+    [el("h3", "ev-fold-title", "➕ Add a new event"), hint],
+    "ev-fold-new",
+  );
+  const card = fold.body;
 
   const fields = eventFields("new-event", {});
   card.appendChild(fields.wrapper);
@@ -848,7 +930,7 @@ function newEventCard() {
   });
 
   card.appendChild(add);
-  return card;
+  return fold.card;
 }
 
 function render() {

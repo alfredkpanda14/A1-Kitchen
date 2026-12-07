@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Book A1 Kitchen: catering for your event, A1 Kitchen's services, or food in advance."
+    />
+    <title>A1 Kitchen | Book Catering, Services or Food</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <meta name="theme-color" content="#0c2340" />
+  </head>
+
+  <body class="gift-page booking-page">
+    <main id="main-content" class="gift-main booking-main">
+      <div class="gift-card">
+        <div class="gift-top">
+          <a href="index.html"
+            ><img
+              class="gift-logo"
+              src="images/logo-mark.png"
+              alt="A1 Kitchen home"
+              width="104"
+              height="105"
+          /></a>
+          <p class="gift-brand">A1 KITCHEN</p>
+        </div>
+
+        <div id="bk-loading" class="gift-body" hidden>
+          <p class="gift-lead">Opening your request...</p>
+        </div>
+
+        <form id="bk-form" class="gift-body" novalidate>
+          <h1 id="bk-title">Book A1 Kitchen</h1>
+          <p class="gift-lead" id="bk-hello">
+            Tell us what you need. There is no payment now. A1 Kitchen will
+            contact you to agree the details and the price.
+          </p>
+
+          <fieldset class="booking-kinds">
+            <legend>What would you like? *</legend>
+            <div id="bk-kinds" class="booking-kind-list"></div>
+          </fieldset>
+
+          <div id="bk-fields" hidden>
+            <h2 class="booking-step">Your details</h2>
+            <label for="bk-name">Your full name *</label>
+            <input
+              type="text"
+              id="bk-name"
+              maxlength="100"
+              autocomplete="name"
+            />
+            <label for="bk-phone">Your phone number (WhatsApp) *</label>
+            <input
+              type="tel"
+              id="bk-phone"
+              maxlength="20"
+              autocomplete="tel"
+              inputmode="tel"
+            />
+            <label for="bk-email">Your email address (if you have one)</label>
+            <input
+              type="email"
+              id="bk-email"
+              maxlength="120"
+              autocomplete="email"
+              inputmode="email"
+            />
+
+            <h2 class="booking-step" id="bk-about-title">About your event</h2>
+            <div id="bk-type-box">
+              <label for="bk-type" id="bk-type-label">Type of event *</label>
+              <select id="bk-type"></select>
+            </div>
+            <div class="booking-two">
+              <div>
+                <label for="bk-date" id="bk-date-label">Date</label>
+                <input type="date" id="bk-date" />
+              </div>
+              <div>
+                <label for="bk-time" id="bk-time-label">Start time</label>
+                <input type="time" id="bk-time" />
+              </div>
+            </div>
+            <div id="bk-delivery-box">
+              <p class="gift-label">Delivery or pickup? *</p>
+              <div class="booking-choice-row">
+                <label class="booking-choice"
+                  ><input type="radio" name="bk-delivery" value="delivery" />
+                  <span>🛵 Deliver it to me</span></label
+                >
+                <label class="booking-choice"
+                  ><input type="radio" name="bk-delivery" value="pickup" />
+                  <span>🏠 I will pick it up</span></label
+                >
+              </div>
+            </div>
+            <div id="bk-guests-box">
+              <label for="bk-guests">Number of guests</label>
+              <input
+                type="number"
+                id="bk-guests"
+                min="1"
+                max="5000"
+                inputmode="numeric"
+              />
+            </div>
+            <div id="bk-style-box">
+              <label for="bk-style">How should the food be served?</label>
+              <select id="bk-style"></select>
+            </div>
+            <div id="bk-location-box">
+              <label for="bk-location" id="bk-location-label"
+                >Where is the event?</label
+              >
+              <input type="text" id="bk-location" maxlength="300" />
+            </div>
+            <div id="bk-budget-box">
+              <label for="bk-budget">Your budget (if you have one)</label>
+              <input
+                type="text"
+                id="bk-budget"
+                maxlength="60"
+                placeholder="For example: NLe 20,000"
+              />
+            </div>
+
+            <h2 class="booking-step" id="bk-items-title">
+              Foods you would like
+            </h2>
+            <p class="field-help" id="bk-items-help">
+              Choose from our menu, type foods that are not on the menu, or do
+              both.
+            </p>
+            <div class="booking-picker">
+              <p class="gift-label">From our menu</p>
+              <div class="booking-add-row">
+                <label for="bk-menu" class="visually-hidden">Menu food</label>
+                <select id="bk-menu">
+                  <option value="">Loading the menu...</option>
+                </select>
+                <label for="bk-menu-qty" class="visually-hidden"
+                  >Quantity</label
+                >
+                <input
+                  type="number"
+                  id="bk-menu-qty"
+                  min="1"
+                  max="10000"
+                  value="1"
+                  inputmode="numeric"
+                />
+                <button
+                  type="button"
+                  class="button button-secondary"
+                  id="bk-menu-add"
+                >
+                  Add
+                </button>
+              </div>
+              <p class="gift-label">Not on the menu? Type it</p>
+              <div class="booking-add-row booking-add-own">
+                <label for="bk-own-name" class="visually-hidden"
+                  >Food name</label
+                >
+                <input
+                  type="text"
+                  id="bk-own-name"
+                  maxlength="120"
+                  placeholder="Food name, for example Pepper soup"
+                />
+                <label for="bk-own-qty" class="visually-hidden">Quantity</label>
+                <input
+                  type="number"
+                  id="bk-own-qty"
+                  min="1"
+                  max="10000"
+                  value="1"
+                  inputmode="numeric"
+                />
+                <label for="bk-own-unit" class="visually-hidden"
+                  >Unit (optional)</label
+                >
+                <input
+                  type="text"
+                  id="bk-own-unit"
+                  maxlength="30"
+                  placeholder="plates, pans..."
+                />
+                <button
+                  type="button"
+                  class="button button-secondary"
+                  id="bk-own-add"
+                >
+                  Add
+                </button>
+              </div>
+              <p
+                id="bk-items-msg"
+                class="field-help"
+                role="status"
+                aria-live="polite"
+              ></p>
+              <ul id="bk-items-list" class="booking-chosen"></ul>
+            </div>
+
+            <label for="bk-details">Anything else we should know?</label>
+            <textarea id="bk-details" rows="4" maxlength="1500"></textarea>
+
+            <div class="booking-note">
+              <strong>How payment works</strong>
+              <p>
+                You pay nothing now. A1 Kitchen checks your request and agrees
+                the price with you. To confirm your booking, you then pay a
+                deposit (part payment) and receive a receipt. Deposits are not
+                refundable if you cancel the booking.
+              </p>
+            </div>
+
+            <input
+              type="text"
+              id="bk-website"
+              class="booking-trap"
+              tabindex="-1"
+              autocomplete="off"
+              aria-hidden="true"
+            />
+            <button type="submit" class="button gift-submit" id="bk-submit">
+              Send my request
+            </button>
+          </div>
+          <p
+            id="bk-msg"
+            class="success-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <p class="field-help gift-safe">
+            A1 Kitchen will never ask for your PIN or password.
+          </p>
+        </form>
+
+        <div id="bk-done" class="gift-body" hidden>
+          <p class="gift-big" aria-hidden="true">✅</p>
+          <h1 id="bk-done-title">Thank you!</h1>
+          <p class="gift-lead">
+            A1 Kitchen has received your request. We will contact you on
+            WhatsApp to agree the details and the price.
+          </p>
+          <p class="booking-number-label">Your request number</p>
+          <p class="booking-number" id="bk-done-number"></p>
+          <p class="gift-lead">
+            Keep this link. It shows the progress of your request, the price,
+            and your receipts.
+          </p>
+          <div class="action-row booking-actions">
+            <a class="button" id="bk-done-status" href="request-status.html"
+              >See my request</a
+            >
+            <button
+              type="button"
+              class="button button-secondary"
+              id="bk-done-copy"
+            >
+              Copy my link
+            </button>
+            <a
+              class="button button-secondary"
+              id="bk-done-whatsapp"
+              href="contact.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Message A1 Kitchen</a
+            >
+          </div>
+          <p
+            id="bk-done-msg"
+            class="field-help"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </div>
+      </div>
+
+      <p class="gift-foot">
+        A1 Kitchen &bull; Food &bull; Catering &bull; Events<br />
+        <span data-info="whatsapp" data-type="whatsapp"></span>
+      </p>
+    </main>
+
+    <script src="site-info.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="menu-api.js"></script>
+    <script src="booking-common.js"></script>
+    <script src="request.js"></script>
+  </body>
+</html>

@@ -133,15 +133,15 @@
             <h3>Tell us about your event</h3>
             <p>
               Send the request form below with your event type, date, number of
-              guests and place.
+              guests, place and the foods you would like.
             </p>
           </div>
           <div class="home-step">
             <span class="home-step-number">2</span>
-            <h3>We talk it through</h3>
+            <h3>We agree the price</h3>
             <p>
-              A1 Kitchen contacts you to discuss your needs and what you would
-              like on the menu.
+              A1 Kitchen contacts you to discuss your needs and agree the price.
+              You confirm with a deposit and get a receipt.
             </p>
           </div>
           <div class="home-step">
@@ -172,74 +172,47 @@
       </section>
 
       <section class="home-section" id="request">
-        <h2>Request Catering Services</h2>
+        <h2>Book A1 Kitchen</h2>
         <p class="home-lead">
-          Tell us about your event and A1 Kitchen will contact you to discuss
-          it. There is no cost to ask.
+          Choose what you need. There is no payment to ask. A1 Kitchen checks
+          your request and agrees the price with you first.
         </p>
-        <div class="form-card">
-          <form id="catering-form">
-            <label for="catering-name">Full Name *</label>
-            <input
-              type="text"
-              id="catering-name"
-              autocomplete="name"
-              maxlength="100"
-              required
-            />
-            <label for="catering-phone">Phone Number *</label>
-            <input
-              type="tel"
-              id="catering-phone"
-              autocomplete="tel"
-              inputmode="tel"
-              maxlength="20"
-              required
-            />
-            <label for="catering-type">Type of Event *</label>
-            <select id="catering-type" required>
-              <option value="">Select the event</option>
-              <option>Dinner</option>
-              <option>Workshop</option>
-              <option>Office Meeting</option>
-              <option>Wedding Reception</option>
-              <option>Naming Ceremony</option>
-              <option>Birthday Party</option>
-              <option>Pool Party</option>
-              <option>Funeral Ceremony</option>
-              <option>Family Event</option>
-              <option>Other</option>
-            </select>
-            <label for="catering-date">Event Date (if you know it)</label>
-            <input type="date" id="catering-date" />
-            <label for="catering-guests"
-              >Number of Guests (if you know it)</label
+        <div class="booking-start">
+          <a class="booking-start-card" href="request.html#k=catering">
+            <span class="booking-start-icon" aria-hidden="true">🍽️</span>
+            <strong>Catering for an event</strong>
+            <span
+              >Weddings, naming ceremonies, funerals, meetings, parties and
+              more.</span
             >
-            <input
-              type="number"
-              id="catering-guests"
-              min="1"
-              max="5000"
-              inputmode="numeric"
-            />
-            <label for="catering-location">Where Is the Event?</label>
-            <input type="text" id="catering-location" maxlength="300" />
-            <label for="catering-details">Anything Else We Should Know?</label>
-            <textarea
-              id="catering-details"
-              rows="4"
-              maxlength="1500"
-            ></textarea>
-            <button type="submit" class="button">Send Request</button>
-          </form>
-          <p
-            id="catering-result"
-            class="success-message"
-            role="status"
-            aria-live="polite"
-          ></p>
-          <p>You can also <a href="contact.html">contact us directly</a>.</p>
+            <span class="booking-start-go">Request catering</span>
+          </a>
+          <a class="booking-start-card" href="request.html#k=service">
+            <span class="booking-start-icon" aria-hidden="true">👩‍🍳</span>
+            <strong>Book A1 Kitchen's services</strong>
+            <span
+              >A private chef at home, a cook-out, kitchen help or serving
+              staff.</span
+            >
+            <span class="booking-start-go">Book a service</span>
+          </a>
+          <a class="booking-start-card" href="request.html#k=food">
+            <span class="booking-start-icon" aria-hidden="true">🥘</span>
+            <strong>Book food in advance</strong>
+            <span
+              >Choose from the menu or type any food, with the quantity and the
+              date you need it.</span
+            >
+            <span class="booking-start-go">Book food</span>
+          </a>
         </div>
+        <p class="booking-start-note">
+          After you send your request, you get a request number and a page where
+          you can follow it. To confirm a booking, you pay a deposit (part
+          payment) after the price is agreed, and you receive a receipt.
+          Deposits are not refundable if you cancel. You can also
+          <a href="contact.html">contact us directly</a>.
+        </p>
       </section>
     </main>
     <footer>
@@ -261,9 +234,6 @@
         <a href="staff-login.html">Staff Sign In</a>
       </p>
     </footer>
-    <script src="supabase.js"></script>
-    <script src="supabase-config.js"></script>
-    <script src="catering.js"></script>
     <script src="site-extras.js" defer></script>
   </body>
 </html>

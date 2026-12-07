@@ -36,6 +36,10 @@
       <section class="dash-hero">
         <p class="home-eyebrow">Certificates</p>
         <h1>Customer Appreciation Gifts</h1>
+        <p class="gift-occasion-strip">
+          New Year · Ramadan · Birthdays · Weddings · Naming ceremonies ·
+          Funerals · Events · Custom
+        </p>
         <p id="welcome">Loading...</p>
         <p id="gift-summary" class="special-summary"></p>
         <div class="dash-bar">
@@ -61,10 +65,12 @@
         <h2>How it works</h2>
         <ol class="special-help">
           <li>
-            <strong>Invite a customer</strong> below: a person, or an
-            organisation or institution. Send them the private form link on
-            WhatsApp and email. The form only says it is a small gift, so the
-            certificate stays a surprise.
+            <strong>Choose the occasion</strong> (New Year, Ramadan, birthday,
+            wedding, naming ceremony, funeral, an event we catered, or your own
+            custom appreciation) and invite a person, or an organisation or
+            institution. The wording is filled in for you, and you can change
+            it. Send them the private form link on WhatsApp and email. The form
+            only says it is a small gift, so the certificate stays a surprise.
           </li>
           <li>
             The customer fills in their name, phone, email (if they have one)
@@ -129,6 +135,7 @@
               autocomplete="off"
             />
           </div>
+          <div id="invite-details" class="gift-details-slot"></div>
           <button type="submit" class="button" id="invite-button">
             Create gift form
           </button>
@@ -144,14 +151,20 @@
 
       <section class="dash-panel">
         <h2>Gift forms</h2>
-        <div class="gift-filter">
-          <label for="gift-search">Search</label>
-          <input
-            type="search"
-            id="gift-search"
-            maxlength="60"
-            placeholder="Name, phone or certificate number"
-          />
+        <div class="gift-filters">
+          <div class="gift-filter">
+            <label for="gift-search">Search</label>
+            <input
+              type="search"
+              id="gift-search"
+              maxlength="60"
+              placeholder="Name, phone, event or certificate number"
+            />
+          </div>
+          <div class="gift-filter">
+            <label for="gift-occasion-filter">Occasion</label>
+            <select id="gift-occasion-filter"></select>
+          </div>
         </div>
         <div id="gift-list" aria-live="polite"></div>
       </section>
@@ -164,6 +177,7 @@
     <script src="qr-code.js"></script>
     <script src="certificate-pdf.js"></script>
     <script src="gift-photo.js"></script>
+    <script src="gift-occasions.js"></script>
     <script src="appreciation-manager.js"></script>
     <script src="site-extras.js" defer></script>
   </body>

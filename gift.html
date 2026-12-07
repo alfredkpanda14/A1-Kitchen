@@ -39,7 +39,9 @@
         </div>
 
         <form id="gift-form" class="gift-body" novalidate hidden>
-          <h1>A Little Gift For You <span aria-hidden="true">🎁</span></h1>
+          <h1 id="gift-title">
+            A Little Gift For You <span aria-hidden="true">🎁</span>
+          </h1>
           <p class="gift-lead" id="gift-hello"></p>
           <p class="gift-lead" id="gift-intro">
             A1 Kitchen management has a small New Year gift for you, to say
@@ -55,7 +57,7 @@
             autocomplete="name"
             required
           />
-          <p class="field-help">
+          <p class="field-help" id="gift-name-help">
             Write it exactly as you would like it to appear.
           </p>
 
@@ -94,6 +96,19 @@
             We will send your gift to this email and on WhatsApp. If you do not
             have an email address, you can leave this empty.
           </p>
+
+          <div id="gift-birthday-box" hidden>
+            <p class="gift-label">Your birthday *</p>
+            <div class="gift-birthday">
+              <label for="gift-bday-day" class="visually-hidden">Day</label>
+              <select id="gift-bday-day"></select>
+              <label for="gift-bday-month" class="visually-hidden">Month</label>
+              <select id="gift-bday-month"></select>
+            </div>
+            <p class="field-help">
+              Only the day and month. We do not need the year.
+            </p>
+          </div>
 
           <p class="gift-label" id="gift-photo-title">Your photo *</p>
           <div class="gift-photo">
@@ -161,7 +176,7 @@
         <div id="gift-ready" class="gift-body" hidden>
           <p class="gift-big" aria-hidden="true">🎁</p>
           <h1 id="gift-ready-title">Your gift is ready!</h1>
-          <p class="gift-lead">
+          <p class="gift-lead" id="gift-ready-lead">
             Thank you for your loyalty and support. Tap the button below to open
             your gift from A1 Kitchen.
           </p>
@@ -199,6 +214,7 @@
     <script src="qr-code.js"></script>
     <script src="certificate-pdf.js"></script>
     <script src="gift-photo.js"></script>
+    <script src="gift-occasions.js"></script>
     <script src="gift.js"></script>
   </body>
 </html>
