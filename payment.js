@@ -74,7 +74,9 @@ function showSummary() {
         (hasPrice ? " (NLe " + item.price + " each)" : ""),
     );
   });
-
+  if (orderSummary.promo_note) {
+    addLineTo(paymentSummary, "🎉 " + orderSummary.promo_note, true);
+  }
   if (orderSummary.method === "delivery") {
     addLineTo(
       paymentSummary,

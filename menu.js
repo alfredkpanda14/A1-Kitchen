@@ -44,10 +44,21 @@ function renderMenu(items) {
     const description = document.createElement("p");
     description.textContent = item.description || "";
 
-    const price = document.createElement("strong");
     const itemPrice = toPrice(item.price);
-    price.textContent =
-      itemPrice === null ? "Price on request" : "NLe " + itemPrice;
+    let price;
+    if (
+      itemPrice !== null &&
+      item.old_price &&
+      typeof A1Promos !== "undefined"
+    ) {
+      // On offer: the old price crossed out, then the offer price
+      price = A1Promos.priceNode(item.old_price, itemPrice);
+      card.classList.add("is-on-offer");
+    } else {
+      price = document.createElement("strong");
+      price.textContent =
+        itemPrice === null ? "Price on request" : "NLe " + itemPrice;
+    }
 
     const button = document.createElement("button");
     button.type = "button";
@@ -56,7 +67,14 @@ function renderMenu(items) {
     button.dataset.price = itemPrice === null ? "" : itemPrice;
     button.textContent = "Add to Order";
 
-    card.append(picture, title, description, price, button);
+    card.append(picture);
+    if (item.promo_title) {
+      const tag = document.createElement("p");
+      tag.className = "promo-tag";
+      tag.textContent = "🏷️ " + item.promo_title;
+      card.appendChild(tag);
+    }
+    card.append(title, description, price, button);
     menuContainer.appendChild(card);
   });
 }

@@ -3,43 +3,34 @@
   Checking a new password, saving it, and the "show password" buttons.
 */
 const A1Password = (function () {
+  // Only the most obvious passwords are refused
   const COMMON = [
-    "password",
-    "password1",
-    "password123",
+    "123456",
+    "1234567",
     "12345678",
     "123456789",
     "1234567890",
-    "qwerty123",
-    "a1kitchen",
-    "a1kitchen1",
-    "a1kitchen123",
-    "freetown1",
-    "freetown123",
-    "sierraleone",
+    "111111",
+    "000000",
+    "654321",
+    "password",
+    "qwerty",
+    "abcdef",
+    "abc123",
   ];
 
-  // Returns a problem in plain words, or "" when the password is good
-  function problem(password, repeat, email) {
+  // Returns a problem in plain words, or "" when the password is good.
+  // Staff can use any letters, numbers, spaces or symbols they like.
+  function problem(password, repeat) {
     const text = String(password || "");
-    if (text.length < 8) {
-      return "Your new password needs at least 8 characters.";
+    if (text.length < 6) {
+      return "Your new password needs at least 6 characters.";
     }
     if (text.length > 72) {
       return "Your new password is too long. Please use 72 characters or fewer.";
     }
-    if (!/[A-Za-z]/.test(text) || !/[0-9]/.test(text)) {
-      return "Please use both letters and numbers in your new password.";
-    }
-    const plain = text.toLowerCase();
-    if (COMMON.includes(plain)) {
+    if (COMMON.includes(text.toLowerCase())) {
       return "That password is too easy to guess. Please choose another.";
-    }
-    const name = String(email || "")
-      .toLowerCase()
-      .split("@")[0];
-    if (name.length >= 3 && plain.includes(name)) {
-      return "Please do not use your email name in your password.";
     }
     if (
       /^A1-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/.test(text) ||
@@ -60,7 +51,7 @@ const A1Password = (function () {
       return "Your new password must be different from your old one.";
     }
     if (code === "weak_password" || /weak|should be at least/i.test(text)) {
-      return "That password is too weak. Please choose a longer one with letters and numbers.";
+      return "That password is too weak. Please choose one with at least 6 characters.";
     }
     if (code === "reauthentication_needed" || /reauthenticat/i.test(text)) {
       return "For your safety, please sign out, sign in again, and then change your password.";

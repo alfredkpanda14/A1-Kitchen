@@ -37,7 +37,7 @@ async function fetchAvailableMenu() {
     // Saving a copy is optional, so ignore storage problems
   }
 
-  return data;
+  return applyDeals(data);
 }
 
 function loadSavedMenu() {
@@ -46,6 +46,26 @@ function loadSavedMenu() {
   } catch (error) {
     return null;
   }
+}
+
+/* Today's offers: the offer price becomes the price, and the normal
+   price is kept as old_price so it can be shown crossed out */
+async function applyDeals(items) {
+  if (!Array.isArray(items) || typeof A1Promos === "undefined") {
+    return items;
+  }
+  await A1Promos.load();
+  return items.map((item) => {
+    const deal = A1Promos.foodDeal(item.id);
+    if (!deal || toPrice(item.price) === null) {
+      return item;
+    }
+    return Object.assign({}, item, {
+      old_price: toPrice(item.price),
+      price: toPrice(deal.new_price),
+      promo_title: deal.title,
+    });
+  });
 }
 
 /*
@@ -72,7 +92,14 @@ function syncCartWithMenu(cartItems, menuItems) {
 
     if (livePrice !== null && oldPrice !== null && livePrice !== oldPrice) {
       messages.push(
-        "The price of " + item.name + " is now NLe " + livePrice + ".",
+        live.old_price && livePrice < oldPrice
+          ? item.name +
+              " is on offer: now NLe " +
+              livePrice +
+              " (was NLe " +
+              live.old_price +
+              ")."
+          : "The price of " + item.name + " is now NLe " + livePrice + ".",
       );
     }
 

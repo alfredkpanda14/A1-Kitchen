@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Loyalty Points</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="loyalty-manager.html" class="active" aria-current="page"
+          >Loyalty Points</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Customers</p>
+        <h1>Loyalty Points</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <button type="button" id="refresh-button" class="button">
+            Refresh
+          </button>
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>How it works</h2>
+        <ul class="special-help">
+          <li>
+            Customers earn points when an order is
+            <strong>delivered and its payment is verified</strong>. Points are
+            worked out on the food, after discounts (not the delivery fee).
+          </li>
+          <li>
+            Points are kept by <strong>phone number</strong>. Customers never
+            need a password or PIN.
+          </li>
+          <li>
+            Customers can tick <strong>"Use my points"</strong> on the order
+            page from the phone they ordered with before. On a new phone, they
+            can ask you on WhatsApp, and you can help them below.
+          </li>
+          <li>
+            If an order is <strong>cancelled</strong>, points used on it are
+            given back and points earned from it are removed, by themselves.
+          </li>
+        </ul>
+        <div id="stats" class="loyalty-stats"></div>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Settings</h2>
+        <form id="settings-form" class="loyalty-form" novalidate>
+          <label class="checkbox-label loyalty-switch">
+            <input type="checkbox" id="set-enabled" />
+            Loyalty points are switched on
+          </label>
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="set-earn">Points for every NLe 10 of food</label>
+              <input
+                type="number"
+                id="set-earn"
+                min="0"
+                max="100"
+                step="0.5"
+                inputmode="decimal"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="set-block">How many points give money off</label>
+              <input
+                type="number"
+                id="set-block"
+                min="1"
+                step="1"
+                inputmode="numeric"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="set-value">They are worth (NLe)</label>
+              <input
+                type="number"
+                id="set-value"
+                min="1"
+                step="0.5"
+                inputmode="decimal"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="set-max">Most of the food paid with points (%)</label>
+              <input
+                type="number"
+                id="set-max"
+                min="1"
+                max="100"
+                step="1"
+                inputmode="numeric"
+              />
+            </div>
+          </div>
+          <p id="settings-preview" class="promo-preview" aria-live="polite"></p>
+          <button type="submit" id="settings-save" class="button">
+            Save settings
+          </button>
+        </form>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Look Up a Customer</h2>
+        <form id="lookup-form" class="loyalty-form loyalty-lookup" novalidate>
+          <div class="promo-row">
+            <input
+              type="tel"
+              id="lookup-phone"
+              maxlength="20"
+              autocomplete="off"
+              placeholder="Phone number, e.g. 076 123456"
+              aria-label="Customer phone number"
+            />
+            <button type="submit" class="button">Look up</button>
+          </div>
+        </form>
+        <div id="customer-card" class="loyalty-customer" hidden></div>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Top Customers</h2>
+        <div id="top-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="loyalty-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

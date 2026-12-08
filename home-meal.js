@@ -67,7 +67,15 @@
     }
 
     const facts = el("p", "meal-facts");
-    facts.appendChild(el("strong", "meal-price", priceText(meal.price)));
+    const deal =
+      typeof A1Promos !== "undefined" ? A1Promos.foodDeal(meal.name) : null;
+    if (deal && Number(deal.price) === Number(meal.price)) {
+      const offer = A1Promos.priceNode(deal.price, deal.new_price);
+      offer.classList.add("meal-price");
+      facts.appendChild(offer);
+    } else {
+      facts.appendChild(el("strong", "meal-price", priceText(meal.price)));
+    }
     facts.appendChild(
       el(
         "span",
@@ -115,6 +123,9 @@
         return;
       }
       const meal = await response.json();
+      if (meal && meal.name && typeof A1Promos !== "undefined") {
+        await A1Promos.load();
+      }
       if (meal && meal.name) {
         draw(meal);
       }

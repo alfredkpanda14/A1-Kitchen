@@ -15,6 +15,15 @@ const deliveryAreaField = document.getElementById("delivery-area-field");
 const deliveryArea = document.getElementById("delivery-area");
 const deliveryFeeNote = document.getElementById("delivery-fee-note");
 const orderFeeLine = document.getElementById("order-fee-line");
+const orderSavings = document.getElementById("order-savings");
+const promoInput = document.getElementById("promo-code");
+const promoButton = document.getElementById("promo-apply");
+const promoMessage = document.getElementById("promo-message");
+const pointsBox = document.getElementById("points-box");
+const pointsText = document.getElementById("points-text");
+const usePointsField = document.getElementById("use-points-field");
+const usePoints = document.getElementById("use-points");
+const usePointsLabel = document.getElementById("use-points-label");
 
 const MAX_PER_ITEM = 20;
 
@@ -23,6 +32,9 @@ const AREA_NOT_LISTED = "__not_listed__";
 let cart = [];
 let isSubmitting = false;
 let areas = [];
+let appliedCode = null; // the promo code the customer applied, if any
+let points = null; // the customer's loyalty points, when this phone has them
+let pointsProof = null; // an earlier order from this phone (proves it is them)
 
 /* A short note above the button explaining what happens next */
 const quoteNote = document.createElement("p");
@@ -72,6 +84,287 @@ function cartTotal() {
     (sum, item) => sum + toPrice(item.price) * Number(item.quantity),
     0,
   );
+}
+
+/* ---------- Offers and promo code (the server checks them again) ---------- */
+
+function typedCode() {
+  return promoInput.value.replace(/\s/g, "").toUpperCase();
+}
+
+/* Works out the price the customer will pay, with today's offers */
+function pricing() {
+  const food = cartTotal();
+  const area = selectedArea();
+  const fee = area ? Number(area.fee) : 0;
+  const result = {
+    food: food,
+    fee: fee,
+    orderOff: 0,
+    orderTitle: "",
+    usesCode: false,
+    deliveryOff: 0,
+    deliveryTitle: "",
+  };
+  if (typeof A1Promos === "undefined") {
+    result.total = food + fee;
+    return result;
+  }
+
+  const auto = A1Promos.bestOrderOffer(food);
+  let codeOff = 0;
+  if (appliedCode && food >= Number(appliedCode.min_order || 0)) {
+    codeOff = A1Promos.cut(
+      food,
+      appliedCode.percent_off,
+      appliedCode.amount_off,
+    );
+  }
+  if (appliedCode && codeOff > 0 && codeOff >= (auto ? auto.off : 0)) {
+    result.orderOff = codeOff;
+    result.orderTitle = "Promo code " + appliedCode.code;
+    result.usesCode = true;
+  } else if (auto) {
+    result.orderOff = auto.off;
+    result.orderTitle = auto.title;
+  }
+
+  const delivery = A1Promos.bestDeliveryOffer(food, fee);
+  if (delivery) {
+    result.deliveryOff = delivery.off;
+    result.deliveryTitle = delivery.title;
+  }
+
+  const plan = pointsPlan(Math.max(0, food - result.orderOff));
+  result.pointsUsed = usePoints.checked ? plan.points : 0;
+  result.pointsOff = usePoints.checked ? plan.value : 0;
+
+  result.total = Math.max(
+    0,
+    Math.max(0, food - result.orderOff) +
+      fee -
+      result.deliveryOff -
+      result.pointsOff,
+  );
+  return result;
+}
+
+/* ---------- Loyalty points ---------- */
+
+/* How many points can be used on this much food, and what they are worth */
+function pointsPlan(foodLeft) {
+  if (!points || !points.enabled) {
+    return { points: 0, value: 0 };
+  }
+  const block = Number(points.block_points);
+  const value = Number(points.block_value);
+  const blocks = Math.min(
+    Math.floor(Number(points.balance) / block),
+    Math.floor((foodLeft * Number(points.max_percent)) / 100 / value),
+  );
+  if (!(blocks > 0)) {
+    return { points: 0, value: 0 };
+  }
+  return { points: blocks * block, value: blocks * value };
+}
+
+/* The newest order saved on this phone, if any */
+function findPointsProof() {
+  const pattern = /^A1-\d{8}-[A-Z0-9]{6}$/;
+  const list = [];
+  list.push({
+    o: (localStorage.getItem("a1KitchenOrderNumber") || "").trim(),
+    t: (localStorage.getItem("a1KitchenCustomerToken") || "").trim(),
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem("a1KitchenMyOrders") || "[]");
+    if (Array.isArray(saved)) {
+      saved.forEach((item) => item && list.push({ o: item.o, t: item.t }));
+    }
+  } catch (error) {
+    /* nothing saved */
+  }
+  return list.find((item) => pattern.test(String(item.o)) && item.t) || null;
+}
+
+function showPoints() {
+  if (!points || !points.enabled) {
+    pointsBox.hidden = true;
+    usePoints.checked = false;
+    return;
+  }
+  pointsBox.hidden = false;
+  const earn =
+    "Earn " +
+    Number(points.points_per_10) +
+    (Number(points.points_per_10) === 1 ? " point" : " points") +
+    " for every NLe 10 of food. " +
+    points.block_points +
+    " points = " +
+    money(points.block_value) +
+    " off.";
+  if (!pointsProof) {
+    pointsText.textContent = "⭐ " + earn;
+    usePointsField.hidden = true;
+    usePoints.checked = false;
+    return;
+  }
+  const balance = Number(points.balance) || 0;
+  pointsText.textContent =
+    "⭐ You have " +
+    balance +
+    (balance === 1 ? " point" : " points") +
+    " (phone ending " +
+    points.phone_end +
+    "). " +
+    earn;
+  const food = cartTotal();
+  const plan =
+    hasUnpricedItems() || needsQuote()
+      ? { points: 0, value: 0 }
+      : pointsPlan(Math.max(0, food - pricingWithoutPoints()));
+  if (plan.points > 0) {
+    usePointsField.hidden = false;
+    usePointsLabel.textContent =
+      "Use " + plan.points + " points for " + money(plan.value) + " off";
+  } else {
+    usePointsField.hidden = true;
+    usePoints.checked = false;
+  }
+}
+
+/* The whole-order saving, without points (used to size the points) */
+function pricingWithoutPoints() {
+  const checked = usePoints.checked;
+  usePoints.checked = false;
+  const price = pricing();
+  usePoints.checked = checked;
+  return price.orderOff;
+}
+
+async function loadPoints() {
+  pointsProof = findPointsProof();
+  try {
+    if (pointsProof) {
+      const { data } = await supabaseClient.rpc("loyalty_balance", {
+        p_order_number: pointsProof.o,
+        p_customer_token: pointsProof.t,
+      });
+      if (data && data.ok) {
+        points = data;
+      } else {
+        pointsProof = null;
+      }
+    }
+    if (!points) {
+      const { data } = await supabaseClient.rpc("get_loyalty_info");
+      points = data && data.enabled ? data : null;
+    }
+  } catch (error) {
+    points = null;
+  }
+  displayOrder();
+}
+
+/* A quote is needed when a food has no price or the area is not listed */
+function needsQuote() {
+  return (
+    hasUnpricedItems() ||
+    (deliveryMethod.value === "delivery" &&
+      deliveryArea.value === AREA_NOT_LISTED)
+  );
+}
+
+function showSavings(price) {
+  orderSavings.textContent = "";
+  const lines = [];
+  if (needsQuote()) {
+    if (
+      appliedCode ||
+      (typeof A1Promos !== "undefined" && A1Promos.hasOffers())
+    ) {
+      lines.push(
+        "🎉 Your offers" +
+          (appliedCode ? " and promo code " + appliedCode.code : "") +
+          " will be included when A1 Kitchen sends your price.",
+      );
+    }
+  } else if (price) {
+    if (price.orderOff > 0) {
+      lines.push("🎉 " + price.orderTitle + ": − " + money(price.orderOff));
+    }
+    if (price.deliveryOff > 0) {
+      lines.push(
+        "🛵 " + price.deliveryTitle + ": − " + money(price.deliveryOff),
+      );
+    }
+    if (price.pointsOff > 0) {
+      lines.push(
+        "⭐ " + price.pointsUsed + " points: − " + money(price.pointsOff),
+      );
+    }
+  }
+  lines.forEach((text) => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    orderSavings.appendChild(item);
+  });
+  orderSavings.hidden = lines.length === 0;
+}
+
+function showCodeResult() {
+  if (!appliedCode) {
+    return;
+  }
+  const food = cartTotal();
+  const min = Number(appliedCode.min_order || 0);
+  let text = "✓ " + appliedCode.code + ": " + appliedCode.text + ".";
+  if (needsQuote()) {
+    text += " A1 Kitchen will include it when they send your price.";
+  } else if (food < min) {
+    text += " Add " + money(min - food) + " more food to use this code.";
+  } else {
+    const price = pricing();
+    if (!price.usesCode && price.orderOff > 0) {
+      text +=
+        " Good news: " +
+        price.orderTitle +
+        " saves you more, so that offer is used instead.";
+    }
+  }
+  promoMessage.textContent = text;
+}
+
+async function applyCode() {
+  const code = typedCode();
+  appliedCode = null;
+  if (!code) {
+    promoMessage.textContent = "Please type your promo code.";
+    displayOrder();
+    promoInput.focus();
+    return;
+  }
+  promoButton.disabled = true;
+  promoMessage.textContent = "Checking...";
+  try {
+    const { data, error } = await supabaseClient.rpc("check_promo_code", {
+      p_code: code,
+    });
+    if (error) {
+      throw error;
+    }
+    if (data && data.ok) {
+      appliedCode = data;
+    } else {
+      promoMessage.textContent =
+        (data && data.message) || "This promo code could not be used.";
+    }
+  } catch (error) {
+    promoMessage.textContent =
+      "We could not check your code. Please check your internet and try again.";
+  }
+  promoButton.disabled = false;
+  displayOrder();
 }
 
 /* ---------- Delivery areas and fees ---------- */
@@ -212,8 +505,11 @@ function buildWhatsAppMessage() {
   });
 
   if (priced) {
-    const area = selectedArea();
-    lines.push("Total: NLe " + (cartTotal() + (area ? Number(area.fee) : 0)));
+    lines.push("Total: NLe " + pricing().total);
+  }
+
+  if (typedCode()) {
+    lines.push("Promo code: " + typedCode());
   }
 
   const nameValue = document.getElementById("customer-name").value.trim();
@@ -291,8 +587,21 @@ function displayOrder() {
     name.textContent = item.name;
     const line = document.createElement("p");
 
+    const deal =
+      typeof A1Promos !== "undefined" ? A1Promos.foodDeal(item.name) : null;
+
     if (price === null) {
       line.textContent = "Quantity: " + item.quantity;
+    } else if (deal && Number(deal.new_price) === price) {
+      // On offer: 2 × NLe 150 NLe 135 = NLe 270 (old price crossed out)
+      const was = document.createElement("s");
+      was.className = "promo-was";
+      was.textContent = "NLe " + Number(deal.price);
+      line.append(
+        item.quantity + " × ",
+        was,
+        " NLe " + price + " = NLe " + price * item.quantity + " 🏷️",
+      );
     } else {
       line.textContent =
         item.quantity + " × NLe " + price + " = NLe " + price * item.quantity;
@@ -305,10 +614,14 @@ function displayOrder() {
 
   const unpriced = hasUnpricedItems();
   const area = selectedArea();
+  const price = unpriced ? null : pricing();
   orderTotal.parentElement.hidden = unpriced;
 
   if (!unpriced) {
-    orderTotal.textContent = cartTotal() + (area ? Number(area.fee) : 0);
+    // Before a quote, staff include the offers; otherwise show them now
+    orderTotal.textContent = needsQuote()
+      ? price.food + price.fee
+      : price.total;
   }
 
   if (area && !unpriced) {
@@ -328,6 +641,9 @@ function displayOrder() {
     orderFeeLine.hidden = true;
   }
 
+  showPoints();
+  showSavings(unpriced ? null : pricing());
+  showCodeResult();
   updateAreaNote();
 
   updateQuoteInfo();
@@ -404,6 +720,15 @@ function friendlyOrderError(error) {
   if (text.includes("Too many orders") || text.includes("a lot of requests")) {
     return text;
   }
+  if (text.startsWith("Points:")) {
+    usePoints.checked = false;
+    return text.replace("Points: ", "") + " You can untick the points box.";
+  }
+  if (text.startsWith("Promo code:")) {
+    appliedCode = null;
+    promoInput.focus();
+    return text + " You can remove the code and send your order without it.";
+  }
   if (text.includes("Delivery area not found")) {
     loadAreas();
     return "Your delivery area has just changed. Please choose your area again.";
@@ -426,6 +751,21 @@ function friendlyOrderError(error) {
 deliveryMethod.addEventListener("change", updateDeliveryFields);
 deliveryArea.addEventListener("change", displayOrder);
 orderForm.addEventListener("input", updateWhatsAppLink);
+promoButton.addEventListener("click", applyCode);
+usePoints.addEventListener("change", displayOrder);
+promoInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    applyCode();
+  }
+});
+promoInput.addEventListener("input", () => {
+  if (appliedCode && typedCode() !== appliedCode.code) {
+    appliedCode = null;
+    promoMessage.textContent = "";
+    displayOrder();
+  }
+});
 orderForm.addEventListener("change", updateWhatsAppLink);
 
 orderForm.addEventListener("submit", async (event) => {
@@ -498,7 +838,7 @@ orderForm.addEventListener("submit", async (event) => {
   submitButton.disabled = true;
   setMessage("Submitting your order...");
 
-  const { data, error } = await supabaseClient.rpc("create_a1_order", {
+  const orderDetails = {
     p_full_name: customerName,
     p_phone: phone,
     p_whatsapp: whatsapp || null,
@@ -512,7 +852,21 @@ orderForm.addEventListener("submit", async (event) => {
     })),
     p_delivery_area:
       method === "delivery" && selectedArea() ? selectedArea().name : null,
-  });
+  };
+  // Only send a promo code when the customer typed one
+  if (typedCode()) {
+    orderDetails.p_promo_code = typedCode();
+  }
+  // Use points only when ticked (an earlier order proves it is the customer)
+  if (usePoints.checked && pointsProof && !usePointsField.hidden) {
+    orderDetails.p_points_order = pointsProof.o;
+    orderDetails.p_points_token = pointsProof.t;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    "create_a1_order",
+    orderDetails,
+  );
 
   if (error) {
     console.error("A1 Kitchen order submission error:", error);
@@ -537,6 +891,9 @@ orderForm.addEventListener("submit", async (event) => {
       location: location,
       area: data.delivery_area || null,
       delivery_fee: Number(data.delivery_fee) || 0,
+      discount: Number(data.discount) || 0,
+      delivery_discount: Number(data.delivery_discount) || 0,
+      promo_note: data.promo_note || null,
     }),
   );
   localStorage.removeItem("a1KitchenCart");
@@ -547,5 +904,9 @@ orderForm.addEventListener("submit", async (event) => {
 cart = loadCart();
 updateDeliveryFields();
 displayOrder();
+if (typeof A1Promos !== "undefined") {
+  A1Promos.load().then(displayOrder);
+}
 refreshPrices();
 loadAreas();
+loadPoints();

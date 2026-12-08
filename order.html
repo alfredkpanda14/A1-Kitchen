@@ -57,11 +57,43 @@
         </div>
 
         <p id="order-fee-line" class="order-fee-line" hidden></p>
+        <ul id="order-savings" class="order-savings" hidden></ul>
 
         <h3>
           Total: NLe
           <span id="order-total">0</span>
         </h3>
+
+        <div class="promo-box">
+          <label for="promo-code">Have a promo code?</label>
+          <div class="promo-row">
+            <input
+              type="text"
+              id="promo-code"
+              maxlength="20"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="Example: EASTER10"
+            />
+            <button
+              type="button"
+              id="promo-apply"
+              class="button button-secondary"
+            >
+              Apply
+            </button>
+          </div>
+          <p id="promo-message" class="field-help" aria-live="polite"></p>
+        </div>
+        <div id="points-box" class="points-box" hidden>
+          <p id="points-text" class="points-text"></p>
+          <label id="use-points-field" class="checkbox-label" hidden>
+            <input type="checkbox" id="use-points" />
+            <span id="use-points-label">Use my points</span>
+          </label>
+        </div>
+        <div id="promo-banner" class="promo-banner" hidden></div>
       </section>
 
       <section>
@@ -201,6 +233,7 @@
     <script src="supabase.js"></script>
     <script src="supabase-config.js"></script>
     <script src="site-info.js"></script>
+    <script src="promotions-api.js"></script>
     <script src="menu-api.js"></script>
     <script src="order.js"></script>
     <script src="site-extras.js" defer></script>

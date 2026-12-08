@@ -11138,3 +11138,566 @@ ul.meal-list {
 :where(html.theme-dark) .meal-when {
   color: #f6d77a;
 }
+/* Promotions: crossed-out old price and offer price */
+.promo-price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: baseline;
+}
+
+.promo-was {
+  color: #6b7280;
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+}
+
+.promo-now {
+  color: #b91c1c;
+  font-weight: 800;
+}
+
+.meal-spot .promo-was {
+  color: #c7d2e0;
+  font-size: 1rem;
+}
+
+.meal-spot .promo-now {
+  color: #ffffff;
+}
+
+.promo-tag {
+  align-self: flex-start;
+  margin: 8px 0 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.menu-item.is-on-offer {
+  box-shadow:
+    0 0 0 2px #f2a900,
+    0 6px 18px rgba(12, 35, 64, 0.12);
+}
+
+/* Today's offers banner (menu and order pages) */
+.promo-banner {
+  margin: 18px 0 0;
+  padding: 16px 18px;
+  border: 2px dashed #f2a900;
+  border-radius: 16px;
+  background: #fffaf0;
+}
+
+.promo-banner[hidden] {
+  display: none;
+}
+
+.promo-banner .promo-banner-title {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+ul.promo-banner-list {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  list-style: none;
+}
+
+.promo-banner-list li {
+  display: flex;
+  gap: 10px;
+  margin: 6px 0;
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+.promo-banner-icon {
+  flex: none;
+}
+
+/* Order page: promo code box and savings */
+.promo-box {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.promo-box label {
+  margin-top: 0;
+}
+
+.promo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.promo-row input {
+  flex: 1 1 180px;
+  margin: 0;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.promo-row .button {
+  margin: 0;
+}
+
+ul.order-savings {
+  max-width: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  list-style: none;
+}
+
+.order-savings[hidden] {
+  display: none;
+}
+
+.order-savings li {
+  margin: 4px 0;
+  color: #15803d;
+  font-weight: 800;
+}
+
+/* Staff: offers written on an order */
+.promo-staff-note {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-left: 4px solid #f2a900;
+  border-radius: 8px;
+  background: #fffaf0;
+  color: #1f2937;
+}
+
+/* Promotions manager page */
+form.promo-form {
+  max-width: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.promo-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin-bottom: 8px;
+}
+
+.promo-form-row .menu-field {
+  flex: 1 1 200px;
+  margin: 0;
+}
+
+.promo-form-row .menu-field[hidden] {
+  display: none;
+}
+
+.promo-form-row input,
+.promo-form-row select {
+  width: 100%;
+}
+
+fieldset.promo-foods {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+fieldset.promo-foods[hidden] {
+  display: none;
+}
+
+.promo-foods legend {
+  padding: 0 6px;
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.promo-food-search {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 0 8px;
+}
+
+.promo-food-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px 18px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.promo-food-category {
+  margin: 8px 0 2px;
+  color: #6b7280;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+label.promo-food {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+label.promo-food input {
+  width: auto;
+  margin: 0;
+}
+
+.promo-preview {
+  margin: 10px 0;
+  color: #15803d;
+  font-weight: 700;
+}
+
+.promo-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.promo-form-actions .button {
+  margin: 0;
+}
+
+.promo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.promo-card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.promo-card.is-on {
+  border-color: #22a559;
+}
+
+.promo-card.is-off {
+  opacity: 0.75;
+}
+
+.promo-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.promo-kind {
+  color: var(--navy);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.promo-status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.promo-status.is-on {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.promo-status.is-soon {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.promo-status.is-off {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.promo-card .promo-card-title {
+  margin: 8px 0 4px;
+  color: var(--navy);
+}
+
+.promo-code-big {
+  align-self: flex-start;
+  margin: 4px 0;
+  padding: 4px 12px;
+  border: 2px dashed #f2a900;
+  border-radius: 10px;
+  color: #0c2340;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.promo-card-text {
+  margin: 4px 0;
+  color: #15803d;
+  font-weight: 800;
+}
+
+.promo-card-fact {
+  margin: 2px 0;
+  color: #4b5563;
+  font-size: 0.9rem;
+}
+
+.promo-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.promo-card-actions .button {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+
+:where(html.theme-dark) .promo-banner,
+:where(html.theme-dark) .promo-staff-note {
+  background: #2a2412;
+}
+
+:where(html.theme-dark) .promo-banner-list li,
+:where(html.theme-dark) .promo-staff-note,
+:where(html.theme-dark) label.promo-food {
+  color: #e5e7eb;
+}
+
+:where(html.theme-dark) .promo-banner .promo-banner-title,
+:where(html.theme-dark) .promo-card .promo-card-title,
+:where(html.theme-dark) .promo-kind,
+:where(html.theme-dark) .promo-foods legend {
+  color: #f6d77a;
+}
+
+:where(html.theme-dark) .promo-box,
+:where(html.theme-dark) .promo-card {
+  background: #13233a;
+}
+
+:where(html.theme-dark) .promo-code-big {
+  color: #f6d77a;
+}
+
+:where(html.theme-dark) .promo-card-fact,
+:where(html.theme-dark) .promo-was {
+  color: #c7d2e0;
+}
+
+:where(html.theme-dark) .promo-now {
+  color: #fca5a5;
+}
+/* Loyalty points: order page box */
+.points-box {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border: 2px solid #f2a900;
+  border-radius: 14px;
+  background: #fffaf0;
+}
+
+.points-box[hidden],
+.points-box .checkbox-label[hidden] {
+  display: none;
+}
+
+.points-box .points-text {
+  margin: 0 0 6px;
+  color: #1f2937;
+  font-weight: 700;
+}
+
+.points-box .checkbox-label {
+  margin: 6px 0 0;
+  color: var(--navy);
+  font-weight: 800;
+}
+
+/* Loyalty Points staff page */
+form.loyalty-form {
+  max-width: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.loyalty-switch {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.loyalty-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.loyalty-stat {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.loyalty-stat strong {
+  color: var(--navy);
+  font-size: 1.6rem;
+}
+
+.loyalty-stat span {
+  color: #4b5563;
+  font-size: 0.9rem;
+}
+
+.loyalty-customer {
+  margin-top: 16px;
+  padding: 16px;
+  border: 2px solid #f2a900;
+  border-radius: 16px;
+}
+
+.loyalty-customer[hidden] {
+  display: none;
+}
+
+.loyalty-customer-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.loyalty-customer .loyalty-name {
+  margin: 0;
+  color: var(--navy);
+}
+
+.loyalty-customer .loyalty-balance {
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #f2a900;
+  color: #0c2340;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.loyalty-adjust {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.loyalty-adjust .button {
+  margin: 4px 0 0;
+}
+
+ul.loyalty-history {
+  max-width: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  list-style: none;
+}
+
+.loyalty-history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  color: #1f2937;
+}
+
+.loyalty-points {
+  min-width: 56px;
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.loyalty-history li.is-plus .loyalty-points {
+  color: #15803d;
+}
+
+.loyalty-history li.is-minus .loyalty-points {
+  color: #b91c1c;
+}
+
+.loyalty-top li .button {
+  margin: 0 0 0 auto;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+
+:where(html.theme-dark) .points-box {
+  background: #2a2412;
+}
+
+:where(html.theme-dark) .points-box .points-text,
+:where(html.theme-dark) .loyalty-history li {
+  color: #e5e7eb;
+}
+
+:where(html.theme-dark) .points-box .checkbox-label,
+:where(html.theme-dark) .loyalty-customer .loyalty-name,
+:where(html.theme-dark) .loyalty-stat strong,
+:where(html.theme-dark) .loyalty-points {
+  color: #f6d77a;
+}
+
+:where(html.theme-dark) .loyalty-stat,
+:where(html.theme-dark) .loyalty-adjust {
+  background: #13233a;
+}
+
+:where(html.theme-dark) .loyalty-stat span {
+  color: #c7d2e0;
+}

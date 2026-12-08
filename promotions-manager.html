@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Promotions and Discounts</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="promotions-manager.html" class="active" aria-current="page"
+          >Promotions</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Sales</p>
+        <h1>Promotions and Discounts</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <a href="menu.html" class="button" target="_blank" rel="noopener"
+            >See the menu</a
+          >
+          <button type="button" id="refresh-button" class="button">
+            Refresh
+          </button>
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>How it works</h2>
+        <ul class="special-help">
+          <li>
+            <strong>Food discount:</strong> chosen foods show on the menu with
+            the old price crossed out.
+          </li>
+          <li>
+            <strong>Whole-order discount</strong> and
+            <strong>promo code</strong> do not add up. The customer gets
+            whichever saves more.
+          </li>
+          <li>
+            <strong>Delivery offer</strong> (free or cheaper delivery) is added
+            on top of the others.
+          </li>
+          <li>
+            Orders that need a price ("Awaiting Quote") show the offers on the
+            Orders page, so you include them when you send the price.
+          </li>
+          <li>
+            Each phone number can use a promo code only once. Leave the dates
+            empty to start today and run until you switch it off.
+          </li>
+        </ul>
+      </section>
+
+      <section class="dash-panel" id="form-panel">
+        <h2 id="form-title">Add an offer</h2>
+        <form id="promo-form" class="promo-form" novalidate>
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="promo-kind">Kind of offer</label>
+              <select id="promo-kind">
+                <option value="food">Discount on chosen foods</option>
+                <option value="order">Discount on the whole order</option>
+                <option value="code">Promo code</option>
+                <option value="delivery">Free or cheaper delivery</option>
+              </select>
+            </div>
+            <div class="menu-field">
+              <label for="promo-title">Name customers see</label>
+              <input
+                type="text"
+                id="promo-title"
+                maxlength="60"
+                autocomplete="off"
+                placeholder="e.g. Jollof Week"
+              />
+            </div>
+            <div class="menu-field" id="code-field" hidden>
+              <label for="promo-code">Promo code</label>
+              <input
+                type="text"
+                id="promo-code"
+                maxlength="20"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                placeholder="e.g. EASTER10"
+              />
+            </div>
+          </div>
+
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="off-type">Discount</label>
+              <select id="off-type">
+                <option value="percent">% off</option>
+                <option value="amount">NLe off</option>
+              </select>
+            </div>
+            <div class="menu-field" id="off-field">
+              <label for="off-value" id="off-label">How much % off</label>
+              <input
+                type="number"
+                id="off-value"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+              />
+            </div>
+            <div class="menu-field" id="min-field" hidden>
+              <label for="promo-min">Minimum food total (NLe)</label>
+              <input
+                type="number"
+                id="promo-min"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="0 = any order"
+              />
+            </div>
+            <div class="menu-field" id="uses-field" hidden>
+              <label for="promo-uses">Total uses allowed</label>
+              <input
+                type="number"
+                id="promo-uses"
+                min="1"
+                step="1"
+                inputmode="numeric"
+                placeholder="Empty = no limit"
+              />
+            </div>
+          </div>
+
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="promo-start">Starts on</label>
+              <input type="date" id="promo-start" />
+            </div>
+            <div class="menu-field">
+              <label for="promo-end">Ends on</label>
+              <input type="date" id="promo-end" />
+            </div>
+          </div>
+
+          <fieldset id="foods-field" class="promo-foods">
+            <legend>Foods in this offer</legend>
+            <input
+              type="search"
+              id="food-search"
+              class="promo-food-search"
+              placeholder="Search foods"
+              aria-label="Search foods"
+              autocomplete="off"
+            />
+            <div id="food-list" class="promo-food-list"></div>
+          </fieldset>
+
+          <p id="promo-preview" class="promo-preview" aria-live="polite"></p>
+
+          <div class="promo-form-actions">
+            <button type="submit" id="save-button" class="button">
+              Save offer
+            </button>
+            <button
+              type="button"
+              id="cancel-button"
+              class="button button-secondary"
+              hidden
+            >
+              Cancel editing
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="dash-panel">
+        <h2>All Offers</h2>
+        <div id="promo-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="promotions-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

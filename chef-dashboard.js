@@ -202,6 +202,16 @@ async function runAction(button, work, doneMessage) {
 function quoteBox(order) {
   const box = el("div");
   box.appendChild(el("h4", null, "Send the price to the customer"));
+  if (order.promo_note) {
+    box.appendChild(
+      el(
+        "p",
+        "promo-staff-note",
+        "🎉 Remember to take off: " +
+          order.promo_note.replace(/^Offers to include in the price: /, ""),
+      ),
+    );
+  }
 
   const foodField = el("div", "inline-field");
   const foodLabel = el("label", null, "Food total (NLe)");
@@ -644,16 +654,32 @@ function orderCard(order) {
   if (order.quote_required) {
     addDetail(card, "Price:", "not set yet");
   } else {
+    const discount = Number(order.discount) || 0;
     addDetail(
       card,
       "Price:",
       "Food " +
         money(order.subtotal) +
+        (discount > 0 ? " − discount " + money(discount) : "") +
+        (Number(order.points_discount) > 0
+          ? " − points " + money(order.points_discount)
+          : "") +
         " + delivery " +
         money(order.delivery_fee) +
         " = " +
         money(order.total),
     );
+  }
+
+  if (order.promo_note) {
+    const offers = el("p", "promo-staff-note");
+    offers.appendChild(el("strong", null, "🎉 Offers: "));
+    offers.appendChild(
+      document.createTextNode(
+        order.promo_note.replace(/^Offers to include in the price: /, ""),
+      ),
+    );
+    card.appendChild(offers);
   }
 
   if (order.customer_confirmed_at) {
@@ -1052,8 +1078,9 @@ passwordForm.addEventListener("submit", async (event) => {
   const first = document.getElementById("new-password").value;
   const second = document.getElementById("confirm-password").value;
 
-  if (first.length < 8) {
-    passwordMessage.textContent = "Please use at least 8 characters.";
+  if (first.length < 6) {
+    passwordMessage.textContent = "Please use at least 6 characters.";
+    return;
   }
 
   if (first !== second) {

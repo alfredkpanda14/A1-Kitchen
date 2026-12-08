@@ -439,7 +439,13 @@ function specialCard(item) {
     body.appendChild(el("p", "special-desc", shorten(item.description, 110)));
   }
   const meta = el("p", "special-meta");
-  meta.appendChild(el("strong", null, specialPrice(item.price)));
+  const deal =
+    typeof A1Promos !== "undefined" ? A1Promos.foodDeal(item.name) : null;
+  if (deal && Number(deal.price) === Number(item.price)) {
+    meta.appendChild(A1Promos.priceNode(deal.price, deal.new_price));
+  } else {
+    meta.appendChild(el("strong", null, specialPrice(item.price)));
+  }
   meta.appendChild(el("span", null, specialEnds(item.special_until)));
   body.appendChild(meta);
   const link = el("a", "button", "Order Now");
@@ -454,6 +460,9 @@ async function loadSpecials() {
   const items = await callRpc("get_home_specials", {});
   if (!Array.isArray(items) || items.length === 0) {
     return;
+  }
+  if (typeof A1Promos !== "undefined") {
+    await A1Promos.load();
   }
   const section = el("section", "home-section home-specials");
   section.id = "home-specials";

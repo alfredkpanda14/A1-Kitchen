@@ -164,13 +164,34 @@ function renderOrder(order) {
 
   if (status.kind !== "quote") {
     const fee = Number(order.delivery_fee) || 0;
+    const discount = Number(order.discount) || 0;
+    const deliveryDiscount = Number(order.delivery_discount) || 0;
 
-    if (fee > 0) {
+    if (fee > 0 || discount > 0 || deliveryDiscount > 0) {
       addRow("Food:", "NLe " + order.subtotal);
-      addRow("Delivery fee:", "NLe " + fee);
+    }
+    if (discount > 0) {
+      addRow("Discount:", "− NLe " + discount);
+    }
+    if (fee > 0 || deliveryDiscount > 0) {
+      addRow("Delivery fee:", "NLe " + (fee + deliveryDiscount));
+    }
+    if (deliveryDiscount > 0) {
+      addRow("Delivery offer:", "− NLe " + deliveryDiscount);
+    }
+
+    if (Number(order.points_discount) > 0) {
+      addRow(
+        "Points used:",
+        order.points_used + " points (− NLe " + order.points_discount + ")",
+      );
     }
 
     addRow("Total:", "NLe " + order.total);
+  }
+
+  if (order.promo_note) {
+    addRow("Offers:", order.promo_note);
   }
 
   if (order.created_at) {
@@ -448,7 +469,37 @@ function fetchOrderStatus(orderNumber, token) {
     p_customer_token: token,
   });
 }
-
+/* The customer's A1 loyalty points (only when points are switched on) */
+async function showPoints(orderNumber, token) {
+  try {
+    const points = await callRpc("loyalty_balance", {
+      p_order_number: orderNumber,
+      p_customer_token: token,
+    });
+    if (!points || !points.ok || !points.enabled) {
+      return;
+    }
+    const balance = Number(points.balance) || 0;
+    const block = Number(points.block_points);
+    addRow(
+      "⭐ Your A1 points:",
+      balance +
+        " points" +
+        (balance >= block
+          ? ". You can use them for money off your next order."
+          : ". Collect " +
+            block +
+            " to get NLe " +
+            Number(points.block_value) +
+            " off."),
+    );
+    if (Number(points.earned_here) > 0) {
+      addRow("This order earned:", points.earned_here + " points");
+    }
+  } catch (error) {
+    /* points are optional */
+  }
+}
 async function loadOrder(orderNumber, token) {
   currentOrderNumber = orderNumber;
   currentToken = token;
@@ -458,6 +509,7 @@ async function loadOrder(orderNumber, token) {
     const order = await fetchOrderStatus(orderNumber, token);
     setMessage("");
     renderOrder(order);
+    showPoints(orderNumber, token);
   } catch (error) {
     console.error("Order lookup error:", error);
 

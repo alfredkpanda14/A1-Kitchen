@@ -121,6 +121,22 @@
       needs: ["menu.manage"],
     },
     {
+      id: "promotions",
+      href: "promotions-manager.html",
+      icon: "🎉",
+      title: "Promotions and Discounts",
+      text: "Food discounts, promo codes and delivery offers.",
+      needs: ["promotions.manage"],
+    },
+    {
+      id: "loyalty",
+      href: "loyalty-manager.html",
+      icon: "⭐",
+      title: "Loyalty Points",
+      text: "Switch points on, look up a customer, add or remove points.",
+      needs: ["loyalty.manage"],
+    },
+    {
       id: "delivery",
       href: "delivery-areas.html",
       icon: "🛵",
