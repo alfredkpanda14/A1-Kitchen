@@ -203,11 +203,30 @@ async function load() {
           .join("  ·  "),
       ),
     );
-    const button = el("button", "button", "Download list");
-    button.type = "button";
-    button.disabled = Number(item.registrations) === 0;
-    button.addEventListener("click", () => download(item, button));
-    row.append(info, button);
+    const empty = Number(item.registrations) === 0;
+    const buttons = el("div", "attendee-buttons");
+
+    const excel = el("button", "button", "📊 Excel");
+    excel.type = "button";
+    excel.disabled = empty;
+    excel.setAttribute("aria-label", "Download " + item.title + " for Excel");
+    excel.addEventListener("click", () => download(item, excel));
+
+    const pdf = el("a", "button button-secondary", "📄 PDF");
+    pdf.href =
+      "attendee-print.html#" +
+      (item.id
+        ? "e=" + encodeURIComponent(item.id)
+        : "y=" + encodeURIComponent(item.year));
+    pdf.setAttribute("aria-label", "Make a PDF of " + item.title);
+    if (empty) {
+      pdf.classList.add("is-disabled");
+      pdf.setAttribute("aria-disabled", "true");
+      pdf.removeAttribute("href");
+    }
+
+    buttons.append(excel, pdf);
+    row.append(info, buttons);
     eventList.appendChild(row);
   });
 }

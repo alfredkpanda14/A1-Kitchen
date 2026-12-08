@@ -73,7 +73,34 @@ const A1Seasons = (function () {
     "New week, new blessings. May you find rest for your body and peace for your mind.",
     "May this week bring you good news, safe journeys and happy tables shared with the people you love.",
   ];
-
+  // Tuesday to Sunday on the home page: a greeting for the day.
+  // Two choices for each day, so the words change from week to week.
+  const DAY_WORDS = {
+    2: [
+      "Happy Tuesday! Keep going strong. May today bring you good news and a reason to smile.",
+      "It is Tuesday! May your hard work today be rewarded, and may your plate be full of good things.",
+    ],
+    3: [
+      "Happy Wednesday! You are halfway through the week. Keep your head up and your heart full.",
+      "Midweek blessings to you! May today be calm, productive and delicious.",
+    ],
+    4: [
+      "Happy Thursday! The weekend is close. May today open new doors for you and your family.",
+      "It is Thursday! Stay strong and keep smiling. Good things are on their way to you.",
+    ],
+    5: [
+      "Happy Friday! Well done for a great week. Treat yourself to something good. You deserve it!",
+      "It is Friday! May you end the week with joy, rest and a happy table with the people you love.",
+    ],
+    6: [
+      "Happy Saturday! Enjoy your weekend, rest well and share a good meal with family and friends.",
+      "It is Saturday! A day for family, fun and good food. Have a wonderful weekend.",
+    ],
+    0: [
+      "Happy Sunday! May today bring you peace, rest and blessings for the week ahead.",
+      "Blessed Sunday to you and your family. Rest, give thanks and enjoy a good meal together.",
+    ],
+  };
   /* ---------- Dates (Freetown time is the same as GMT) ---------- */
 
   function today() {
@@ -212,7 +239,8 @@ const A1Seasons = (function () {
   /* ---------- The message ---------- */
 
   // kind: "month" or "week". day: any day in that month or week.
-  function message(kind, day, custom) {
+  // daily: true on the home page, so Tuesday to Sunday get their own greeting.
+  function message(kind, day, custom, daily) {
     if (kind === "month") {
       const first = makeDay(day.y, day.m, 1);
       return {
@@ -228,6 +256,22 @@ const A1Seasons = (function () {
     }
     const monday = mondayOf(day);
     const sunday = makeDay(monday.y, monday.m, monday.d + 6);
+    if (daily && day.dow !== 1) {
+      const dayName = DAYS_LONG[day.dow];
+      const words = DAY_WORDS[day.dow];
+      return {
+        kind: "week",
+        daily: true,
+        start: monday,
+        kicker: custom ? "This week's message" : dayName + " message",
+        title: (custom && custom.title) || "Happy " + dayName + "!",
+        period: dayName + ", " + day.d + " " + MONTHS[day.m] + " " + day.y,
+        body:
+          (custom && custom.body) || words[weekNumber(monday) % words.length],
+        signOff: SIGN_OFF,
+        custom: Boolean(custom),
+      };
+    }
     return {
       kind: "week",
       start: monday,
@@ -581,7 +625,7 @@ const A1Seasons = (function () {
     const deco = el(
       "span",
       "wall-message-deco",
-      info.kind === "month" ? "🎉" : "🌿",
+      info.kind === "month" ? "🎉" : info.daily ? "☀️" : "🌿",
     );
     deco.setAttribute("aria-hidden", "true");
     const logo = el("img", "wall-message-logo");

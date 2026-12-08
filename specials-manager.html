@@ -86,6 +86,29 @@
           </li>
         </ul>
       </section>
+      <section class="dash-panel" id="meal-panel" hidden>
+        <h2>⭐ Meal of the Day</h2>
+        <p class="field-help">
+          Choose one food for each day. On that day it shows as a big spotlight
+          at the top of the home page, with its picture and price. If the food
+          is switched off in the Menu Manager, the home page says "Sold out
+          today".
+        </p>
+        <ul id="meal-list" class="meal-list"></ul>
+        <button
+          type="button"
+          id="meal-more"
+          class="button button-secondary meal-more"
+        >
+          Show 14 more days
+        </button>
+        <p
+          id="meal-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
       <section class="dash-panel">
         <h2>All Foods</h2>
         <div class="menu-field special-search">
@@ -107,6 +130,7 @@
     <script src="supabase.js"></script>
     <script src="supabase-config.js"></script>
     <script src="specials-manager.js"></script>
+    <script src="meal-planner.js"></script>
     <script src="site-extras.js" defer></script>
   </body>
 </html>

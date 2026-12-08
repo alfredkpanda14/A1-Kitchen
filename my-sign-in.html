@@ -94,6 +94,41 @@
         <h2>My devices</h2>
         <ul id="device-list" class="day-list"></ul>
       </section>
+
+      <section class="dash-panel" id="password-panel">
+        <h2>Change my password</h2>
+        <p class="field-help">
+          Choose a password only you know. At least 8 characters, with letters
+          and numbers.
+        </p>
+        <form id="password-form" class="password-form" novalidate>
+          <div class="menu-field">
+            <label for="my-password-1">New password</label>
+            <input
+              type="password"
+              id="my-password-1"
+              autocomplete="new-password"
+              maxlength="72"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="my-password-2">Type it again</label>
+            <input
+              type="password"
+              id="my-password-2"
+              autocomplete="new-password"
+              maxlength="72"
+            />
+          </div>
+          <button type="submit" class="button">Save new password</button>
+        </form>
+        <p
+          id="password-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
     </main>
     <footer>
       <p>&copy; 2026 A1 Kitchen. Staff area.</p>
@@ -101,6 +136,7 @@
     <script src="supabase.js"></script>
     <script src="supabase-config.js"></script>
     <script src="staff-passkey.js"></script>
+    <script src="staff-password.js"></script>
     <script src="my-sign-in.js"></script>
     <script src="site-extras.js" defer></script>
   </body>

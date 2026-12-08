@@ -7,8 +7,13 @@ const nameInput = document.getElementById("device-name");
 const setupButton = document.getElementById("setup-button");
 const message = document.getElementById("sign-message");
 const deviceList = document.getElementById("device-list");
+const passwordForm = document.getElementById("password-form");
+const passwordOne = document.getElementById("my-password-1");
+const passwordTwo = document.getElementById("my-password-2");
+const passwordMessage = document.getElementById("password-message");
 
 let staff = null;
+let myEmail = "";
 
 function say(text) {
   message.textContent = text || "";
@@ -189,6 +194,34 @@ setupButton.addEventListener("click", async () => {
   }
 });
 
+/* ---------- Change my password ---------- */
+
+passwordForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const problem = A1Password.problem(
+    passwordOne.value,
+    passwordTwo.value,
+    myEmail,
+  );
+  if (problem) {
+    passwordMessage.textContent = problem;
+    passwordOne.focus();
+    return;
+  }
+  const button = passwordForm.querySelector('button[type="submit"]');
+  button.disabled = true;
+  passwordMessage.textContent = "Saving...";
+  const result = await A1Password.save(passwordOne.value);
+  button.disabled = false;
+  if (!result.ok) {
+    passwordMessage.textContent = result.message;
+    return;
+  }
+  passwordForm.reset();
+  passwordMessage.textContent =
+    "Your new password has been saved. Use it next time you sign in with your email.";
+});
+
 signOutButton.addEventListener("click", async () => {
   await supabaseClient.auth.signOut();
   goTo("staff-login.html");
@@ -209,6 +242,12 @@ async function start() {
     return;
   }
   staff = info;
+  myEmail = (data.session.user && data.session.user.email) || "";
+  A1Password.addShowButtons(passwordForm);
+  if (A1Password.mustChange(data.session.user)) {
+    passwordMessage.textContent =
+      "You are still using a temporary password. Please choose your own below.";
+  }
   document.getElementById("nav-developer").hidden = !(
     staff.permissions || []
   ).includes("staff.manage");

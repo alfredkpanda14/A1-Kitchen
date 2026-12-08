@@ -46,7 +46,7 @@
     shownDay = key;
     A1Seasons.calendar(calendarBox, day);
     const kind = A1Seasons.kindFor(day);
-    A1Seasons.card(messageBox, A1Seasons.message(kind, day, null));
+    A1Seasons.card(messageBox, A1Seasons.message(kind, day, null, true));
     // Mark A1 events and important days, and get the staff wording
     const [daysLoaded] = await Promise.all([
       A1Seasons.loadMonthDays(day),
@@ -55,7 +55,10 @@
     if (daysLoaded) {
       A1Seasons.calendar(calendarBox, day);
     }
-    A1Seasons.card(messageBox, A1Seasons.message(kind, day, custom[kind]));
+    A1Seasons.card(
+      messageBox,
+      A1Seasons.message(kind, day, custom[kind], true),
+    );
   }
 
   section.hidden = false;

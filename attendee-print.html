@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Attendee List</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <meta name="theme-color" content="#0c2340" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body class="print-page">
+    <div class="print-toolbar" id="print-toolbar">
+      <a href="attendee-lists.html" class="button button-secondary"
+        >← Back to Attendee Lists</a
+      >
+      <button type="button" class="button" id="print-button" disabled>
+        Save as PDF
+      </button>
+      <p class="print-tip">
+        In the window that opens, choose <strong>Save as PDF</strong> as the
+        printer, then press Save. On a phone, use the share or print menu.
+      </p>
+      <p
+        id="print-message"
+        class="success-message"
+        role="status"
+        aria-live="polite"
+      >
+        Loading the list...
+      </p>
+    </div>
+
+    <main class="print-sheet" id="print-sheet" hidden>
+      <div class="print-head">
+        <img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen"
+          width="260"
+          height="68"
+        />
+        <div class="print-head-text">
+          <p class="print-kicker">Attendee List</p>
+          <h1 id="print-title"></h1>
+          <p id="print-date"></p>
+        </div>
+      </div>
+
+      <div class="print-summary" id="print-summary"></div>
+
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Reg. no.</th>
+            <th scope="col">Name</th>
+            <th scope="col">Phone</th>
+            <th scope="col" class="num">People</th>
+            <th scope="col">Tickets</th>
+            <th scope="col" class="num">Paid (NLe)</th>
+            <th scope="col" class="num">Balance (NLe)</th>
+            <th scope="col">Payment</th>
+            <th scope="col">Came in</th>
+          </tr>
+        </thead>
+        <tbody id="print-rows"></tbody>
+        <tfoot>
+          <tr id="print-total"></tr>
+        </tfoot>
+      </table>
+
+      <div class="print-foot">
+        <p id="print-made"></p>
+        <p>
+          Private: this list holds customers' phone numbers. Keep it within A1
+          Kitchen.
+        </p>
+      </div>
+    </main>
+
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="attendee-print.js"></script>
+  </body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Staff Guide Manager</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="master-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen developer dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="master-dashboard.html">Developer</a>
+        <a href="guides-manager.html" class="active" aria-current="page"
+          >Staff Guide Manager</a
+        >
+        <a href="staff-guide.html">How to use</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Developer</p>
+        <h1>Staff Guide Manager</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <button type="button" id="refresh-button" class="button">
+            Refresh
+          </button>
+          <a href="staff-guide.html" class="button button-secondary"
+            >See my guide page</a
+          >
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>How it works</h2>
+        <ol class="special-help">
+          <li>
+            Make one guide for one task, for example "How to approve a payment"
+            or "Using the Gallery". Short guides are easier to find and follow.
+          </li>
+          <li>
+            A guide can have a video, a picture, text and a voice note. Add all
+            of them, or just one.
+          </li>
+          <li>
+            Tick who should see it. Everyone with that role sees it on their
+            "How to use A1 Kitchen" page straight away, on any phone, tablet or
+            computer. New staff see it the moment their account is made.
+          </li>
+          <li>
+            Videos can be up to 50 MB. For a longer video, upload it to YouTube
+            (as "Unlisted") or Google Drive and paste the link instead.
+          </li>
+        </ol>
+      </section>
+
+      <section class="dash-panel" id="form-panel">
+        <h2 id="form-heading">Add a guide</h2>
+        <form id="guide-form" class="guide-form" novalidate>
+          <div class="guide-form-row">
+            <div class="menu-field">
+              <label for="g-title">Title</label>
+              <input
+                type="text"
+                id="g-title"
+                maxlength="120"
+                placeholder="For example: How to approve a payment"
+                autocomplete="off"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="g-topic">Topic</label>
+              <input
+                type="text"
+                id="g-topic"
+                maxlength="60"
+                list="topic-list"
+                placeholder="For example: Orders, Gallery, Events"
+                autocomplete="off"
+              />
+              <datalist id="topic-list"></datalist>
+            </div>
+          </div>
+
+          <fieldset class="guide-who">
+            <legend>Who should see this guide?</legend>
+            <div id="who-boxes" class="guide-who-boxes"></div>
+          </fieldset>
+
+          <div class="menu-field">
+            <label for="g-body">Text</label>
+            <textarea id="g-body" rows="7" maxlength="6000"></textarea>
+            <p class="field-help">
+              Put each step on its own line. Staff can fold and unfold this
+              text.
+            </p>
+          </div>
+
+          <div class="guide-files">
+            <div class="guide-file-box">
+              <h3>🎬 Video</h3>
+              <div id="video-current"></div>
+              <label for="g-video" class="button button-secondary"
+                >Choose a video (up to 50 MB)</label
+              >
+              <input
+                type="file"
+                id="g-video"
+                class="gift-file"
+                accept="video/mp4,video/webm,video/quicktime,video/3gpp,.mp4,.mov,.webm,.3gp"
+              />
+              <p id="video-note" class="field-help"></p>
+              <div class="menu-field">
+                <label for="g-video-url">Or paste a video link</label>
+                <input
+                  type="url"
+                  id="g-video-url"
+                  maxlength="500"
+                  placeholder="https://youtu.be/..."
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="guide-file-box">
+              <h3>🖼️ Picture</h3>
+              <div id="picture-current"></div>
+              <label for="g-picture" class="button button-secondary"
+                >Choose a picture</label
+              >
+              <input
+                type="file"
+                id="g-picture"
+                class="gift-file"
+                accept="image/jpeg,image/png,image/webp"
+              />
+              <p id="picture-note" class="field-help"></p>
+            </div>
+
+            <div class="guide-file-box">
+              <h3>🎙️ Voice note</h3>
+              <div id="voice-slot"></div>
+            </div>
+          </div>
+
+          <div class="guide-form-row">
+            <div class="menu-field">
+              <label for="g-order">Order in its topic</label>
+              <input
+                type="number"
+                id="g-order"
+                min="0"
+                max="9999"
+                value="100"
+              />
+              <p class="field-help">Smaller numbers come first.</p>
+            </div>
+            <label class="guide-published"
+              ><input type="checkbox" id="g-published" checked /> Show to staff
+              now</label
+            >
+          </div>
+
+          <div class="action-row">
+            <button type="submit" class="button" id="save-button">
+              Save guide
+            </button>
+            <button
+              type="button"
+              class="button button-secondary"
+              id="cancel-button"
+              hidden
+            >
+              Cancel changes
+            </button>
+          </div>
+          <p
+            id="form-message"
+            class="success-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+      </section>
+
+      <section class="dash-panel">
+        <h2>All guides</h2>
+        <div
+          id="role-tabs"
+          class="topic-chips role-tabs"
+          role="group"
+          aria-label="Show guides for"
+        ></div>
+        <div class="guide-search">
+          <label for="list-search" class="visually-hidden"
+            >Search the guides</label
+          >
+          <input
+            type="search"
+            id="list-search"
+            placeholder="Search the guides"
+            autocomplete="off"
+          />
+        </div>
+        <p id="list-count" class="audit-count"></p>
+        <div id="guide-admin-list" class="guide-admin-list"></div>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="voice-note.js"></script>
+    <script src="guides-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

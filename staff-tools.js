@@ -177,6 +177,22 @@
       needs: ["gallery.manage"],
     },
     {
+      id: "guide",
+      href: "staff-guide.html",
+      icon: "📘",
+      title: "How to Use A1 Kitchen",
+      text: "Videos, pictures, voice notes and steps that show you how to do your work on the website.",
+      needs: [],
+    },
+    {
+      id: "guides",
+      href: "guides-manager.html",
+      icon: "🎓",
+      title: "Staff Guide Manager",
+      text: "Add videos, pictures, text and voice notes that teach each staff role.",
+      needs: ["guides.manage"],
+    },
+    {
       id: "signin",
       href: "my-sign-in.html",
       icon: "👆",
@@ -352,6 +368,14 @@
   /* ---------- Loading ---------- */
 
   async function refreshCounts() {
+    if (can("staff.manage")) {
+      try {
+        const waiting = await rpc("staff_password_requests_list");
+        setCount("developer", (waiting || []).length, "need password help");
+      } catch (error) {
+        /* needs the Step 147 SQL */
+      }
+    }
     if (can("reports.view")) {
       try {
         const summary = await rpc("staff_dashboard_summary");

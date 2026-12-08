@@ -9776,3 +9776,1365 @@ details.ev-fold-new {
     0 8px 18px rgba(0, 0, 0, 0.35);
   object-fit: cover;
 }
+/* Menu page: the "Book food in advance" note, readable on the cream box */
+.flow > section:first-child p.menu-book-ahead {
+  color: #1f2937;
+}
+
+.flow > section:first-child p.menu-book-ahead a:not(.button) {
+  color: #0a4f8f;
+  text-decoration: underline;
+}
+
+:where(html.theme-dark) .flow > section:first-child p.menu-book-ahead {
+  color: #f3f6fa;
+}
+
+:where(html.theme-dark)
+  .flow
+  > section:first-child
+  p.menu-book-ahead
+  a:not(.button) {
+  color: #f6d77a;
+}
+
+/* Staff sign-in: forgot password, new password, show password */
+.login-card .login-forgot {
+  margin: 14px 0 0;
+  text-align: center;
+}
+
+.login-card .login-forgot a:not(.button) {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.login-card .new-password,
+.login-card .forgot-help {
+  margin: 20px 0 0;
+  padding: 18px;
+  border: 2px solid #f2a900;
+  border-radius: 16px;
+  background: #fffaf0;
+}
+
+.login-card .forgot-help {
+  border-width: 1px;
+  border-color: var(--line);
+  background: #f6f8fb;
+  text-align: center;
+}
+
+.login-card .new-password h2,
+.login-card .forgot-help h2 {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font-size: 1.15rem;
+  text-align: center;
+}
+
+.login-card .new-password h2::after,
+.login-card .forgot-help h2::after {
+  display: none;
+}
+
+.login-card .new-password p,
+.login-card .forgot-help p {
+  color: #374151;
+}
+
+.login-card .new-password form {
+  margin-top: 10px;
+}
+
+.pw-wrap {
+  position: relative;
+}
+
+.pw-wrap input {
+  width: 100%;
+  padding-right: 74px;
+}
+
+.pw-show {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  min-width: 56px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: none;
+  color: var(--blue);
+  font-size: 0.85rem;
+  font-weight: 700;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.login-card .pw-show {
+  width: auto;
+}
+
+/* Developer dashboard: add staff and temporary passwords */
+.staff-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: flex-end;
+  max-width: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.staff-add-form .menu-field {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.staff-add-form .menu-field input,
+.staff-add-form .menu-field select {
+  width: 100%;
+}
+
+.staff-add-form .button {
+  margin: 0;
+}
+
+.credential-box {
+  margin: 18px 0;
+  padding: 20px;
+  border: 3px solid #1f9d55;
+  border-radius: 16px;
+  background: #f0fbf4;
+}
+
+.credential-box:focus {
+  outline: 3px solid #1280d6;
+  outline-offset: 3px;
+}
+
+.credential-box h3 {
+  margin-top: 0;
+}
+
+.credential-password {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  font-weight: 700;
+}
+
+.credential-password code {
+  padding: 8px 14px;
+  border: 2px dashed #1f9d55;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0c2340;
+  font-size: 1.3rem;
+  letter-spacing: 1px;
+  user-select: all;
+}
+
+.credential-warning {
+  color: #92400e;
+  font-weight: 600;
+}
+
+/* My Sign-in: change my password */
+.password-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: flex-end;
+  max-width: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.password-form .menu-field {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.password-form .button {
+  margin: 0;
+}
+
+:where(html.theme-dark) .login-card .new-password,
+:where(html.theme-dark) .login-card .forgot-help {
+  background: #14243a;
+}
+
+:where(html.theme-dark) .login-card .new-password p,
+:where(html.theme-dark) .login-card .forgot-help p,
+:where(html.theme-dark) .login-card .new-password h2,
+:where(html.theme-dark) .login-card .forgot-help h2 {
+  color: #f3f6fa;
+}
+
+:where(html.theme-dark) .pw-show {
+  background: #14243a;
+  color: #86c4ff;
+}
+
+:where(html.theme-dark) .credential-box {
+  background: #10291c;
+}
+
+:where(html.theme-dark) .credential-password code {
+  background: #0c1a2b;
+  color: #f3f6fa;
+}
+
+:where(html.theme-dark) .credential-warning {
+  color: #fcd34d;
+}
+/* Menu page: "Book food in advance" call to action */
+.flow > section:first-child .book-ahead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+  align-items: center;
+  margin: 18px 0 0;
+  padding: 18px 20px;
+  border: 2px solid #f2a900;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #fffaf0 0%, #ffe9a8 100%);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color: #1f2937;
+}
+
+.book-ahead-icon {
+  display: grid;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border: 3px solid #f2a900;
+  border-radius: 50%;
+  background: #0c2340;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.book-ahead-text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.flow > section:first-child .book-ahead p {
+  margin: 0;
+  color: #374151;
+}
+
+.flow > section:first-child .book-ahead p.book-ahead-title {
+  margin-bottom: 4px;
+  color: #0c2340;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.flow > section:first-child .book-ahead .book-ahead-button.button {
+  flex: none;
+  margin: 0;
+  border-color: #157a3d;
+  background: linear-gradient(135deg, #22a559, #157a3d);
+  box-shadow: 0 6px 16px rgba(21, 122, 61, 0.35);
+  color: #ffffff;
+  white-space: nowrap;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.flow > section:first-child .book-ahead .book-ahead-button.button:hover,
+.flow
+  > section:first-child
+  .book-ahead
+  .book-ahead-button.button:focus-visible {
+  box-shadow: 0 10px 22px rgba(21, 122, 61, 0.45);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 560px) {
+  .flow > section:first-child .book-ahead .book-ahead-button.button {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow > section:first-child .book-ahead .book-ahead-button.button {
+    transition: none;
+  }
+
+  .flow > section:first-child .book-ahead .book-ahead-button.button:hover {
+    transform: none;
+  }
+}
+
+:where(html.theme-dark) .flow > section:first-child .book-ahead {
+  background: linear-gradient(135deg, #2a2412 0%, #3a2e0c 100%);
+  color: #f3f6fa;
+}
+
+:where(html.theme-dark) .flow > section:first-child .book-ahead p {
+  color: #e8eef5;
+}
+
+:where(html.theme-dark)
+  .flow
+  > section:first-child
+  .book-ahead
+  p.book-ahead-title {
+  color: #f6d77a;
+}
+
+/* Developer dashboard: Activity Log as a short list */
+.audit-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: flex-end;
+  margin: 10px 0 4px;
+}
+
+.audit-tools .menu-field {
+  flex: 1 1 220px;
+  margin: 0;
+}
+
+.audit-tools .menu-field input,
+.audit-tools .menu-field select {
+  width: 100%;
+}
+
+.audit-count {
+  margin: 8px 0;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+ul.audit-list {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: none;
+  list-style: none;
+}
+
+.audit-item {
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.audit-item:last-child {
+  border-bottom: 0;
+}
+
+.audit-item:nth-child(even) {
+  background: #f8fafc;
+}
+
+.audit-item p {
+  margin: 0;
+}
+
+.audit-what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+  line-height: 1.35;
+}
+
+.audit-what strong {
+  color: var(--navy);
+  text-transform: capitalize;
+}
+
+.audit-target {
+  color: #374151;
+  overflow-wrap: anywhere;
+}
+
+.audit-meta {
+  margin-top: 2px;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.audit-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.audit-details span {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef4fb;
+  color: #0a4f8f;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.audit-empty {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.audit-more.button {
+  margin-top: 12px;
+}
+
+:where(html.theme-dark) ul.audit-list {
+  background: #0f1d30;
+}
+
+:where(html.theme-dark) .audit-item:nth-child(even) {
+  background: #14243a;
+}
+
+:where(html.theme-dark) .audit-what strong {
+  color: #f6d77a;
+}
+
+:where(html.theme-dark) .audit-target {
+  color: #e8eef5;
+}
+
+:where(html.theme-dark) .audit-meta,
+:where(html.theme-dark) .audit-count {
+  color: #b6c2d2;
+}
+
+:where(html.theme-dark) .audit-details span {
+  background: #1b2c42;
+  color: #86c4ff;
+}
+
+/* Attendee lists: Excel and PDF buttons */
+.attendee-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.attendee-buttons .button.is-disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+ul.attendee-kinds {
+  max-width: none;
+  margin: 8px 0 12px;
+  padding: 0 0 0 4px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  list-style: none;
+}
+
+ul.attendee-kinds li {
+  margin: 4px 0;
+}
+
+/* The designed attendee list (save as PDF) */
+.print-page {
+  background: #eef1f5;
+}
+
+.print-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  max-width: 1100px;
+  margin: 16px auto;
+  padding: 0 16px;
+}
+
+.print-toolbar .button {
+  margin: 0;
+}
+
+.print-tip {
+  flex: 1 1 300px;
+  margin: 0;
+  color: #374151;
+  font-size: 0.92rem;
+}
+
+.print-toolbar .success-message {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.print-sheet {
+  max-width: 1100px;
+  margin: 0 auto 32px;
+  padding: 0 0 18px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(12, 35, 64, 0.15);
+  color: #1f2937;
+}
+
+.print-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 5px solid #f2a900;
+  background: #0c2340;
+  color: #ffffff;
+}
+
+.print-head img {
+  width: 230px;
+  height: auto;
+}
+
+.print-head-text {
+  text-align: right;
+}
+
+.print-kicker {
+  margin: 0;
+  color: #f6d77a;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.print-sheet .print-head h1 {
+  margin: 2px 0;
+  padding: 0;
+  background: none;
+  color: #ffffff;
+  font-size: 1.6rem;
+}
+
+.print-sheet .print-head h1::after {
+  display: none;
+}
+
+.print-head p {
+  margin: 0;
+  color: #dbe5f1;
+}
+
+.print-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  padding: 16px 24px 6px;
+}
+
+.print-stat {
+  padding: 10px 12px;
+  border: 1px solid #ecdcae;
+  border-radius: 10px;
+  background: #fffaf0;
+  text-align: center;
+}
+
+.print-stat strong {
+  display: block;
+  color: #0c2340;
+  font-size: 1.3rem;
+}
+
+.print-stat span {
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+
+.print-sheet table.print-table {
+  width: calc(100% - 48px);
+  margin: 12px 24px 0;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.print-sheet .print-table th {
+  padding: 7px 6px;
+  border-bottom: 2px solid #0c2340;
+  background: #eef4fb;
+  color: #0c2340;
+  font-size: 0.75rem;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.print-sheet .print-table td {
+  padding: 6px;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: top;
+}
+
+.print-sheet .print-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.print-sheet .print-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.print-sheet .print-table .name {
+  font-weight: 700;
+}
+
+.print-sheet .print-table .small {
+  font-size: 0.75rem;
+}
+
+.print-sheet .print-table .is-owing {
+  color: #b91c1c;
+  font-weight: 700;
+}
+
+.print-sheet .print-table tr.is-muted td {
+  color: #6b7280;
+}
+
+.print-sheet .print-table tfoot td {
+  padding: 8px 6px;
+  border-top: 2px solid #0c2340;
+  border-bottom: 0;
+  background: #fffaf0;
+  font-weight: 800;
+}
+
+.print-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  justify-content: space-between;
+  margin: 16px 24px 0;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 0.75rem;
+}
+
+.print-foot p {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .print-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .print-sheet {
+    overflow-x: auto;
+  }
+
+  .print-head-text {
+    text-align: left;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  html,
+  body.print-page {
+    background: #ffffff;
+  }
+
+  .print-toolbar,
+  .theme-toggle,
+  .data-toggle,
+  .to-top,
+  .wa-float {
+    display: none !important;
+  }
+
+  .print-sheet {
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .print-head,
+  .print-stat,
+  .print-sheet .print-table th,
+  .print-sheet .print-table tbody tr:nth-child(even) td,
+  .print-sheet .print-table tfoot td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-sheet .print-table thead {
+    display: table-header-group;
+  }
+
+  .print-sheet .print-table tr {
+    break-inside: avoid;
+  }
+}
+/* Staff Guide: How to Use A1 Kitchen */
+.guide-search input {
+  width: 100%;
+  max-width: 560px;
+}
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.topic-chip {
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: none;
+  color: var(--navy);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.topic-chip[aria-pressed="true"] {
+  border-color: #0a4f8f;
+  background: linear-gradient(135deg, #1280d6, #0a4f8f);
+  color: #ffffff;
+}
+
+.topic-chip:focus-visible {
+  outline: 3px solid #f2a900;
+  outline-offset: 2px;
+}
+
+.guide-list {
+  display: grid;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.guide-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px 22px;
+  align-items: start;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-left: 6px solid #f2a900;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 22px rgba(12, 35, 64, 0.08);
+}
+
+.guide-card.is-text-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.guide-media {
+  display: grid;
+  gap: 12px;
+}
+
+.guide-media video,
+.guide-picture img {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  border-radius: 12px;
+  background: #0c2340;
+  object-fit: contain;
+}
+
+.guide-picture {
+  display: block;
+}
+
+.guide-voice p {
+  margin: 0 0 4px;
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.guide-voice audio,
+.guide-media audio {
+  display: block;
+  width: 100%;
+}
+
+.guide-watch.button {
+  justify-self: start;
+  margin: 0;
+}
+
+.guide-topic {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fff4d6;
+  color: #8a6a12;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.guide-card h3.guide-title {
+  margin: 8px 0 10px;
+  color: var(--navy);
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.guide-fold {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.guide-fold > summary {
+  padding: 10px 14px;
+  color: var(--blue);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.guide-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-fold > summary::after {
+  content: "  ▾";
+}
+
+.guide-fold[open] > summary::after {
+  content: "  ▴";
+}
+
+.guide-fold > summary:focus-visible {
+  outline: 3px solid #1280d6;
+  outline-offset: -3px;
+}
+
+.guide-text {
+  padding: 0 14px 14px;
+  color: #1f2937;
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.guide-updated {
+  margin: 10px 0 0;
+  color: #6b7280;
+  font-size: 0.82rem;
+}
+
+.guide-empty {
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: #6b7280;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .guide-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Staff Guide Manager */
+form.guide-form {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.guide-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: flex-end;
+}
+
+.guide-form-row .menu-field {
+  flex: 1 1 240px;
+}
+
+.guide-form-row .menu-field input {
+  width: 100%;
+}
+
+.guide-who {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.guide-who legend {
+  padding: 0 6px;
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.guide-who-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.guide-who-box {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.guide-who-box input,
+.guide-published input {
+  width: auto;
+  margin: 0;
+}
+
+.guide-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.guide-file-box {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.guide-file-box h3 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+}
+
+.guide-file-box .button {
+  margin: 0 0 6px;
+}
+
+.guide-file-box video,
+.guide-thumb {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  margin: 0 0 8px;
+  border-radius: 10px;
+  background: #0c2340;
+  object-fit: contain;
+}
+
+.guide-chosen {
+  margin: 0 0 8px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.guide-published {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-bottom: 28px;
+  font-weight: 700;
+}
+
+.guide-admin-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.guide-admin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-top: 4px solid #f2a900;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.guide-admin-card.is-hidden-guide {
+  border-top-color: #9ca3af;
+  opacity: 0.8;
+}
+
+.guide-admin-top {
+  display: flex;
+  gap: 12px;
+}
+
+.guide-admin-thumb {
+  display: grid;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0c2340;
+  font-size: 1.8rem;
+}
+
+.guide-admin-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.guide-admin-words {
+  min-width: 0;
+}
+
+.guide-admin-words h3 {
+  margin: 6px 0;
+  color: var(--navy);
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+
+.guide-badges {
+  margin: 0;
+}
+
+.guide-has {
+  margin: 6px 0 0;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.guide-admin-card .action-row {
+  margin-top: auto;
+}
+
+:where(html.theme-dark) .guide-card,
+:where(html.theme-dark) .guide-admin-card {
+  background: #0f1d30;
+}
+
+:where(html.theme-dark) .guide-fold,
+:where(html.theme-dark) .guide-file-box {
+  background: #14243a;
+}
+
+:where(html.theme-dark) .guide-text {
+  color: #e8eef5;
+}
+
+:where(html.theme-dark) .guide-card h3.guide-title,
+:where(html.theme-dark) .guide-admin-words h3,
+:where(html.theme-dark) .guide-voice p {
+  color: #f3f6fa;
+}
+
+:where(html.theme-dark) .topic-chip {
+  background: #14243a;
+  color: #e8eef5;
+}
+
+:where(html.theme-dark) .guide-topic {
+  background: #3a2e0c;
+  color: #f6d77a;
+}
+/* Home page: Meal of the Day spotlight */
+.meal-spot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 0;
+  margin: 28px auto;
+  overflow: hidden;
+  border: 3px solid #f2a900;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #0c2340 0%, #12396b 60%, #0f5132 100%);
+  box-shadow: 0 18px 40px rgba(12, 35, 64, 0.25);
+  color: #ffffff;
+}
+
+.meal-spot[hidden] {
+  display: none;
+}
+
+.meal-photo {
+  position: relative;
+  min-height: 280px;
+  background: #081a30;
+}
+
+.meal-spot .meal-photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: cover;
+}
+
+.meal-noimg {
+  display: grid;
+  height: 100%;
+  min-height: 280px;
+  place-items: center;
+  font-size: 6rem;
+}
+
+.meal-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #f2a900;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+  color: #0c2340;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.meal-words {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 30px;
+}
+
+.meal-spot .meal-kicker {
+  margin: 0;
+  color: #f6d77a;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.meal-spot h2.meal-title {
+  margin: 6px 0 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.15;
+}
+
+.meal-spot h2.meal-title::after {
+  display: none;
+}
+
+.meal-spot .meal-note {
+  align-self: flex-start;
+  margin: 0 0 10px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(246, 215, 122, 0.18);
+  color: #f6d77a;
+  font-weight: 700;
+}
+
+.meal-spot .meal-desc {
+  margin: 0 0 12px;
+  color: #dbe5f1;
+  line-height: 1.6;
+}
+
+.meal-spot .meal-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin: 0 0 18px;
+}
+
+.meal-price {
+  color: #ffffff;
+  font-size: 1.5rem;
+}
+
+.meal-state {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.meal-state.is-on {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.meal-state.is-off {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.meal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.meal-actions .button {
+  margin: 0;
+}
+
+.meal-actions .meal-order.button {
+  border-color: #157a3d;
+  background: linear-gradient(135deg, #22a559, #157a3d);
+  color: #ffffff;
+}
+
+.meal-actions .button-secondary {
+  border-color: #ffffff;
+  background: transparent;
+  color: #ffffff;
+}
+
+@media (max-width: 760px) {
+  .meal-spot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .meal-photo {
+    min-height: 220px;
+  }
+
+  .meal-words {
+    padding: 22px 20px;
+  }
+}
+
+/* Today's Specials page: Meal of the Day planner */
+ul.meal-list {
+  max-width: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  list-style: none;
+}
+
+.meal-row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1.2fr) minmax(0, 1fr) auto 150px;
+  gap: 8px 12px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.meal-row.is-today {
+  border: 2px solid #f2a900;
+  border-radius: 12px;
+  background: #fffaf0;
+}
+
+.meal-when {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.meal-row select,
+.meal-row input {
+  width: 100%;
+  margin: 0;
+}
+
+.meal-row .meal-save.button {
+  margin: 0;
+  padding: 8px 16px;
+}
+
+.meal-state-small {
+  color: #15803d;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.meal-row.is-empty .meal-state-small {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.meal-more.button {
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .meal-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .meal-when,
+  .meal-row select,
+  .meal-row input {
+    grid-column: 1 / -1;
+  }
+}
+
+:where(html.theme-dark) .meal-row.is-today {
+  background: #2a2412;
+}
+
+:where(html.theme-dark) .meal-when {
+  color: #f6d77a;
+}

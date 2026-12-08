@@ -81,35 +81,98 @@
       </section>
       <section id="staff-section" hidden>
         <h2>Staff</h2>
+
+        <div class="card staff-add">
+          <h3>Add a staff member</h3>
+          <p class="field-help">
+            This creates their account with a temporary password. Send it to
+            them on WhatsApp. The first time they sign in, they choose their own
+            password.
+          </p>
+          <form id="add-staff-form" class="staff-add-form" novalidate>
+            <div class="menu-field">
+              <label for="add-name">Full name</label>
+              <input
+                type="text"
+                id="add-name"
+                maxlength="100"
+                autocomplete="off"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="add-email">Email address</label>
+              <input
+                type="email"
+                id="add-email"
+                maxlength="200"
+                autocomplete="off"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="add-role">Role</label>
+              <select id="add-role"></select>
+            </div>
+            <button type="submit" class="button" id="add-button">
+              Create account
+            </button>
+          </form>
+        </div>
+
+        <div
+          id="credential-box"
+          class="credential-box"
+          hidden
+          tabindex="-1"
+        ></div>
+
+        <h3>Password help requests</h3>
+        <p class="field-help">
+          Staff who forgot their password and asked for help on the Forgot
+          password page.
+        </p>
+        <div id="help-list"></div>
+
         <h3>Accounts waiting for your approval</h3>
-        <p>
-          Nobody can sign in to the dashboard until you give them access. To add
-          a new staff member: (1) in Supabase open Authentication, then Users,
-          then Add user, enter their email and a password, and tick Auto
-          Confirm; (2) come back here, press Refresh, and grant them a role
-          below.
+        <p class="field-help">
+          Only for accounts made directly in Supabase. Accounts you create above
+          get their role straight away.
         </p>
         <div id="pending-list"></div>
         <h3>Staff with access</h3>
         <div id="staff-list"></div>
       </section>
-      <section id="audit-section" hidden>
+      <section id="audit-section" class="dash-panel" hidden>
         <h2>Activity Log</h2>
-        <p>The 100 most recent actions: who did what, and when.</p>
-        <div class="table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>When</th>
-                <th>Who</th>
-                <th>What</th>
-                <th>Order or person</th>
-                <th>Details</th>
-              </tr>
-            </thead>
-            <tbody id="audit-body"></tbody>
-          </table>
+        <p class="field-help">
+          Who did what, and when. The newest is at the top.
+        </p>
+        <div class="audit-tools">
+          <div class="menu-field">
+            <label for="audit-search">Search</label>
+            <input
+              type="search"
+              id="audit-search"
+              placeholder="A name, action, order or event"
+              autocomplete="off"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="audit-who">Who</label>
+            <select id="audit-who">
+              <option value="">Everyone</option>
+            </select>
+          </div>
         </div>
+        <p id="audit-count" class="audit-count"></p>
+        <ul id="audit-list" class="audit-list"></ul>
+        <button
+          type="button"
+          id="audit-more"
+          class="button button-secondary audit-more"
+          hidden
+        >
+          Show more
+        </button>
       </section>
     </main>
     <footer>
