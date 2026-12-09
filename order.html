@@ -93,6 +93,28 @@
             <span id="use-points-label">Use my points</span>
           </label>
         </div>
+        <div class="promo-box voucher-box">
+          <label for="voucher-code">🎁 Have a gift voucher?</label>
+          <div class="promo-row">
+            <input
+              type="text"
+              id="voucher-code"
+              maxlength="20"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="Example: A1GK7PM4XQ2"
+            />
+            <button
+              type="button"
+              id="voucher-apply"
+              class="button button-secondary"
+            >
+              Apply
+            </button>
+          </div>
+          <p id="voucher-message" class="field-help" aria-live="polite"></p>
+        </div>
         <div id="promo-banner" class="promo-banner" hidden></div>
       </section>
 

@@ -167,7 +167,13 @@ function renderOrder(order) {
     const discount = Number(order.discount) || 0;
     const deliveryDiscount = Number(order.delivery_discount) || 0;
 
-    if (fee > 0 || discount > 0 || deliveryDiscount > 0) {
+    if (
+      fee > 0 ||
+      discount > 0 ||
+      deliveryDiscount > 0 ||
+      Number(order.points_discount) > 0 ||
+      Number(order.voucher_amount) > 0
+    ) {
       addRow("Food:", "NLe " + order.subtotal);
     }
     if (discount > 0) {
@@ -186,7 +192,9 @@ function renderOrder(order) {
         order.points_used + " points (− NLe " + order.points_discount + ")",
       );
     }
-
+    if (Number(order.voucher_amount) > 0) {
+      addRow("Gift voucher:", "− NLe " + order.voucher_amount);
+    }
     addRow("Total:", "NLe " + order.total);
   }
 

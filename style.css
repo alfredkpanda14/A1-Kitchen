@@ -11701,3 +11701,138 @@ ul.loyalty-history {
 :where(html.theme-dark) .loyalty-stat span {
   color: #c7d2e0;
 }
+/* Order page: gift voucher box */
+.voucher-box {
+  border-color: #f2a900;
+}
+
+/* Gift Vouchers staff page */
+.voucher-history,
+.voucher-hand {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.voucher-history summary,
+.voucher-hand summary {
+  color: var(--navy);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.voucher-hand label {
+  margin-top: 8px;
+}
+
+.voucher-hand input {
+  width: 100%;
+  margin: 0;
+}
+
+.voucher-hand .button {
+  margin: 10px 0 0;
+}
+
+:where(html.theme-dark) .voucher-history summary,
+:where(html.theme-dark) .voucher-hand summary {
+  color: #f6d77a;
+}
+
+/* The printed voucher (only shown when printing) */
+.voucher-print {
+  display: none;
+}
+
+@media print {
+  body.is-printing-voucher > *:not(#voucher-print) {
+    display: none !important;
+  }
+
+  body.is-printing-voucher {
+    background: #ffffff !important;
+  }
+
+  body.is-printing-voucher .voucher-print {
+    display: block;
+  }
+
+  .voucher-card {
+    max-width: 170mm;
+    margin: 10mm auto;
+    padding: 12mm;
+    border: 3px solid #f2a900;
+    border-radius: 8mm;
+    background: #0c2340 !important;
+    color: #ffffff !important;
+    text-align: center;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .voucher-card .voucher-logo {
+    display: block;
+    width: 28mm;
+    height: auto;
+    margin: 0 auto 2mm;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: none;
+  }
+
+  .voucher-card p,
+  .voucher-card h1 {
+    margin: 2mm 0;
+    color: #ffffff !important;
+  }
+
+  .voucher-card .voucher-brand {
+    color: #f6d77a !important;
+    font-weight: 800;
+    letter-spacing: 3px;
+  }
+
+  .voucher-card .voucher-heading {
+    font-size: 26pt;
+  }
+
+  .voucher-card .voucher-value {
+    color: #f2a900 !important;
+    font-size: 34pt;
+    font-weight: 800;
+  }
+
+  .voucher-card .voucher-for {
+    font-size: 16pt;
+    font-weight: 800;
+  }
+
+  .voucher-card .voucher-message {
+    font-style: italic;
+    white-space: pre-line;
+  }
+
+  .voucher-card .voucher-code-label {
+    margin-top: 5mm;
+    color: #f6d77a !important;
+    font-size: 9pt;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .voucher-card .voucher-code {
+    display: inline-block;
+    padding: 2mm 6mm;
+    border: 2px dashed #f2a900;
+    border-radius: 3mm;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 20pt;
+    font-weight: 800;
+    letter-spacing: 3px;
+  }
+
+  .voucher-card .voucher-how {
+    font-size: 9pt;
+  }
+}

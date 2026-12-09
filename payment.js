@@ -117,6 +117,16 @@ if (!orderData) {
     totalBlock.hidden = true;
     quoteSection.hidden = false;
     methodSection.hidden = true;
+  } else if (orderData.paid_by_voucher) {
+    // The gift voucher paid for everything: nothing more to pay
+    stepLabel.textContent = "Paid";
+    pageTitle.textContent = "Paid with your gift voucher 🎁";
+    pageIntro.textContent =
+      "Thank you! Your gift voucher has paid for this order, so there is " +
+      "nothing more to pay. A1 Kitchen will now prepare your food. Please " +
+      "keep your order number safe.";
+    paymentTotal.textContent = "0";
+    methodSection.hidden = true;
   } else {
     paymentTotal.textContent = orderData.total;
   }

@@ -664,6 +664,9 @@ function orderCard(order) {
         (Number(order.points_discount) > 0
           ? " − points " + money(order.points_discount)
           : "") +
+        (Number(order.voucher_amount) > 0
+          ? " − gift voucher " + money(order.voucher_amount)
+          : "") +
         " + delivery " +
         money(order.delivery_fee) +
         " = " +

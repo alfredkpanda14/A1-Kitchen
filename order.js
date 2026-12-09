@@ -24,6 +24,9 @@ const pointsText = document.getElementById("points-text");
 const usePointsField = document.getElementById("use-points-field");
 const usePoints = document.getElementById("use-points");
 const usePointsLabel = document.getElementById("use-points-label");
+const voucherInput = document.getElementById("voucher-code");
+const voucherButton = document.getElementById("voucher-apply");
+const voucherMessage = document.getElementById("voucher-message");
 
 const MAX_PER_ITEM = 20;
 
@@ -35,6 +38,7 @@ let areas = [];
 let appliedCode = null; // the promo code the customer applied, if any
 let points = null; // the customer's loyalty points, when this phone has them
 let pointsProof = null; // an earlier order from this phone (proves it is them)
+let appliedVoucher = null; // the gift voucher the customer applied, if any
 
 /* A short note above the button explaining what happens next */
 const quoteNote = document.createElement("p");
@@ -146,7 +150,74 @@ function pricing() {
       result.deliveryOff -
       result.pointsOff,
   );
+
+  // A gift voucher pays last, up to what is left on it
+  result.voucherOff = appliedVoucher
+    ? Math.min(Number(appliedVoucher.left) || 0, result.total)
+    : 0;
+  result.total = Math.round((result.total - result.voucherOff) * 100) / 100;
   return result;
+}
+
+/* ---------- Gift voucher (the server checks it again) ---------- */
+
+function typedVoucher() {
+  return voucherInput.value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+}
+
+function showVoucherResult() {
+  if (!appliedVoucher) {
+    return;
+  }
+  let text =
+    "✓ Gift voucher for " +
+    appliedVoucher.recipient +
+    ": " +
+    money(appliedVoucher.left) +
+    " left.";
+  if (needsQuote()) {
+    text += " A1 Kitchen will take it off when they send your price.";
+  } else {
+    const price = pricing();
+    if (price.total <= 0) {
+      text += " It pays for your whole order!";
+    } else {
+      text += " Please pay the rest: " + money(price.total) + ".";
+    }
+  }
+  voucherMessage.textContent = text;
+}
+
+async function applyVoucher() {
+  const code = typedVoucher();
+  appliedVoucher = null;
+  if (!code) {
+    voucherMessage.textContent = "Please type your gift voucher code.";
+    displayOrder();
+    voucherInput.focus();
+    return;
+  }
+  voucherButton.disabled = true;
+  voucherMessage.textContent = "Checking...";
+  try {
+    const { data, error } = await supabaseClient.rpc("check_gift_voucher", {
+      p_code: code,
+    });
+    if (error) {
+      throw error;
+    }
+    if (data && data.ok) {
+      appliedVoucher = data;
+    } else {
+      voucherMessage.textContent =
+        (data && data.message) || "This gift voucher could not be used.";
+    }
+  } catch (error) {
+    voucherMessage.textContent =
+      "We could not check your voucher. Please check your internet and try again.";
+  }
+  voucherButton.disabled = false;
+  displayOrder();
 }
 
 /* ---------- Loyalty points ---------- */
@@ -302,6 +373,9 @@ function showSavings(price) {
       lines.push(
         "⭐ " + price.pointsUsed + " points: − " + money(price.pointsOff),
       );
+    }
+    if (price.voucherOff > 0) {
+      lines.push("🎁 Gift voucher: − " + money(price.voucherOff));
     }
   }
   lines.forEach((text) => {
@@ -644,6 +718,7 @@ function displayOrder() {
   showPoints();
   showSavings(unpriced ? null : pricing());
   showCodeResult();
+  showVoucherResult();
   updateAreaNote();
 
   updateQuoteInfo();
@@ -720,6 +795,11 @@ function friendlyOrderError(error) {
   if (text.includes("Too many orders") || text.includes("a lot of requests")) {
     return text;
   }
+  if (text.startsWith("Gift voucher:")) {
+    appliedVoucher = null;
+    voucherInput.focus();
+    return text + " You can remove the voucher code and send your order.";
+  }
   if (text.startsWith("Points:")) {
     usePoints.checked = false;
     return text.replace("Points: ", "") + " You can untick the points box.";
@@ -753,6 +833,20 @@ deliveryArea.addEventListener("change", displayOrder);
 orderForm.addEventListener("input", updateWhatsAppLink);
 promoButton.addEventListener("click", applyCode);
 usePoints.addEventListener("change", displayOrder);
+voucherButton.addEventListener("click", applyVoucher);
+voucherInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    applyVoucher();
+  }
+});
+voucherInput.addEventListener("input", () => {
+  if (appliedVoucher && typedVoucher() !== appliedVoucher.code) {
+    appliedVoucher = null;
+    voucherMessage.textContent = "";
+    displayOrder();
+  }
+});
 promoInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
@@ -862,6 +956,10 @@ orderForm.addEventListener("submit", async (event) => {
     orderDetails.p_points_order = pointsProof.o;
     orderDetails.p_points_token = pointsProof.t;
   }
+  // Only send a gift voucher when the customer typed one
+  if (typedVoucher()) {
+    orderDetails.p_voucher_code = typedVoucher();
+  }
 
   const { data, error } = await supabaseClient.rpc(
     "create_a1_order",
@@ -894,6 +992,7 @@ orderForm.addEventListener("submit", async (event) => {
       discount: Number(data.discount) || 0,
       delivery_discount: Number(data.delivery_discount) || 0,
       promo_note: data.promo_note || null,
+      voucher_amount: Number(data.voucher_amount) || 0,
     }),
   );
   localStorage.removeItem("a1KitchenCart");

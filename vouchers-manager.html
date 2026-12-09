@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Gift Vouchers</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="vouchers-manager.html" class="active" aria-current="page"
+          >Gift Vouchers</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Sales</p>
+        <h1>Gift Vouchers</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <button type="button" id="refresh-button" class="button">
+            Refresh
+          </button>
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>How it works</h2>
+        <ul class="special-help">
+          <li>
+            Make a voucher <strong>after the buyer has paid you</strong>. Each
+            voucher gets its own code, such as A1GK7PM4XQ2.
+          </li>
+          <li>
+            <strong>Print</strong> it or <strong>share it on WhatsApp</strong>.
+            The person who receives it types the code on the order page.
+          </li>
+          <li>
+            The voucher pays for the order, up to what is left on it. Anything
+            left can be used next time. If it pays the whole order, the order is
+            marked as paid.
+          </li>
+          <li>
+            If an order is cancelled, the money goes back onto the voucher by
+            itself. Use <strong>"Use by hand"</strong> when a voucher is used in
+            the shop or for an "Awaiting Quote" order.
+          </li>
+        </ul>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Make a Gift Voucher</h2>
+        <form id="voucher-form" class="promo-form" novalidate>
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="v-value">Value (NLe) *</label>
+              <input
+                type="number"
+                id="v-value"
+                min="1"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="e.g. 200"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="v-recipient">For (name) *</label>
+              <input
+                type="text"
+                id="v-recipient"
+                maxlength="60"
+                autocomplete="off"
+                placeholder="e.g. Mariama"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="v-from">From (optional)</label>
+              <input
+                type="text"
+                id="v-from"
+                maxlength="60"
+                autocomplete="off"
+                placeholder="e.g. Your sister Aminata"
+              />
+            </div>
+          </div>
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="v-phone">Buyer's phone (optional)</label>
+              <input
+                type="tel"
+                id="v-phone"
+                maxlength="20"
+                autocomplete="off"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="v-end">Can be used until</label>
+              <input type="date" id="v-end" />
+            </div>
+          </div>
+          <div class="menu-field">
+            <label for="v-message">Message on the voucher (optional)</label>
+            <textarea
+              id="v-message"
+              maxlength="200"
+              rows="3"
+              placeholder="e.g. Happy birthday! Enjoy a lovely meal on us."
+            ></textarea>
+          </div>
+          <div class="promo-form-actions">
+            <button type="submit" id="v-save" class="button">
+              Make voucher
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="dash-panel">
+        <h2>All Vouchers</h2>
+        <input
+          type="search"
+          id="v-search"
+          class="promo-food-search"
+          placeholder="Search by code or name"
+          aria-label="Search vouchers"
+          autocomplete="off"
+        />
+        <div id="voucher-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <div id="voucher-print" class="voucher-print" aria-hidden="true"></div>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="vouchers-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

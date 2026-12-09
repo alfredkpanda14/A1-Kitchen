@@ -137,6 +137,14 @@
       needs: ["loyalty.manage"],
     },
     {
+      id: "vouchers",
+      href: "vouchers-manager.html",
+      icon: "🎁",
+      title: "Gift Vouchers",
+      text: "Make, print and share gift vouchers, and see what is left.",
+      needs: ["vouchers.manage"],
+    },
+    {
       id: "delivery",
       href: "delivery-areas.html",
       icon: "🛵",
