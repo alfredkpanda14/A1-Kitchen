@@ -1,0 +1,114 @@
+-<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Birthday Greetings</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a
+          href="birthday-greetings-manager.html"
+          class="active"
+          aria-current="page"
+          >Birthday Greetings</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Customers</p>
+        <h1>Birthday Greetings</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <button type="button" id="refresh-button" class="button">
+            Refresh
+          </button>
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>How it works</h2>
+        <ul class="special-help">
+          <li>
+            Customers join on the <strong>birthday-greetings.html</strong> page.
+            They give their name, phone and day and month of birth, and agree to
+            receive a greeting. We never store their year of birth.
+          </li>
+          <li>
+            Press <strong>Send on WhatsApp</strong>. WhatsApp opens with the
+            greeting ready. Press send there, then come back and press
+            <strong>Mark as sent</strong>.
+          </li>
+          <li>
+            A person is greeted once a year. If someone asks to stop, press
+            <strong>Switch off</strong>.
+          </li>
+        </ul>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Greeting message</h2>
+        <div class="menu-field">
+          <label for="greeting-text"
+            >Message (use {name} for the first name)</label
+          >
+          <textarea id="greeting-text" rows="4" maxlength="500"></textarea>
+        </div>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Find someone</h2>
+        <input
+          type="search"
+          id="b-search"
+          class="promo-food-search"
+          placeholder="Search by name or phone"
+          aria-label="Search the birthday list"
+          autocomplete="off"
+        />
+      </section>
+
+      <div id="birthday-list" aria-live="polite"></div>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="birthday-greetings-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

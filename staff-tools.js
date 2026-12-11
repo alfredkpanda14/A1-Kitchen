@@ -145,6 +145,14 @@
       needs: ["vouchers.manage"],
     },
     {
+      id: "birthdays",
+      href: "birthday-greetings-manager.html",
+      icon: "🎂",
+      title: "Birthday Greetings",
+      text: "Send birthday greetings on WhatsApp to people who agreed to receive them.",
+      needs: ["birthdays.manage"],
+    },
+    {
       id: "delivery",
       href: "delivery-areas.html",
       icon: "🛵",
