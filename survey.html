@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Share your opinion with A1 Kitchen. Your answers help us serve you better."
+    />
+    <title>A1 Kitchen | Survey</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="index.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen home page"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Main navigation">
+        <a href="index.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="catering.html">Catering</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+        <a href="faq.html">FAQ</a>
+        <a href="guide.html">How-To Videos</a>
+        <a href="competitions.html">Competitions</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="birthday.html">Chef A1 Personal Page</a>
+      </nav>
+    </header>
+    <main id="main-content">
+      <section class="page-hero">
+        <p class="home-eyebrow">Your opinion matters</p>
+        <h1>Customer Survey</h1>
+        <p>A few short questions. It takes about two minutes.</p>
+      </section>
+      <section class="panel" id="survey-card" aria-live="polite">
+        <p>Loading the survey...</p>
+      </section>
+      <p
+        id="survey-message"
+        class="success-message"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Awan Kitchen and Catering Service.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="survey.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

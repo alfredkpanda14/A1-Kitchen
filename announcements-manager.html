@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Announcements</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="announcements-manager.html" class="active" aria-current="page"
+          >Announcements</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">News</p>
+        <h1>Announcements</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <button type="button" id="refresh-button" class="button">
+            Refresh
+          </button>
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Write an announcement</h2>
+        <p class="field-help">
+          It shows in a box at the top of the home page, on the dates you
+          choose. Up to three show at a time. A link is optional, and must start
+          with https://.
+        </p>
+        <form id="announce-form" class="promo-form" novalidate>
+          <div class="menu-field">
+            <label for="a-title">Title *</label>
+            <input
+              type="text"
+              id="a-title"
+              maxlength="80"
+              autocomplete="off"
+              placeholder="We are closed on Monday"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="a-message">Message *</label>
+            <textarea
+              id="a-message"
+              rows="3"
+              maxlength="300"
+              placeholder="A1 Kitchen will be closed on Monday for cleaning. We reopen on Tuesday."
+            ></textarea>
+          </div>
+          <div class="menu-field">
+            <label for="a-link">Link (optional)</label>
+            <input
+              type="url"
+              id="a-link"
+              maxlength="300"
+              placeholder="https://a1-kitchen.netlify.app/menu.html"
+            />
+          </div>
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="a-starts">Show from</label>
+              <input type="date" id="a-starts" />
+            </div>
+            <div class="menu-field">
+              <label for="a-ends">Show until (optional)</label>
+              <input type="date" id="a-ends" />
+            </div>
+          </div>
+          <div class="promo-form-actions">
+            <button type="submit" id="a-save" class="button">
+              Save the announcement
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="dash-panel">
+        <h2>All announcements</h2>
+        <div id="announce-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="announcements-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

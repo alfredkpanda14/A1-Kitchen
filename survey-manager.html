@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Surveys</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="survey-manager.html" class="active" aria-current="page"
+          >Surveys</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Customers</p>
+        <h1>Surveys</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <button type="button" id="refresh-button" class="button">
+            Refresh
+          </button>
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Make a new survey</h2>
+        <p class="field-help">
+          Making a new survey closes the one that is open now. Each phone number
+          can answer once. Only staff see the answers.
+        </p>
+        <form id="survey-form" class="promo-form" novalidate>
+          <div class="menu-field">
+            <label for="s-title">The title *</label>
+            <input
+              type="text"
+              id="s-title"
+              maxlength="120"
+              autocomplete="off"
+              placeholder="How was your visit to A1 Kitchen?"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="s-intro">A short introduction (optional)</label>
+            <textarea
+              id="s-intro"
+              rows="2"
+              maxlength="500"
+              placeholder="Tell us how we did. Thank you for your time."
+            ></textarea>
+          </div>
+          <div class="menu-field">
+            <label for="s-closes">Answers close on (optional)</label>
+            <input type="date" id="s-closes" />
+          </div>
+          <h3>Questions (up to 15)</h3>
+          <div id="s-questions"></div>
+          <div class="promo-form-actions">
+            <button type="button" id="s-add" class="button button-secondary">
+              Add a question
+            </button>
+            <button type="submit" id="s-save" class="button">
+              Make the survey open
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="dash-panel">
+        <h2>All surveys and answers</h2>
+        <div id="survey-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="survey-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

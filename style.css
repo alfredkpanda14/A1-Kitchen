@@ -11836,3 +11836,135 @@ ul.loyalty-history {
     font-size: 9pt;
   }
 }
+/* Food polls: choices and result bars */
+.poll-choices {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+}
+
+.poll-choices legend {
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.poll-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.poll-option input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+.poll-results {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.poll-result {
+  margin: 10px 0;
+}
+
+.poll-result-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.poll-bar {
+  height: 12px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.poll-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f2a900, #0c2340);
+  transition: width 0.4s ease;
+}
+/* Surveys, referrals and announcements */
+.announcements {
+  display: grid;
+  gap: 12px;
+  max-width: 980px;
+  margin: 16px auto;
+  padding: 0 16px;
+}
+
+.announce-card {
+  padding: 16px;
+  border: 2px solid #f2a900;
+  border-radius: 14px;
+  background: #fff7df;
+}
+
+:where(html.theme-dark) .announce-card {
+  background: #1b2b40;
+  color: #f4f1ea;
+}
+
+.announce-title {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.announce-text {
+  margin: 0 0 10px;
+}
+
+.poll-code-box {
+  margin-top: 14px;
+  padding: 14px;
+  border: 2px dashed #f2a900;
+  border-radius: 12px;
+}
+
+.poll-code {
+  margin: 6px 0;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.survey-text-answer {
+  margin: 6px 0;
+  padding-left: 8px;
+  border-left: 3px solid var(--line);
+  font-style: italic;
+}
+
+.survey-builder-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.survey-builder-row input,
+.survey-builder-row select {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+}

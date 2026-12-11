@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Food Polls</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="food-polls-manager.html" class="active" aria-current="page"
+          >Food Polls</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Customers</p>
+        <h1>Food Polls</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <button type="button" id="refresh-button" class="button">
+            Refresh
+          </button>
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Make a new poll</h2>
+        <p class="field-help">
+          Making a new poll closes the one that is open now. Each phone number
+          can vote once. Customers can vote on the Food Poll page.
+        </p>
+        <form id="poll-form" class="promo-form" novalidate>
+          <div class="menu-field">
+            <label for="p-question">The question *</label>
+            <input
+              type="text"
+              id="p-question"
+              maxlength="120"
+              autocomplete="off"
+              placeholder="Which food would you like us to cook next?"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="p-foods"
+              >The foods to choose from * (one on each line, 2 to 12)</label
+            >
+            <textarea id="p-foods" rows="6" maxlength="1000"></textarea>
+          </div>
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="p-closes">Voting closes on (optional)</label>
+              <input type="date" id="p-closes" />
+            </div>
+            <div class="menu-field">
+              <label class="checkbox-label">
+                <input type="checkbox" id="p-show" checked />
+                Show the results to customers
+              </label>
+            </div>
+          </div>
+          <div class="promo-form-actions">
+            <button type="submit" id="p-save" class="button">
+              Make the poll open
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="dash-panel">
+        <h2>All polls</h2>
+        <div id="poll-list" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="food-polls-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>
