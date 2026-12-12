@@ -24,6 +24,34 @@ let items = [];
 let searchTimer = null;
 let inviteDetails = null;
 
+// Each issued certificate's PDF is prepared in the background, so that Share PDF
+// can open the share window straight away. A browser only allows sharing right
+// after a button press, so the PDF must not be built after the press.
+const pdfReady = new Map();
+
+function preparePdf(item) {
+  if (pdfReady.has(item.id)) {
+    return pdfReady.get(item.id);
+  }
+  const entry = { done: false, promise: null };
+  entry.promise = (async () => {
+    const cert = await loadCertificate(item);
+    const pdf = await A1CertPdf.file(cert, settings, fileName(cert));
+    return { cert: cert, pdf: pdf };
+  })().then(
+    (result) => {
+      entry.done = true;
+      return result;
+    },
+    (error) => {
+      pdfReady.delete(item.id);
+      throw error;
+    },
+  );
+  pdfReady.set(item.id, entry);
+  return entry;
+}
+
 /* ---------- Small helpers ---------- */
 
 function el(tag, className, text) {
@@ -334,12 +362,18 @@ function giftButtons(item, note) {
   });
 
   const share = button("Share PDF", true);
+  preparePdf(item).promise.catch(() => {});
   share.addEventListener("click", async () => {
+    const entry = preparePdf(item);
+    if (!entry.done) {
+      note.textContent =
+        "The certificate is still being prepared. Please press Share PDF again in a moment.";
+      return;
+    }
     share.disabled = true;
-    note.textContent = "Preparing the certificate...";
+    note.textContent = "Opening the share window...";
     try {
-      const cert = await loadCertificate(item);
-      const pdf = await A1CertPdf.file(cert, settings, fileName(cert));
+      const { cert, pdf } = await entry.promise;
       if (navigator.canShare && navigator.canShare({ files: [pdf] })) {
         await navigator.share({
           files: [pdf],
@@ -1043,6 +1077,7 @@ async function load() {
     p_search: searchInput.value.trim() || null,
   });
   items = (data && data.items) || [];
+  pdfReady.clear();
   const counts = (data && data.counts) || {};
   summary.textContent =
     selectedYear() +
