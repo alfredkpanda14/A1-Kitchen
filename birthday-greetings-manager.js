@@ -35,6 +35,9 @@ const SOFT_GOLD = "#f6d77a";
 
 let people = [];
 let logoImage = null;
+const photoCache = new Map();
+const PHOTO_MAX_SIDE = 600;
+const PHOTO_MAX_FILE = 15 * 1024 * 1024;
 
 function say(text) {
   dashMessage.textContent = text || "";
@@ -174,21 +177,28 @@ async function makeCard(person) {
   ctx.lineWidth = 3;
   ctx.strokeRect(84, 84, CARD_WIDTH - 168, CARD_HEIGHT - 168);
 
-  // Logo in a gold ring
+  // Top circle: the customer's photo if there is one, otherwise the logo.
+  // With a photo, the logo sits as a small badge on its lower right edge.
+  const photo = await photoFor(person);
   const logo = await loadLogo();
   const logoSize = 300;
   const logoTop = 150;
-  ctx.beginPath();
-  ctx.arc(centre, logoTop + logoSize / 2, logoSize / 2 + 12, 0, Math.PI * 2);
-  ctx.fillStyle = GOLD;
-  ctx.fill();
-  if (logo) {
-    ctx.save();
+  if (photo) {
+    drawCircleImage(ctx, photo, centre, logoTop + logoSize / 2, logoSize / 2);
+    drawBadge(ctx, logo, centre + 110, logoTop + logoSize - 40, 56);
+  } else {
     ctx.beginPath();
-    ctx.arc(centre, logoTop + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(logo, centre - logoSize / 2, logoTop, logoSize, logoSize);
-    ctx.restore();
+    ctx.arc(centre, logoTop + logoSize / 2, logoSize / 2 + 12, 0, Math.PI * 2);
+    ctx.fillStyle = GOLD;
+    ctx.fill();
+    if (logo) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(centre, logoTop + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(logo, centre - logoSize / 2, logoTop, logoSize, logoSize);
+      ctx.restore();
+    }
   }
 
   // Heading
@@ -250,6 +260,90 @@ async function makeCard(person) {
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
 
+/* Loads a picture from a web address or a data address */
+function loadImageFrom(src) {
+  return new Promise((resolve) => {
+    if (!src) {
+      resolve(null);
+      return;
+    }
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = src;
+  });
+}
+
+/* The customer's photo, fetched once and kept. Null when there is none. */
+function photoFor(person) {
+  if (!person.has_photo) {
+    return Promise.resolve(null);
+  }
+  if (!photoCache.has(person.id)) {
+    photoCache.set(
+      person.id,
+      rpc("staff_birthday_photo", { p_id: person.id })
+        .then((dataAddress) => loadImageFrom(dataAddress))
+        .catch(() => null)
+        .then((image) => {
+          // Try again next time if the picture could not be loaded
+          if (!image) {
+            photoCache.delete(person.id);
+          }
+          return image;
+        }),
+    );
+  }
+  return photoCache.get(person.id);
+}
+
+/* Draws a picture inside a circle with a gold ring, centred like the logo */
+function drawCircleImage(ctx, image, cx, cy, radius) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 12, 0, Math.PI * 2);
+  ctx.fillStyle = GOLD;
+  ctx.fill();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.clip();
+  // Fill the circle, keeping the picture's proportions (crops the edges)
+  const scale = Math.max(
+    (radius * 2) / image.width,
+    (radius * 2) / image.height,
+  );
+  const width = image.width * scale;
+  const height = image.height * scale;
+  ctx.drawImage(image, cx - width / 2, cy - height / 2, width, height);
+  ctx.restore();
+}
+
+/* A small navy and gold circle with the logo, used as a badge */
+function drawBadge(ctx, logo, cx, cy, radius) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
+  ctx.fillStyle = NAVY;
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = GOLD;
+  ctx.fill();
+  if (logo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius - 6, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(
+      logo,
+      cx - radius + 6,
+      cy - radius + 6,
+      (radius - 6) * 2,
+      (radius - 6) * 2,
+    );
+    ctx.restore();
+  }
+}
+
 function cardFileName(person) {
   const slug = String(person.full_name)
     .normalize("NFKD")
@@ -303,6 +397,66 @@ async function sendGreeting(person) {
   );
 }
 
+/* ---------- Customer photos ---------- */
+
+/* Opens the file picker. Calls onChosen with the picked file. */
+function choosePhoto(onChosen) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/jpeg,image/png";
+  input.hidden = true;
+  document.body.appendChild(input);
+  input.addEventListener("change", () => {
+    const file = input.files && input.files[0];
+    input.remove();
+    if (file) {
+      onChosen(file);
+    }
+  });
+  input.click();
+}
+
+/* Makes a small JPEG (at most 600 pixels) from a chosen picture */
+async function photoFromFile(file) {
+  if (!/^image\/(jpeg|png)$/.test(file.type)) {
+    throw new Error("Please choose a JPEG or PNG picture.");
+  }
+  if (file.size > PHOTO_MAX_FILE) {
+    throw new Error("That picture is too large. Please choose a smaller one.");
+  }
+  const address = URL.createObjectURL(file);
+  try {
+    const image = await loadImageFrom(address);
+    if (!image) {
+      throw new Error("That picture could not be opened. Please try another.");
+    }
+    const scale = Math.min(
+      1,
+      PHOTO_MAX_SIDE / Math.max(image.width, image.height),
+    );
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(image.width * scale);
+    canvas.height = Math.round(image.height * scale);
+    const ctx = canvas.getContext("2d");
+    // White behind the picture, so transparent PNGs do not turn black
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.85);
+  } finally {
+    URL.revokeObjectURL(address);
+  }
+}
+
+/* Saves a new photo for someone, or removes it when dataAddress is null */
+async function savePhoto(person, dataAddress) {
+  await rpc("staff_birthday_set_photo", {
+    p_id: person.id,
+    p_photo: dataAddress,
+  });
+  photoCache.delete(person.id);
+}
+
 /* ---------- Cards on the page ---------- */
 
 function el(tag, className, text) {
@@ -317,6 +471,8 @@ function el(tag, className, text) {
 }
 
 function personCard(person) {
+  // Start loading the photo now, so the card is ready when it is sent
+  photoFor(person);
   const card = el("article", "promo-card");
   card.classList.add(person.active ? "is-on" : "is-off");
 
@@ -344,6 +500,13 @@ function personCard(person) {
     ),
   );
   card.appendChild(el("p", "promo-card-fact", "Phone: " + person.phone));
+  card.appendChild(
+    el(
+      "p",
+      "promo-card-fact",
+      "Photo on the card: " + (person.has_photo ? "yes" : "no (optional)"),
+    ),
+  );
 
   const actions = el("div", "promo-card-actions");
 
@@ -393,6 +556,50 @@ function personCard(person) {
     }
   });
   actions.appendChild(sent);
+
+  const photoButton = el(
+    "button",
+    "button button-secondary",
+    person.has_photo ? "Change photo" : "Add photo",
+  );
+  photoButton.type = "button";
+  photoButton.addEventListener("click", () => {
+    choosePhoto(async (file) => {
+      say("Saving the picture...");
+      try {
+        await savePhoto(person, await photoFromFile(file));
+        await load();
+        say("The picture is saved for " + person.full_name + ".");
+      } catch (error) {
+        say(friendlyError(error));
+      }
+    });
+  });
+  actions.appendChild(photoButton);
+
+  if (person.has_photo) {
+    const removePhoto = el("button", "button button-secondary", "Remove photo");
+    removePhoto.type = "button";
+    removePhoto.addEventListener("click", async () => {
+      if (
+        !window.confirm(
+          "Remove the picture from " + person.full_name + "'s card?",
+        )
+      ) {
+        return;
+      }
+      removePhoto.disabled = true;
+      try {
+        await savePhoto(person, null);
+        await load();
+        say("The picture is removed.");
+      } catch (error) {
+        say(friendlyError(error));
+        removePhoto.disabled = false;
+      }
+    });
+    actions.appendChild(removePhoto);
+  }
 
   const toggle = el(
     "button",
@@ -491,6 +698,72 @@ async function load() {
 }
 
 searchInput.addEventListener("input", drawList);
+
+/* ---------- Add a customer on their behalf ---------- */
+const addForm = document.getElementById("add-form");
+const addMonth = document.getElementById("add-month");
+const addButton = document.getElementById("add-button");
+
+const monthPlaceholder = document.createElement("option");
+monthPlaceholder.value = "";
+monthPlaceholder.textContent = "Choose a month";
+addMonth.appendChild(monthPlaceholder);
+
+MONTHS.forEach((name, index) => {
+  const option = document.createElement("option");
+  option.value = String(index + 1);
+  option.textContent = name;
+  addMonth.appendChild(option);
+});
+
+addForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const name = document.getElementById("add-name").value.trim();
+  const phone = document.getElementById("add-phone").value.trim();
+  const day = Number(document.getElementById("add-day").value);
+  const month = Number(addMonth.value);
+  const agreed = document.getElementById("add-agreed").checked;
+  const photoInput = document.getElementById("add-photo");
+  const file = (photoInput.files && photoInput.files[0]) || null;
+
+  if (name.length < 2) {
+    say("Please enter the customer's name.");
+    return;
+  }
+  if (phone.replace(/\D/g, "").length < 8) {
+    say("Please enter a valid phone number, for example +232 79 123456.");
+    return;
+  }
+  if (!Number.isInteger(day) || day < 1 || day > 31 || !month) {
+    say("Please choose a day and a month for the birthday.");
+    return;
+  }
+  if (!agreed) {
+    say("Please tick the box to confirm the customer agreed.");
+    return;
+  }
+
+  addButton.disabled = true;
+  say("Saving...");
+  try {
+    const photo = file ? await photoFromFile(file) : null;
+    const result = await rpc("staff_birthday_add", {
+      p_name: name,
+      p_phone: phone,
+      p_day: day,
+      p_month: month,
+      p_agreed: true,
+      p_photo: photo,
+    });
+    addForm.reset();
+    await load();
+    say(result.message || "Saved.");
+  } catch (error) {
+    say(friendlyError(error));
+  } finally {
+    addButton.disabled = false;
+  }
+});
 
 document
   .getElementById("refresh-button")

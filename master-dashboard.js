@@ -841,7 +841,34 @@ signOutButton.addEventListener("click", async () => {
 });
 
 refreshButton.addEventListener("click", refresh);
+/* ---------- Birthday sign-up link ---------- */
+const BIRTHDAY_LINK = "https://a1-kitchen.netlify.app/birthday-greetings.html";
 
+function setupBirthdayLink() {
+  const link = document.getElementById("birthday-link");
+  const whatsapp = document.getElementById("birthday-whatsapp");
+  const copy = document.getElementById("birthday-copy-button");
+  const note = document.getElementById("birthday-copy-note");
+
+  link.href = BIRTHDAY_LINK;
+  link.textContent = BIRTHDAY_LINK;
+  whatsapp.href =
+    "https://wa.me/?text=" +
+    encodeURIComponent(
+      "Join the A1 Kitchen birthday list and we will send you a greeting on your special day: " +
+        BIRTHDAY_LINK,
+    );
+
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(BIRTHDAY_LINK);
+      note.textContent = "The link is copied. You can paste it anywhere.";
+    } catch (error) {
+      window.prompt("Copy this link:", BIRTHDAY_LINK);
+      note.textContent = "";
+    }
+  });
+}
 /* ---------- Start ---------- */
 async function start() {
   const { data } = await supabaseClient.auth.getSession();
@@ -886,6 +913,7 @@ async function start() {
     addRole.appendChild(option);
   });
   staffSection.hidden = false;
+  setupBirthdayLink();
   auditSection.hidden = !can("audit.view");
   await refresh();
 }

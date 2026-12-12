@@ -1,4 +1,4 @@
--<!doctype html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -64,19 +64,28 @@
         <ul class="special-help">
           <li>
             Customers join on the <strong>birthday-greetings.html</strong> page.
-            We never store their year of birth.
+            They give their name, phone and day and month of birth, and agree to
+            receive a greeting. We never store their year of birth.
           </li>
           <li>
-            Press <strong>Send birthday greeting</strong>. On a phone, the share
-            box opens with the card picture and the message together. Choose
-            WhatsApp and the person. On a computer, the card downloads and
-            WhatsApp opens with the message: attach the card and send it.
+            Press <strong>Send on WhatsApp</strong>. WhatsApp opens with the
+            greeting ready. Press send there, then come back and press
+            <strong>Mark as sent</strong>.
           </li>
           <li>
-            Then press <strong>Mark as sent</strong>. A person is greeted once a
-            year.
+            A person is greeted once a year. If someone asks to stop, press
+            <strong>Switch off</strong>.
           </li>
-          <li>If someone asks to stop, press <strong>Switch off</strong>.</li>
+          <li>
+            Someone can also be added for the customer, using
+            <strong>Add a customer</strong> below. Tick the box only when the
+            customer has agreed.
+          </li>
+          <li>
+            A picture is optional. Press <strong>Add photo</strong> on a person
+            to put their picture on the birthday card. The A1 Kitchen logo then
+            shows as a small badge.
+          </li>
         </ul>
       </section>
 
@@ -88,6 +97,70 @@
           >
           <textarea id="greeting-text" rows="4" maxlength="500"></textarea>
         </div>
+      </section>
+
+      <section class="dash-panel" id="add-section">
+        <h2>Add a customer</h2>
+        <p class="field-help">
+          Use this when a customer gives you their details, or asks you to add
+          them. The customer must agree to receive the greeting.
+        </p>
+        <form id="add-form" class="promo-form" novalidate>
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="add-name">Full name</label>
+              <input
+                type="text"
+                id="add-name"
+                maxlength="60"
+                autocomplete="off"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="add-phone">Phone number</label>
+              <input
+                type="tel"
+                id="add-phone"
+                maxlength="30"
+                placeholder="+232 76 196788"
+                autocomplete="off"
+              />
+            </div>
+          </div>
+          <div class="promo-form-row">
+            <div class="menu-field">
+              <label for="add-day">Day of birth</label>
+              <input
+                type="number"
+                id="add-day"
+                min="1"
+                max="31"
+                inputmode="numeric"
+              />
+            </div>
+            <div class="menu-field">
+              <label for="add-month">Month of birth</label>
+              <select id="add-month"></select>
+            </div>
+          </div>
+          <div class="menu-field">
+            <label for="add-photo">Photo (optional)</label>
+            <input type="file" id="add-photo" accept="image/jpeg,image/png" />
+            <p class="field-help">
+              JPEG or PNG. Leave it empty if the customer has no picture.
+            </p>
+          </div>
+          <label class="checkbox-label">
+            <input type="checkbox" id="add-agreed" />
+            The customer has agreed to receive a birthday greeting from A1
+            Kitchen.
+          </label>
+          <div class="action-row">
+            <button type="submit" class="button" id="add-button">
+              Add to birthday list
+            </button>
+          </div>
+        </form>
       </section>
 
       <section class="dash-panel">
