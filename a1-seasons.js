@@ -73,6 +73,15 @@ const A1Seasons = (function () {
     "New week, new blessings. May you find rest for your body and peace for your mind.",
     "May this week bring you good news, safe journeys and happy tables shared with the people you love.",
   ];
+  // Saturday and Sunday on the home page: the weekend message (changes every weekend)
+  const WEEKEND_WORDS = [
+    "Happy weekend! Rest well, share a good meal with family and friends, and give thanks for the week.",
+    "Enjoy your weekend! May this time bring you rest, laughter and happy tables with the people you love.",
+    "It is the weekend! May your days off be peaceful, and may your home be filled with good food and kindness.",
+    "Blessed weekend to you and your family. Take time to rest, pray, and enjoy the company of those you love.",
+    "Have a wonderful weekend! Thank you for choosing A1 Kitchen. May your weekend be full of joy and good things.",
+    "Happy weekend from all of us at A1 Kitchen. May you find rest for your body and peace for your mind.",
+  ];
   // Tuesday to Sunday on the home page: a greeting for the day.
   // Two choices for each day, so the words change from week to week.
   const DAY_WORDS = {
@@ -146,6 +155,12 @@ const A1Seasons = (function () {
 
   function mondayOf(day) {
     const back = (day.dow + 6) % 7;
+    return makeDay(day.y, day.m, day.d - back);
+  }
+
+  // The Saturday that starts the weekend a day belongs to (Saturday and Sunday)
+  function weekendOf(day) {
+    const back = (day.dow + 1) % 7;
     return makeDay(day.y, day.m, day.d - back);
   }
 
@@ -254,6 +269,32 @@ const A1Seasons = (function () {
         custom: Boolean(custom),
       };
     }
+    if (kind === "weekend") {
+      const saturday = weekendOf(day);
+      const sundayDay = makeDay(saturday.y, saturday.m, saturday.d + 1);
+      return {
+        kind: "weekend",
+        start: saturday,
+        kicker: "Weekend message",
+        title: (custom && custom.title) || "Have a Blessed Weekend!",
+        period:
+          "Saturday " +
+          saturday.d +
+          " " +
+          MONTHS[saturday.m] +
+          " and Sunday " +
+          sundayDay.d +
+          " " +
+          MONTHS[sundayDay.m] +
+          " " +
+          sundayDay.y,
+        body:
+          (custom && custom.body) ||
+          WEEKEND_WORDS[weekNumber(saturday) % WEEKEND_WORDS.length],
+        signOff: SIGN_OFF,
+        custom: Boolean(custom),
+      };
+    }
     const monday = mondayOf(day);
     const sunday = makeDay(monday.y, monday.m, monday.d + 6);
     if (daily && day.dow !== 1) {
@@ -297,7 +338,13 @@ const A1Seasons = (function () {
 
   // Which message the home page shows today
   function kindFor(day) {
-    return day.d <= NEW_MONTH_DAYS ? "month" : "week";
+    if (day.d <= NEW_MONTH_DAYS) {
+      return "month";
+    }
+    if (day.dow === 6 || day.dow === 0) {
+      return "weekend";
+    }
+    return "week";
   }
 
   /* ---------- Small helpers ---------- */
@@ -972,6 +1019,7 @@ const A1Seasons = (function () {
     fromText: fromText,
     toText: toText,
     mondayOf: mondayOf,
+    weekendOf: weekendOf,
     kindFor: kindFor,
     message: message,
     calendar: calendar,

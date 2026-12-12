@@ -9,7 +9,7 @@
   }
 
   let shownDay = "";
-  let custom = { month: null, week: null };
+  let custom = { month: null, week: null, weekend: null };
 
   async function loadCustom(day) {
     try {
@@ -26,6 +26,7 @@
           body: JSON.stringify({
             p_month: A1Seasons.toText(day),
             p_week: A1Seasons.toText(monday),
+            p_weekend: A1Seasons.toText(day),
           }),
         },
       );

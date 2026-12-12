@@ -100,10 +100,153 @@ function contactLine() {
   return parts.join("  •  ");
 }
 
+/* ---------- Weekend picture (typed each time, never saved) ---------- */
+
+const WEEKEND_TEXT = {
+  title: "Have a Blessed Weekend!",
+  body: "Enjoy your weekend with your family and friends. From all of us at A1 Kitchen, thank you for being part of our family.",
+};
+
+function loadPicture(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+// Splits text into lines that fit in maxWidth, using the font already set on ctx
+function wrapLines(ctx, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  String(text)
+    .split(" ")
+    .forEach((word) => {
+      const test = line ? line + " " + word : word;
+      if (line && ctx.measureText(test).width > maxWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    });
+  if (line) {
+    lines.push(line);
+  }
+  return lines;
+}
+
+// Makes the font smaller until the text fits in maxWidth (never below minSize)
+function fitFont(ctx, text, maxSize, minSize, maxWidth, style) {
+  let size = maxSize;
+  do {
+    ctx.font = style.replace("SIZE", size + "px");
+    if (ctx.measureText(text).width <= maxWidth || size <= minSize) {
+      return;
+    }
+    size -= 2;
+  } while (size >= minSize);
+}
+
+async function drawWeekend() {
+  const title = titleInput.value.trim() || WEEKEND_TEXT.title;
+  const body = bodyInput.value.trim().replace(/\s+/g, " ") || WEEKEND_TEXT.body;
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext("2d");
+
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+  bg.addColorStop(0, "#0c2340");
+  bg.addColorStop(1, "#15365e");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1350);
+
+  ctx.strokeStyle = "#f2a900";
+  ctx.lineWidth = 14;
+  ctx.strokeRect(50, 50, 980, 1250);
+  ctx.lineWidth = 3;
+  ctx.strokeRect(78, 78, 924, 1194);
+
+  const logo = await loadPicture("images/logo-mark.png");
+  if (logo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(540, 205, 92, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(logo, 448, 113, 184, 184);
+    ctx.restore();
+  }
+  ctx.strokeStyle = "#f2a900";
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(540, 205, 96, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 58px Arial, sans-serif";
+  ctx.fillText("A1 KITCHEN", 540, 345);
+  ctx.fillStyle = "#f2a900";
+  ctx.font = "bold 36px Arial, sans-serif";
+  ctx.fillText("WEEKEND", 540, 440);
+
+  ctx.font = "bold 118px Georgia, serif";
+  const titleLines = wrapLines(ctx, title, 860);
+  let y = 600;
+  titleLines.forEach((line) => {
+    ctx.fillText(line, 540, y);
+    y += 130;
+  });
+
+  // Body: smaller type when the text is long, so it stays inside the frame
+  let bodySize = 50;
+  let bodyLines = [];
+  for (;;) {
+    ctx.font = "italic " + bodySize + "px Georgia, serif";
+    bodyLines = wrapLines(ctx, body, 820);
+    const fits = y + 40 + bodyLines.length * (bodySize + 18) <= 1120;
+    if (fits || bodySize <= 36) {
+      break;
+    }
+    bodySize -= 2;
+  }
+  ctx.fillStyle = "#f4f1ea";
+  let by = y + 40;
+  bodyLines.forEach((line) => {
+    ctx.fillText(line, 540, by);
+    by += bodySize + 18;
+  });
+
+  ctx.fillStyle = "#ffffff";
+  fitFont(
+    ctx,
+    "Awan Kitchen and Catering Services (A1 Kitchen)",
+    30,
+    22,
+    900,
+    "bold SIZE Arial, sans-serif",
+  );
+  ctx.fillText("Awan Kitchen and Catering Services (A1 Kitchen)", 540, 1190);
+  ctx.fillStyle = "#f4f1ea";
+  fitFont(ctx, contactLine(), 28, 18, 900, "SIZE Arial, sans-serif");
+  ctx.fillText(contactLine(), 540, 1240);
+  return canvas;
+}
+
+function fileNameNow() {
+  return kind === "weekend"
+    ? "A1-Kitchen-Weekend.png"
+    : S.fileName(currentInfo());
+}
+
 function currentInfo() {
-  const day = chosenDay();
   const title = titleInput.value.trim();
   const body = bodyInput.value.trim().replace(/\s+/g, " ");
+  const day = chosenDay();
   return S.message(
     kind,
     day,
@@ -125,6 +268,11 @@ async function daysForPicture(info) {
 }
 
 async function drawPreview() {
+  if (kind === "weekend") {
+    lastCanvas = await drawWeekend();
+    preview.src = lastCanvas.toDataURL("image/png");
+    return;
+  }
   const info = currentInfo();
   await daysForPicture(info);
   lastCanvas = await S.picture(info, contactLine());
@@ -140,21 +288,24 @@ function schedulePreview() {
 
 // Fill the boxes for the chosen month or week
 function choose() {
+  document.getElementById("msg-weekend-note").hidden = kind !== "weekend";
   const day = chosenDay();
   const plain = S.message(kind, day, null);
   const mine = savedFor(plain);
   titleInput.value = mine ? mine.title : plain.title;
   bodyInput.value = mine ? mine.body : plain.body;
   periodText.textContent =
-    kind === "month"
-      ? "Shown on the home page from 1 to 7 " +
-        S.MONTHS[plain.start.m] +
-        " " +
-        plain.start.y +
-        "."
-      : "Shown on the home page in the " +
-        plain.period.replace(/^Week/, "week") +
-        " (from the 8th of the month).";
+    kind === "weekend"
+      ? "Shown on the home page on " + plain.period + "."
+      : kind === "month"
+        ? "Shown on the home page from 1 to 7 " +
+          S.MONTHS[plain.start.m] +
+          " " +
+          plain.start.y +
+          "."
+        : "Shown on the home page in the " +
+          plain.period.replace(/^Week/, "week") +
+          " (from the 8th of the month).";
   sourceText.textContent = mine
     ? "Your own wording, saved by " +
       (mine.updated_by || "staff") +
@@ -213,7 +364,7 @@ downloadButton.addEventListener("click", async () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = S.fileName(currentInfo());
+    link.download = fileNameNow();
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -229,7 +380,7 @@ shareButton.addEventListener("click", async () => {
   try {
     await drawPreview();
     const blob = await pictureBlob();
-    const file = new File([blob], S.fileName(currentInfo()), {
+    const file = new File([blob], fileNameNow(), {
       type: "image/png",
     });
     await navigator.share({ files: [file], title: currentInfo().title });
@@ -245,7 +396,7 @@ document.querySelectorAll('input[name="msg-kind"]').forEach((input) => {
   input.addEventListener("change", () => {
     kind = input.value;
     monthBox.hidden = kind !== "month";
-    weekBox.hidden = kind !== "week";
+    weekBox.hidden = kind !== "week" && kind !== "weekend";
     choose();
   });
 });
@@ -474,7 +625,7 @@ async function start() {
     'input[name="msg-kind"][value="' + kind + '"]',
   ).checked = true;
   monthBox.hidden = kind !== "month";
-  weekBox.hidden = kind !== "week";
+  weekBox.hidden = kind !== "week" && kind !== "weekend";
   try {
     const probe = new File([new Blob()], "a.png", { type: "image/png" });
     shareButton.hidden = !(
