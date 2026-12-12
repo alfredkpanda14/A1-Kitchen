@@ -194,31 +194,48 @@ async function drawWeekend() {
   ctx.font = "bold 36px Arial, sans-serif";
   ctx.fillText("WEEKEND", 540, 440);
 
-  ctx.font = "bold 118px Georgia, serif";
-  const titleLines = wrapLines(ctx, title, 860);
-  let y = 600;
-  titleLines.forEach((line) => {
-    ctx.fillText(line, 540, y);
-    y += 130;
+  // Title: smaller type when it would take more than two lines
+  let titleSize = 118;
+  let titleLines = [];
+  for (;;) {
+    ctx.font = "bold " + titleSize + "px Georgia, serif";
+    titleLines = wrapLines(ctx, title, 860);
+    if (titleLines.length <= 2 || titleSize <= 72) {
+      break;
+    }
+    titleSize -= 4;
+  }
+  const titleLineHeight = titleSize * 1.1;
+  const titleTop = 520;
+  ctx.fillStyle = "#f2a900";
+  titleLines.forEach((line, i) => {
+    ctx.fillText(
+      line,
+      540,
+      titleTop + i * titleLineHeight + titleLineHeight / 2,
+    );
   });
 
-  // Body: smaller type when the text is long, so it stays inside the frame
+  // Body: smaller type when the text is long, so it stays between the title and the footer
+  const bodyTop = titleTop + titleLines.length * titleLineHeight + 40;
+  const bodyBottom = 1130;
   let bodySize = 50;
   let bodyLines = [];
   for (;;) {
     ctx.font = "italic " + bodySize + "px Georgia, serif";
     bodyLines = wrapLines(ctx, body, 820);
-    const fits = y + 40 + bodyLines.length * (bodySize + 18) <= 1120;
-    if (fits || bodySize <= 36) {
+    if (
+      bodyLines.length * bodySize * 1.3 <= bodyBottom - bodyTop ||
+      bodySize <= 22
+    ) {
       break;
     }
     bodySize -= 2;
   }
+  const bodyLineHeight = bodySize * 1.3;
   ctx.fillStyle = "#f4f1ea";
-  let by = y + 40;
-  bodyLines.forEach((line) => {
-    ctx.fillText(line, 540, by);
-    by += bodySize + 18;
+  bodyLines.forEach((line, i) => {
+    ctx.fillText(line, 540, bodyTop + i * bodyLineHeight + bodyLineHeight / 2);
   });
 
   ctx.fillStyle = "#ffffff";
