@@ -156,6 +156,24 @@ function wrapLines(ctx, text, maxWidth) {
   return lines;
 }
 
+/* Positions of the text on the card. With a photo, the text moves down. */
+const PLAIN_LAYOUT = {
+  heading: 640,
+  name: 790,
+  divider: 890,
+  wishes: 1000,
+  brand: 1190,
+  sub: 1250,
+};
+const PHOTO_LAYOUT = {
+  heading: 690,
+  name: 810,
+  divider: 892,
+  wishes: 960,
+  brand: 1180,
+  sub: 1236,
+};
+
 async function makeCard(person) {
   const canvas = document.createElement("canvas");
   canvas.width = CARD_WIDTH;
@@ -177,28 +195,19 @@ async function makeCard(person) {
   ctx.lineWidth = 3;
   ctx.strokeRect(84, 84, CARD_WIDTH - 168, CARD_HEIGHT - 168);
 
-  // Top circle: the customer's photo if there is one, otherwise the logo.
-  // With a photo, the logo sits as a small badge on its lower right edge.
   const photo = await photoFor(person);
   const logo = await loadLogo();
-  const logoSize = 300;
-  const logoTop = 150;
+  let layout = PLAIN_LAYOUT;
+
   if (photo) {
-    drawCircleImage(ctx, photo, centre, logoTop + logoSize / 2, logoSize / 2);
-    drawBadge(ctx, logo, centre + 110, logoTop + logoSize - 40, 56);
+    // Small logo at the top, then the customer's photo in a portrait box.
+    // Nothing overlaps: the logo sits above the box.
+    layout = PHOTO_LAYOUT;
+    drawLogoCircle(ctx, logo, centre, 165, 62);
+    drawPhotoBox(ctx, photo, centre - 155, 262, 310, 340);
   } else {
-    ctx.beginPath();
-    ctx.arc(centre, logoTop + logoSize / 2, logoSize / 2 + 12, 0, Math.PI * 2);
-    ctx.fillStyle = GOLD;
-    ctx.fill();
-    if (logo) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(centre, logoTop + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
-      ctx.clip();
-      ctx.drawImage(logo, centre - logoSize / 2, logoTop, logoSize, logoSize);
-      ctx.restore();
-    }
+    // No photo: the large logo, as before
+    drawLogoCircle(ctx, logo, centre, 300, 150);
   }
 
   // Heading
@@ -206,28 +215,29 @@ async function makeCard(person) {
   ctx.textBaseline = "middle";
   ctx.fillStyle = SOFT_GOLD;
   fitText(ctx, "HAPPY BIRTHDAY", 880, 118, "Georgia, serif");
-  ctx.fillText("HAPPY BIRTHDAY", centre, 640);
+  ctx.fillText("HAPPY BIRTHDAY", centre, layout.heading);
 
   // Name
   ctx.fillStyle = "#ffffff";
   fitText(ctx, person.full_name, 860, 150, "Georgia, serif");
-  ctx.fillText(person.full_name, centre, 790);
+  ctx.fillText(person.full_name, centre, layout.name);
 
   // Gold divider with a small diamond
+  const y = layout.divider;
   ctx.strokeStyle = GOLD;
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(centre - 260, 890);
-  ctx.lineTo(centre - 40, 890);
-  ctx.moveTo(centre + 40, 890);
-  ctx.lineTo(centre + 260, 890);
+  ctx.moveTo(centre - 260, y);
+  ctx.lineTo(centre - 40, y);
+  ctx.moveTo(centre + 40, y);
+  ctx.lineTo(centre + 260, y);
   ctx.stroke();
   ctx.fillStyle = GOLD;
   ctx.beginPath();
-  ctx.moveTo(centre, 870);
-  ctx.lineTo(centre + 20, 890);
-  ctx.lineTo(centre, 910);
-  ctx.lineTo(centre - 20, 890);
+  ctx.moveTo(centre, y - 20);
+  ctx.lineTo(centre + 20, y);
+  ctx.lineTo(centre, y + 20);
+  ctx.lineTo(centre - 20, y);
   ctx.closePath();
   ctx.fill();
 
@@ -240,7 +250,7 @@ async function makeCard(person) {
     820,
   );
   lines.forEach((line, index) => {
-    ctx.fillText(line, centre, 1000 + index * 62);
+    ctx.fillText(line, centre, layout.wishes + index * 62);
   });
 
   // Brand block at the bottom
@@ -249,15 +259,63 @@ async function makeCard(person) {
   if ("letterSpacing" in ctx) {
     ctx.letterSpacing = "8px";
   }
-  ctx.fillText("A1 KITCHEN", centre, 1190);
+  ctx.fillText("A1 KITCHEN", centre, layout.brand);
   if ("letterSpacing" in ctx) {
     ctx.letterSpacing = "0px";
   }
   ctx.fillStyle = "#e8e4da";
   ctx.font = "34px Arial, sans-serif";
-  ctx.fillText("Awan Kitchen and Catering Service", centre, 1250);
+  ctx.fillText("Awan Kitchen and Catering Service", centre, layout.sub);
 
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+
+/* A round logo with a gold ring, centred on (cx, cy) */
+function drawLogoCircle(ctx, logo, cx, cy, radius) {
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius + 12, 0, Math.PI * 2);
+  ctx.fillStyle = GOLD;
+  ctx.fill();
+  if (logo) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(logo, cx - radius, cy - radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
+}
+
+/* A rounded path, used for the photo box */
+function roundedPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+/* A portrait box with a gold border. The photo fills the box, centred
+   sideways and starting from its top, so the head and upper body show. */
+function drawPhotoBox(ctx, image, x, y, w, h) {
+  const border = 12;
+  roundedPath(ctx, x - border, y - border, w + border * 2, h + border * 2, 40);
+  ctx.fillStyle = GOLD;
+  ctx.fill();
+  ctx.save();
+  roundedPath(ctx, x, y, w, h, 28);
+  ctx.clip();
+  const scale = Math.max(w / image.width, h / image.height);
+  const drawWidth = image.width * scale;
+  const drawHeight = image.height * scale;
+  ctx.drawImage(image, x + (w - drawWidth) / 2, y, drawWidth, drawHeight);
+  ctx.restore();
 }
 
 /* Loads a picture from a web address or a data address */
@@ -295,53 +353,6 @@ function photoFor(person) {
     );
   }
   return photoCache.get(person.id);
-}
-
-/* Draws a picture inside a circle with a gold ring, centred like the logo */
-function drawCircleImage(ctx, image, cx, cy, radius) {
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius + 12, 0, Math.PI * 2);
-  ctx.fillStyle = GOLD;
-  ctx.fill();
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.clip();
-  // Fill the circle, keeping the picture's proportions (crops the edges)
-  const scale = Math.max(
-    (radius * 2) / image.width,
-    (radius * 2) / image.height,
-  );
-  const width = image.width * scale;
-  const height = image.height * scale;
-  ctx.drawImage(image, cx - width / 2, cy - height / 2, width, height);
-  ctx.restore();
-}
-
-/* A small navy and gold circle with the logo, used as a badge */
-function drawBadge(ctx, logo, cx, cy, radius) {
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius + 6, 0, Math.PI * 2);
-  ctx.fillStyle = NAVY;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fillStyle = GOLD;
-  ctx.fill();
-  if (logo) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius - 6, 0, Math.PI * 2);
-    ctx.clip();
-    ctx.drawImage(
-      logo,
-      cx - radius + 6,
-      cy - radius + 6,
-      (radius - 6) * 2,
-      (radius - 6) * 2,
-    );
-    ctx.restore();
-  }
 }
 
 function cardFileName(person) {
