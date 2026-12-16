@@ -123,13 +123,22 @@ const FLYER_ICONS = [
   },
 ];
 
-function iconRow() {
-  const row = el("div", "f-icons");
-  FLYER_ICONS.forEach((icon) => {
-    const item = el("span", "f-icon");
-    item.title = icon.name;
-    item.innerHTML = icon.svg;
-    row.appendChild(item);
+/* Three picture tiles. Each tile's photo is a background set in style.css,
+   so the picture fills the whole tile. */
+const FLYER_PHOTOS = [
+  { name: "Food", cls: "f-photo-food" },
+  { name: "Drinks", cls: "f-photo-drinks" },
+  { name: "Water", cls: "f-photo-water" },
+];
+
+function photoRow() {
+  const row = el("div", "f-photos");
+  FLYER_PHOTOS.forEach((photo) => {
+    const tile = el("div", "f-photo " + photo.cls);
+    tile.setAttribute("role", "img");
+    tile.setAttribute("aria-label", photo.name);
+    tile.appendChild(el("span", "f-photo-cap", photo.name));
+    row.appendChild(tile);
   });
   return row;
 }
@@ -175,7 +184,7 @@ function buildFlyer(event) {
   const food = (event.flyer_food_line || "").trim();
   if (food) {
     sheet.appendChild(el("div", "f-free", food));
-    sheet.appendChild(iconRow());
+    sheet.appendChild(photoRow());
   }
   const fun = (event.flyer_fun_line || "").trim();
   if (fun) {

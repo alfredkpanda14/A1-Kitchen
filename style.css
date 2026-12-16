@@ -12518,3 +12518,55 @@ ul.loyalty-history {
 .flyer-sheet.f-tightest .f-foot-line {
   margin-bottom: 0.3cqw;
 }
+/* Photo tiles for food, drinks and water (background pictures) */
+.flyer-sheet .f-photos {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 1.8cqw;
+  margin: 3cqw 8cqw 0;
+}
+.flyer-sheet .f-photo {
+  position: relative;
+  height: 22cqw;
+  margin: 0;
+  overflow: hidden;
+  border: 0.3cqw solid #0c2340;
+  border-radius: 2.5cqw;
+  background-color: #fdf6e3;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.flyer-sheet .f-photo-food {
+  background-image: url("images/flyer-food.jpg");
+  background-position: 50% 40%;
+}
+.flyer-sheet .f-photo-drinks {
+  background-image: url("images/flyer-drinks.jpg");
+}
+.flyer-sheet .f-photo-water {
+  background-image: url("images/flyer-water.jpg");
+}
+.flyer-sheet .f-photo-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.9cqw 0;
+  background: rgba(12, 35, 64, 0.92);
+  color: #ffffff;
+  font-size: 2.8cqw;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.flyer-sheet.f-tight .f-photo {
+  height: 19cqw;
+}
+.flyer-sheet.f-tightest .f-photo {
+  height: 16cqw;
+}
+.flyer-sheet.f-tightest .f-title.f-title-long {
+  font-size: 5.6cqw;
+}
