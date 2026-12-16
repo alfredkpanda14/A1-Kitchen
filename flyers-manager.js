@@ -163,6 +163,11 @@ function buildFlyer(event) {
 
   // Hero: food photo with the title on it
   const hero = el("div", "f-hero");
+  // The food photo is a real picture (not a background), so it prints
+  const heroPhoto = el("img", "f-hero-photo");
+  heroPhoto.src = "images/flyer-food.jpg";
+  heroPhoto.alt = "";
+  hero.appendChild(heroPhoto);
   const title = el("h1", "f-title", event.title || SOON);
   if ((event.title || "").length > 22) {
     title.classList.add("f-title-long");
@@ -429,21 +434,38 @@ document.getElementById("clear-button").addEventListener("click", () => {
   drawList();
 });
 
-document.getElementById("print-button").addEventListener("click", () => {
+/* Wait until every picture on the flyers has loaded, so the print includes them */
+function waitForImages(root) {
+  const pictures = Array.from(root.querySelectorAll("img"));
+  return Promise.all(
+    pictures.map((pic) =>
+      pic.complete
+        ? Promise.resolve()
+        : new Promise((resolve) => {
+            pic.onload = resolve;
+            pic.onerror = resolve;
+          }),
+    ),
+  );
+}
+
+document.getElementById("print-button").addEventListener("click", async () => {
   const chosen = events.filter((event) => selected.has(event.id));
   if (chosen.length === 0) {
     say("Tick at least one event to print.");
     return;
   }
   printArea.textContent = "";
-  // Measure the flyers while the print area is briefly visible (off screen)
+  // Build the flyers while the print area is briefly visible (off screen)
   printArea.style.display = "block";
   printArea.style.position = "absolute";
   printArea.style.left = "-10000px";
   printArea.style.width = "520px";
   chosen.forEach((event) => {
-    const sheet = buildFlyer(event);
-    printArea.appendChild(sheet);
+    printArea.appendChild(buildFlyer(event));
+  });
+  await waitForImages(printArea);
+  printArea.querySelectorAll(".flyer-sheet").forEach((sheet) => {
     fitSheet(sheet);
   });
   printArea.style.display = "";
