@@ -205,11 +205,18 @@ function buildFlyer(event) {
 
   const foot = el("div", "f-foot");
   const info = typeof SITE_INFO !== "undefined" ? SITE_INFO : {};
+  const site = (
+    info.website || "https://a1-kitchen.netlify.app/events.html"
+  ).replace(/^https?:\/\//, "");
+  const tickets = el("p", "f-foot-line f-tickets-line");
+  tickets.appendChild(el("span", "f-tickets-label", "Tickets: "));
+  tickets.appendChild(document.createTextNode("register online at " + site));
+  foot.appendChild(tickets);
   const contact = [];
   if (info.phone) {
     contact.push(
-      "Call " +
-        (info.phoneLabel || "") +
+      "Chef A1: " +
+        (info.phoneLabel || "Call") +
         " " +
         info.phone.replace(/^\+232/, "0"),
     );

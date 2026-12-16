@@ -17,6 +17,7 @@ const SITE_INFO = {
   email: "14a1.kitchen@gmail.com",
   address: "70 Bass Street, Brookfields, Freetown, Sierra Leone",
   hours: "",
+  website: "https://a1-kitchen.netlify.app/events.html",
 
   // Delivery, pickup and payment checking
   deliveryAreas: "",

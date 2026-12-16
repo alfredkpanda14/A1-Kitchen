@@ -12570,3 +12570,51 @@ ul.loyalty-history {
 .flyer-sheet.f-tightest .f-title.f-title-long {
   font-size: 5.6cqw;
 }
+/* ---------- Print colours, logo watermark and ticket line (step 163) ---------- */
+/* Keep colours, the navy header and the photos when printing
+   (browsers skip background colours and pictures unless told not to) */
+.flyer-sheet,
+.flyer-sheet * {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+/* A1 Kitchen logo as a faint background picture behind the flyer */
+.flyer-sheet::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 34%;
+  height: 26%;
+  background: url("images/logo-wide.webp") center / contain no-repeat;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+}
+.flyer-sheet > * {
+  position: relative;
+  z-index: 1;
+}
+/* Ticket line inside the navy footer */
+.flyer-sheet .f-tickets-line {
+  margin: 0 0 0.8cqw;
+  color: #ffffff;
+  font-size: 3cqw;
+  line-height: 1.25;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+.flyer-sheet .f-tickets-label {
+  color: #f2a900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.flyer-sheet.f-tightest .f-photo {
+  height: 13cqw;
+}
+.flyer-sheet.f-tightest .f-kicker {
+  display: none;
+}
+.flyer-sheet.f-tightest .f-head {
+  padding: 1.6cqw 8cqw;
+}
