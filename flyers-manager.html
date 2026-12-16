@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Event Flyers</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#0c2340" />
+    <link rel="apple-touch-icon" href="images/app-icon-180.png" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="flyers-manager.html" class="active" aria-current="page"
+          >Event Flyers</a
+        >
+        <a href="master-dashboard.html" id="nav-developer" hidden>Developer</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Events</p>
+        <h1>Event Flyers</h1>
+        <p id="welcome">Loading...</p>
+        <div class="dash-bar">
+          <button type="button" id="refresh-button" class="button">
+            Refresh
+          </button>
+          <button
+            type="button"
+            id="signout-button"
+            class="button button-secondary"
+          >
+            Sign out
+          </button>
+        </div>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>How it works</h2>
+        <ul class="special-help">
+          <li>
+            Each flyer is made from the event details entered on the Events
+            page. Any detail that is still empty shows
+            <strong>Coming soon</strong>.
+          </li>
+          <li>
+            When you enter the date, time, place or ticket price, the flyer
+            shows it the next time you open this page.
+          </li>
+          <li>
+            Tick the events you want, then press
+            <strong>Print selected flyers</strong>. Each flyer prints on its own
+            A4 page.
+          </li>
+        </ul>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Choose events</h2>
+        <div class="dash-bar">
+          <button
+            type="button"
+            id="select-all-button"
+            class="button button-secondary"
+          >
+            Select all
+          </button>
+          <button
+            type="button"
+            id="clear-button"
+            class="button button-secondary"
+          >
+            Clear
+          </button>
+          <button type="button" id="print-button" class="button">
+            Print selected flyers
+          </button>
+        </div>
+        <div id="flyer-list" class="flyer-list"></div>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Preview</h2>
+        <p class="field-help">
+          Press <strong>Preview</strong> beside an event to see its flyer here.
+        </p>
+        <div id="flyer-preview"></div>
+      </section>
+
+      <div id="print-area" aria-hidden="true"></div>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="site-info.js"></script>
+    <script src="flyers-manager.js"></script>
+    <script src="site-extras.js" defer></script>
+  </body>
+</html>

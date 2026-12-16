@@ -49,6 +49,14 @@
       needs: ["events.view"],
     },
     {
+      id: "flyers",
+      href: "flyers-manager.html",
+      icon: "🖨️",
+      title: "Event Flyers",
+      text: "Print flyers for upcoming events. Empty details show Coming soon until they are entered.",
+      needs: ["events.view"],
+    },
+    {
       id: "catering",
       href: "catering-manager.html",
       icon: "🍽️",

@@ -278,7 +278,7 @@ function renderSell() {
   buyer.type = "text";
   buyer.maxLength = 100;
   buyer.autocomplete = "off";
-  buyer.placeholder = "Gate visitor";
+  buyer.placeholder = "Gate Ticket";
   const total = el("p", "menu-notice");
   const button = el("button", "button", "Create and download gate tickets");
   button.type = "button";
@@ -358,7 +358,15 @@ function renderSell() {
   );
   sellBox.appendChild(card);
 }
-
+/* Tickets sold at the gate show "Gate Ticket" when no name was typed.
+   Older tickets stored "Gate visitor", so that is shown as "Gate Ticket" too. */
+function holderName(name) {
+  const text = (name || "").trim();
+  if (text === "" || text === "Gate visitor") {
+    return "Gate Ticket";
+  }
+  return text;
+}
 function toPdfTicket(ticket) {
   return {
     kind: "gate",
@@ -367,7 +375,7 @@ function toPdfTicket(ticket) {
     eventDate: data.event.event_date,
     startTime: data.event.start_time || "",
     location: data.event.location || "",
-    holder: ticket.buyer_name,
+    holder: holderName(ticket.buyer_name),
     regNumber: "",
     approvedAt: ticket.created_at,
     amount: ticket.total_amount,
@@ -421,7 +429,7 @@ function renderTable() {
       row.className = "row-void";
     }
     row.appendChild(el("td", "pass-number-cell", ticket.ticket_number));
-    row.appendChild(el("td", "pass-name", ticket.buyer_name));
+    row.appendChild(el("td", "pass-name", holderName(ticket.buyer_name)));
     row.appendChild(el("td", null, ticket.ticket_name));
     row.appendChild(el("td", null, String(ticket.people)));
     row.appendChild(el("td", null, money(ticket.total_amount)));
