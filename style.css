@@ -12570,7 +12570,7 @@ ul.loyalty-history {
 .flyer-sheet.f-tightest .f-title.f-title-long {
   font-size: 5.6cqw;
 }
-/* ---------- Print colours, logo watermark and ticket line (step 163) ---------- */
+/* ---------- Print colours, logo watermark and ticket link (step 163) ---------- */
 /* Keep colours, the navy header and the photos when printing
    (browsers skip background colours and pictures unless told not to) */
 .flyer-sheet,
@@ -12578,16 +12578,16 @@ ul.loyalty-history {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
-/* A1 Kitchen logo as a faint background picture behind the flyer */
+/* A1 Kitchen logo as a visible background picture behind the flyer */
 .flyer-sheet::before {
   content: "";
   position: absolute;
-  left: 12%;
-  right: 12%;
-  top: 34%;
-  height: 26%;
+  left: 8%;
+  right: 8%;
+  top: 30%;
+  height: 36%;
   background: url("images/logo-wide.webp") center / contain no-repeat;
-  opacity: 0.08;
+  opacity: 0.14;
   pointer-events: none;
   z-index: 0;
 }
@@ -12595,19 +12595,43 @@ ul.loyalty-history {
   position: relative;
   z-index: 1;
 }
-/* Ticket line inside the navy footer */
+/* Ticket lines inside the navy footer */
 .flyer-sheet .f-tickets-line {
-  margin: 0 0 0.8cqw;
+  margin: 0 0 0.4cqw;
   color: #ffffff;
   font-size: 3cqw;
   line-height: 1.25;
   font-weight: bold;
-  overflow-wrap: anywhere;
 }
 .flyer-sheet .f-tickets-label {
   color: #f2a900;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+.flyer-sheet .f-tickets-link {
+  display: inline-block;
+  white-space: nowrap;
+  color: #f2a900;
+  font-size: 3.4cqw;
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 0.5cqw;
+}
+.flyer-sheet .f-nowrap {
+  white-space: nowrap;
+}
+/* Slightly smaller footer text so the ticket lines and address all fit */
+.flyer-sheet .f-foot {
+  padding: 2.4cqw 6cqw;
+}
+.flyer-sheet .f-foot-line {
+  font-size: 3.1cqw;
+}
+.flyer-sheet .f-tickets-line {
+  font-size: 2.9cqw;
+}
+.flyer-sheet .f-tickets-link {
+  font-size: 3.1cqw;
 }
 .flyer-sheet.f-tightest .f-photo {
   height: 13cqw;
@@ -12617,4 +12641,30 @@ ul.loyalty-history {
 }
 .flyer-sheet.f-tightest .f-head {
   padding: 1.6cqw 8cqw;
+}
+/* Larger photo tiles (step 164) */
+.flyer-sheet .f-photo {
+  height: 26cqw;
+}
+.flyer-sheet.f-tight .f-photo {
+  height: 24cqw;
+}
+.flyer-sheet.f-tightest .f-photo {
+  height: 20cqw;
+}
+/* In the smallest step, the dish box loses its frame so the pictures keep their size */
+.flyer-sheet.f-tightest .f-menu {
+  padding: 0;
+  margin-top: 1.5cqw;
+  background: none;
+  border: none;
+}
+.flyer-sheet.f-tightest .f-menu-title {
+  display: none;
+}
+.flyer-sheet.f-tightest .f-row {
+  padding: 0.9cqw 0;
+}
+.flyer-sheet.f-tightest .f-photo {
+  height: 22cqw;
 }

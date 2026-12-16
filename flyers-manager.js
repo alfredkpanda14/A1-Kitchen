@@ -205,16 +205,21 @@ function buildFlyer(event) {
 
   const foot = el("div", "f-foot");
   const info = typeof SITE_INFO !== "undefined" ? SITE_INFO : {};
-  const site = (
-    info.website || "https://a1-kitchen.netlify.app/events.html"
-  ).replace(/^https?:\/\//, "");
+  const url = info.website || "https://a1-kitchen.netlify.app/events.html";
   const tickets = el("p", "f-foot-line f-tickets-line");
-  tickets.appendChild(el("span", "f-tickets-label", "Tickets: "));
-  tickets.appendChild(document.createTextNode("register online at " + site));
+  tickets.appendChild(el("span", "f-tickets-label", "Tickets:"));
+  tickets.appendChild(document.createTextNode(" register online at"));
   foot.appendChild(tickets);
-  const contact = [];
+  const link = el("a", "f-tickets-link", url.replace(/^https?:\/\//, ""));
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener";
+  const linkLine = el("p", "f-foot-line");
+  linkLine.appendChild(link);
+  foot.appendChild(linkLine);
+  const parts = [];
   if (info.phone) {
-    contact.push(
+    parts.push(
       "Chef A1: " +
         (info.phoneLabel || "Call") +
         " " +
@@ -222,10 +227,17 @@ function buildFlyer(event) {
     );
   }
   if (info.whatsapp) {
-    contact.push("WhatsApp " + info.whatsapp.replace(/^\+232/, "0"));
+    parts.push("WhatsApp " + info.whatsapp.replace(/^\+232/, "0"));
   }
-  if (contact.length > 0) {
-    foot.appendChild(el("p", "f-foot-line", contact.join("   ·   ")));
+  if (parts.length > 0) {
+    const contactLine = el("p", "f-foot-line");
+    parts.forEach((part, index) => {
+      if (index > 0) {
+        contactLine.appendChild(document.createTextNode("   ·   "));
+      }
+      contactLine.appendChild(el("span", "f-nowrap", part));
+    });
+    foot.appendChild(contactLine);
   }
   if (info.address) {
     foot.appendChild(el("p", "f-foot-line f-foot-small", info.address));
