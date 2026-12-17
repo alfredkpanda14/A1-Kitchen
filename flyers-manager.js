@@ -111,8 +111,8 @@ function feeText(fees) {
 /* Two picture tiles under the food photo: drinks and water bottle.
    The pictures are the files in the site's images folder. */
 const FLYER_PICTURES = [
-  { name: "Drinks", src: "images/flyer-drinks.jpg" },
-  { name: "Water", src: "images/flyer-water.jpg" },
+  { name: "Drinks", src: "images/flyer-drinks.jpg?v=2" },
+  { name: "Water", src: "images/flyer-water.jpg?v=2" },
 ];
 
 function pictureRow() {
