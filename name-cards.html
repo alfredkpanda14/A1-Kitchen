@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Dish Name Cards</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="chef-dashboard.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen staff dashboard"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="name-cards.html" class="active" aria-current="page"
+          >Name cards</a
+        >
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Awan Kitchen and Catering Services</p>
+        <h1>Dish name cards</h1>
+        <p id="welcome">Loading...</p>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Type the dishes</h2>
+        <p class="field-help">
+          Write one dish per line. Each dish becomes one A5 card, on its own
+          page of the PDF. The card shows the head chef, the A1 Kitchen logo,
+          the contact details, the website and a QR code.
+        </p>
+        <label for="dish-list"><strong>Dish names</strong></label>
+        <textarea
+          id="dish-list"
+          rows="10"
+          maxlength="2400"
+          placeholder="Jollof rice&#10;Grilled chicken&#10;Fried plantain"
+        ></textarea>
+             <div class="dash-bar">
+          <button type="button" id="make-button" class="button">Make cards</button>
+          <button type="button" id="download-button" class="button">Download PDF</button>
+          <button type="button" id="print-button" class="button button-secondary">Print cards</button>
+          <button type="button" id="menu-button" class="button">Make A4 dish list</button>
+          <button type="button" id="menu-download-button" class="button">Download A4 list PDF</button>
+          <button type="button" id="menu-print-button" class="button button-secondary">Print A4 list</button>
+          <button type="button" id="sheet-download-button" class="button">Download A4 cut sheet (2 cards per sheet)</button>
+        <button type="button" id="sheet4-download-button" class="button">Download 4-per-A4 sheet (smaller cards)</button> 
+          <button type="button" id="clear-button" class="button button-secondary">Clear</button>
+          <button type="button" id="signout-button" class="button button-secondary">Sign out</button>
+        </div>
+        </div>
+        <p class="field-help">
+          Print on A5 paper. In the print window, choose A5 and tick Background
+          graphics.
+        </p>
+        <p
+          id="dash-message"
+          class="success-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+
+      <section class="dash-panel" id="preview-section" hidden>
+        <h2>Preview</h2>
+        <iframe
+          id="preview-frame"
+          title="Dish name cards preview"
+          style="
+            width: 100%;
+            height: 620px;
+            border: 1px solid #d7dde8;
+            border-radius: 12px;
+            background: #ffffff;
+          "
+        ></iframe>
+      </section>
+    </main>
+
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="site-info.js"></script>
+    <script src="qr-code.js"></script>
+    <script src="name-cards.js"></script>
+  </body>
+</html>

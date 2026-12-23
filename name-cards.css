@@ -1,0 +1,141 @@
+/* ==============================================================
+   DISH NAME CARDS (name-cards.html only).
+   Eight cards per A4 page: two across, four down.
+   ============================================================== */
+
+#sheets {
+  margin: 24px auto;
+}
+#sheets:empty {
+  display: none;
+}
+
+/* One A4 page. "cqw" sizes scale with the page, on screen and on paper. */
+.name-page {
+  container-type: inline-size;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 210mm;
+  aspect-ratio: 210 / 297;
+  margin: 0 auto 24px;
+  padding: 5cqw;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, 31cqw);
+  gap: 2cqw;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* One card. The dashed edge is where to cut. */
+.name-card {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #ffffff;
+  border: 0.3cqw dashed #8a93a6;
+}
+
+/* Navy band with the logo */
+.name-card-top {
+  flex-shrink: 0;
+  height: 9cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0c2340;
+}
+.name-card-logo {
+  display: block;
+  height: 6.5cqw;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* The dish name, big and centred */
+.name-card-dish {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5cqw 2.5cqw;
+  box-sizing: border-box;
+  text-align: center;
+  color: #0c2340;
+  font-family: Arial, sans-serif;
+  font-size: 7cqw;
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  min-height: 0;
+  overflow: hidden;
+}
+.name-card-dish.is-long {
+  font-size: 5.6cqw;
+}
+.name-card-dish.is-longer {
+  font-size: 4.4cqw;
+}
+.name-card-dish.is-longest {
+  font-size: 3.4cqw;
+}
+
+/* Gold strip with the head chef's name */
+.name-card-chef {
+  flex-shrink: 0;
+  height: 5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f2a900;
+  color: #0c2340;
+  font-family: Arial, sans-serif;
+  font-size: 2.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Printing: only the cards, one A4 page after another */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+  }
+  #sheets {
+    margin: 0;
+  }
+  .name-page {
+    width: 210mm;
+    height: 297mm;
+    max-width: none;
+    aspect-ratio: auto;
+    margin: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+  .name-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .name-card,
+  .name-card-top,
+  .name-card-chef,
+  .name-card-dish {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
