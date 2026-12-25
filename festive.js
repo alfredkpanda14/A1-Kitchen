@@ -10,7 +10,7 @@ const FESTIVE_CARD_H = 1350;
 const SIERRA_LEONE_CODE = "232";
 const PHOTO_MAX_SIDE = 900;
 
-// Festive days. To add or change a day, edit this list.
+// Festive days built into the website. To add or change a day, edit this list.
 // Month 1 = January ... 12 = December.
 const FESTIVE_OCCASIONS = [
   {
@@ -54,6 +54,37 @@ const FESTIVE_OCCASIONS = [
       "Wishing you a blessed Boxing Day. Enjoy the day with the people you love. Thank you for choosing A1 Kitchen.",
   },
 ];
+
+const FESTIVE_MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const FESTIVE_DEFAULT_MESSAGE =
+  "Wishing you a joyful day. Thank you for being part of the A1 Kitchen family.";
+
+// Dates added on the website. They are loaded from Supabase by festiveLoadCustomDates().
+let festiveCustomDates = [];
+
+// The built-in days and the dates added on the website, together
+function festiveAllOccasions() {
+  return FESTIVE_OCCASIONS.concat(festiveCustomDates);
+}
+
+// For example "25 December"
+function festiveDateText(item) {
+  return item.day + " " + FESTIVE_MONTH_NAMES[item.month - 1];
+}
 
 // The look of each occasion. "custom" is used for any other occasion.
 const FESTIVE_THEMES = {
@@ -109,34 +140,69 @@ function festiveThemeFor(occasion) {
 // To preview any day, add ?festive=christmas (or another id) to the home page address.
 function festiveForToday() {
   const preview = new URLSearchParams(window.location.search).get("festive");
+  const all = festiveAllOccasions();
   if (preview) {
-    return FESTIVE_OCCASIONS.find((item) => item.id === preview) || null;
+    return all.find((item) => item.id === preview) || null;
   }
   const now = new Date();
   return (
-    FESTIVE_OCCASIONS.find(
+    all.find(
       (item) => item.month === now.getMonth() + 1 && item.day === now.getDate(),
     ) || null
   );
 }
 
+/* ---------- Dates added on the website (Supabase) ---------- */
+
+// Loads the dates the team has added. If the list cannot be loaded, only the built-in days are used.
+async function festiveLoadCustomDates() {
+  festiveCustomDates = [];
+  if (typeof supabaseClient === "undefined") {
+    return festiveCustomDates;
+  }
+  try {
+    const { data, error } = await supabaseClient.rpc("festive_dates_list");
+    if (!error && Array.isArray(data)) {
+      festiveCustomDates = data.map((row) => ({
+        id: "custom-" + row.id,
+        dbId: row.id,
+        title: row.title,
+        message: row.message || FESTIVE_DEFAULT_MESSAGE,
+        day: row.day,
+        month: row.month,
+      }));
+    }
+  } catch (error) {
+    festiveCustomDates = [];
+  }
+  return festiveCustomDates;
+}
+
 /* ---------- Staff check ---------- */
 
-// True only when a staff member is signed in. The public never gets the staff buttons.
-async function festiveIsStaff() {
+// Returns the signed-in staff member's details, or null. The public never gets them.
+async function festiveStaffInfo() {
   if (typeof supabaseClient === "undefined") {
-    return false;
+    return null;
   }
   try {
     const { data: session } = await supabaseClient.auth.getSession();
     if (!session || !session.session) {
-      return false;
+      return null;
     }
     const { data: info, error } = await supabaseClient.rpc("my_staff_info");
-    return Boolean(info && !error);
+    if (error || !info) {
+      return null;
+    }
+    return info;
   } catch (error) {
-    return false;
+    return null;
   }
+}
+
+// True only when a staff member is signed in. The public never gets the staff buttons.
+async function festiveIsStaff() {
+  return Boolean(await festiveStaffInfo());
 }
 
 /* ---------- Pictures ---------- */
@@ -746,17 +812,187 @@ async function showFestiveHomeBanner(occasion) {
 
 /* ---------- The staff page (festive-card.html) ---------- */
 
+// A labelled form field
+function festiveField(labelText, id, control) {
+  const wrap = festiveEl("div", "menu-field");
+  const label = festiveEl("label", null, labelText);
+  label.htmlFor = id;
+  control.id = id;
+  wrap.appendChild(label);
+  wrap.appendChild(control);
+  return wrap;
+}
+
+// The list of festive dates at the bottom of the staff page.
+// Anyone with the birthdays.manage permission can add and delete dates.
+function initFestiveDatesManager(canManage, onChange) {
+  const main =
+    document.getElementById("main-content") || document.querySelector("main");
+  if (!main) {
+    return;
+  }
+
+  const section = festiveEl("section", "dash-panel");
+  section.id = "festive-dates";
+  section.appendChild(festiveEl("h2", null, "Festive dates"));
+  section.appendChild(
+    festiveEl(
+      "p",
+      "field-help",
+      "These days appear on the home page for everyone. The built-in days are always there. Dates added here are shared with the whole team.",
+    ),
+  );
+
+  const note = festiveEl("p", "field-help");
+  note.setAttribute("role", "status");
+  note.setAttribute("aria-live", "polite");
+
+  const list = festiveEl("ul");
+
+  // Renders every date, with a Delete button on the ones that were added here
+  function renderList() {
+    list.innerHTML = "";
+    festiveAllOccasions().forEach((item) => {
+      const added = festiveCustomDates.includes(item);
+      const line = festiveEl(
+        "li",
+        null,
+        item.title +
+          " - " +
+          festiveDateText(item) +
+          (added ? "" : " (built in)"),
+      );
+      if (canManage && added) {
+        const remove = festiveEl("button", "button button-secondary", "Delete");
+        remove.type = "button";
+        remove.addEventListener("click", () => deleteDate(item));
+        line.appendChild(document.createTextNode(" "));
+        line.appendChild(remove);
+      }
+      list.appendChild(line);
+    });
+  }
+
+  // Reloads the dates, then updates the list and the choices on the card form
+  async function refresh() {
+    await festiveLoadCustomDates();
+    renderList();
+    onChange();
+  }
+
+  async function deleteDate(item) {
+    if (
+      !window.confirm(
+        "Delete " + item.title + " (" + festiveDateText(item) + ")?",
+      )
+    ) {
+      return;
+    }
+    note.textContent = "Deleting...";
+    const { error } = await supabaseClient.rpc("festive_date_delete", {
+      p_id: item.dbId,
+    });
+    if (error) {
+      note.textContent = error.message;
+      return;
+    }
+    await refresh();
+    note.textContent = "Deleted.";
+  }
+
+  if (canManage) {
+    const card = festiveEl("div", "card");
+    card.appendChild(festiveEl("h3", null, "Add a festive date"));
+
+    const titleBox = festiveEl("input");
+    titleBox.type = "text";
+    titleBox.maxLength = 80;
+    titleBox.autocomplete = "off";
+
+    const dayBox = festiveEl("input");
+    dayBox.type = "number";
+    dayBox.min = "1";
+    dayBox.max = "31";
+
+    const monthBox = festiveEl("select");
+    monthBox.appendChild(new Option("Choose a month", ""));
+    FESTIVE_MONTH_NAMES.forEach((name, index) =>
+      monthBox.appendChild(new Option(name, String(index + 1))),
+    );
+
+    const messageBox = festiveEl("textarea");
+    messageBox.maxLength = 240;
+    messageBox.rows = 3;
+
+    const addButton = festiveEl("button", "button", "Add festive date");
+    addButton.type = "button";
+
+    card.appendChild(festiveField("Occasion name", "fd-title", titleBox));
+    card.appendChild(festiveField("Day (1 to 31)", "fd-day", dayBox));
+    card.appendChild(festiveField("Month", "fd-month", monthBox));
+    card.appendChild(
+      festiveField("Message (optional)", "fd-message", messageBox),
+    );
+    card.appendChild(addButton);
+    section.appendChild(card);
+
+    async function addDate() {
+      const title = titleBox.value.trim();
+      const day = Number(dayBox.value);
+      const month = Number(monthBox.value);
+      if (title.length < 2) {
+        note.textContent = "Please type the occasion name.";
+        return;
+      }
+      if (!day || !month) {
+        note.textContent = "Please choose the day and the month.";
+        return;
+      }
+      note.textContent = "Saving...";
+      const { error } = await supabaseClient.rpc("festive_date_add", {
+        p_title: title,
+        p_message: messageBox.value.trim(),
+        p_day: day,
+        p_month: month,
+      });
+      if (error) {
+        note.textContent = error.message;
+        return;
+      }
+      titleBox.value = "";
+      dayBox.value = "";
+      monthBox.value = "";
+      messageBox.value = "";
+      await refresh();
+      note.textContent = "Saved. The date is now on the list.";
+    }
+
+    addButton.addEventListener("click", addDate);
+  }
+
+  section.appendChild(festiveEl("h3", null, "All festive dates"));
+  section.appendChild(list);
+  section.appendChild(note);
+  main.appendChild(section);
+  renderList();
+}
+
 async function initFestiveStaffPage() {
   const select = document.getElementById("f-occasion");
   if (!select) {
     return;
   }
   // Only staff may use this page
-  const staff = await festiveIsStaff();
-  if (!staff) {
+  const info = await festiveStaffInfo();
+  if (!info) {
     window.location.href = "staff-login.html";
     return;
   }
+  const canManage =
+    Array.isArray(info.permissions) &&
+    info.permissions.includes("birthdays.manage");
+
+  await festiveLoadCustomDates();
 
   const titleInput = document.getElementById("f-title");
   const messageInput = document.getElementById("f-message");
@@ -767,14 +1003,27 @@ async function initFestiveStaffPage() {
   const status = document.getElementById("f-status");
   let previewUrl = null;
 
-  FESTIVE_OCCASIONS.forEach((item) =>
-    select.appendChild(new Option(item.title, item.id)),
-  );
-  select.appendChild(new Option("Other occasion (type it below)", "custom"));
+  // Fills the occasion list: built-in days, then dates added on the website
+  function fillOccasionChoices() {
+    const keep = select.value;
+    select.innerHTML = "";
+    festiveAllOccasions().forEach((item) =>
+      select.appendChild(new Option(item.title, item.id)),
+    );
+    select.appendChild(new Option("Other occasion (type it below)", "custom"));
+    if (
+      keep &&
+      Array.from(select.options).some((option) => option.value === keep)
+    ) {
+      select.value = keep;
+    }
+  }
 
   // Fills the title and message from the chosen occasion
   function fillFromChoice() {
-    const chosen = FESTIVE_OCCASIONS.find((item) => item.id === select.value);
+    const chosen = festiveAllOccasions().find(
+      (item) => item.id === select.value,
+    );
     titleInput.value = chosen ? chosen.title : "";
     messageInput.value = chosen ? chosen.message : "";
   }
@@ -796,7 +1045,9 @@ async function initFestiveStaffPage() {
         "That picture could not be opened. Please choose a JPEG or PNG picture.",
       );
     }
-    const chosen = FESTIVE_OCCASIONS.find((item) => item.id === select.value);
+    const chosen = festiveAllOccasions().find(
+      (item) => item.id === select.value,
+    );
     return {
       id: chosen ? chosen.id : "custom",
       title: title,
@@ -864,6 +1115,8 @@ async function initFestiveStaffPage() {
     }),
   );
 
+  fillOccasionChoices();
+  initFestiveDatesManager(canManage, fillOccasionChoices);
   fillFromChoice();
 }
 
@@ -875,6 +1128,7 @@ async function startFestive() {
   const onHomePage = Boolean(script && script.dataset.home === "yes");
   initFestiveStaffPage();
   if (onHomePage) {
+    await festiveLoadCustomDates();
     const occasion = festiveForToday();
     if (occasion) {
       try {
