@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>A1 Kitchen | Festive Cards</title>
+    <link rel="icon" type="image/png" href="images/logo-mark.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="theme-init.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="index.html"
+        ><img
+          src="images/logo-wide.webp"
+          alt="A1 Kitchen home page"
+          width="260"
+          height="68"
+      /></a>
+      <nav aria-label="Staff navigation">
+        <a href="chef-dashboard.html">Orders</a>
+        <a href="index.html">View website</a>
+      </nav>
+    </header>
+    <main id="main-content" class="staff">
+      <section class="dash-hero">
+        <p class="home-eyebrow">Customers</p>
+        <h1>Festive cards</h1>
+        <p class="field-help">
+          Choose an occasion, add a name and picture if you wish, check the
+          card, then download it or share it. You can make a card any day, so a
+          greeting can go out early.
+        </p>
+      </section>
+
+      <section class="dash-panel">
+        <form id="festive-form" novalidate>
+          <div class="menu-field">
+            <label for="f-occasion">Occasion</label>
+            <select id="f-occasion"></select>
+          </div>
+          <div class="menu-field">
+            <label for="f-title">Title on the card</label>
+            <input type="text" id="f-title" maxlength="40" autocomplete="off" />
+          </div>
+          <div class="menu-field">
+            <label for="f-name">Name of the person (optional)</label>
+            <input
+              type="text"
+              id="f-name"
+              maxlength="40"
+              autocomplete="off"
+              placeholder="For example Mariama Kamara"
+            />
+          </div>
+          <div class="menu-field">
+            <label for="f-photo">Picture of the person (optional)</label>
+            <input type="file" id="f-photo" accept="image/jpeg,image/png" />
+            <p class="field-help">
+              JPEG or PNG. Leave it empty for a card without a picture.
+            </p>
+          </div>
+          <div class="menu-field">
+            <label for="f-message"
+              >Message on the card (up to 240 letters)</label
+            >
+            <textarea id="f-message" rows="4" maxlength="240"></textarea>
+          </div>
+          <div class="menu-field">
+            <label for="f-phone"
+              >Customer phone number (optional, for WhatsApp)</label
+            >
+            <input
+              type="tel"
+              id="f-phone"
+              maxlength="30"
+              placeholder="+232 76 196788"
+              autocomplete="off"
+            />
+          </div>
+          <div class="action-row">
+            <button type="button" id="f-preview" class="button">
+              Show card
+            </button>
+            <button
+              type="button"
+              id="f-download"
+              class="button button-secondary"
+            >
+              Download card
+            </button>
+            <button type="button" id="f-share" class="button button-secondary">
+              Share card
+            </button>
+            <button type="button" id="f-whatsapp" class="button">
+              Send on WhatsApp
+            </button>
+          </div>
+          <p
+            id="f-status"
+            class="success-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+      </section>
+
+      <section class="dash-panel">
+        <h2>Card</h2>
+        <img
+          id="f-preview-image"
+          alt="Festive card preview"
+          style="max-width: 100%; height: auto; border-radius: 12px"
+        />
+      </section>
+    </main>
+    <footer>
+      <p>&copy; 2026 A1 Kitchen. Staff area.</p>
+    </footer>
+    <script src="supabase.js"></script>
+    <script src="supabase-config.js"></script>
+    <script src="festive.js" defer></script>
+  </body>
+</html>

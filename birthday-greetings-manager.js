@@ -25,7 +25,7 @@ const DEFAULT_TEXT =
   "_From all of us at A1 Kitchen_\n\n" +
   "We wish you a blessed day, good health and many happy years ahead. " +
   "Thank you for being part of our family.\n\n" +
-  "*A1 Kitchen*\nAwan Kitchen and Catering Service";
+  "*A1 Kitchen*\n(Awan Kitchen and Catering Service)";
 const SIERRA_LEONE_CODE = "232";
 const CARD_WIDTH = 1080;
 const CARD_HEIGHT = 1350;
@@ -265,7 +265,7 @@ async function makeCard(person) {
   }
   ctx.fillStyle = "#e8e4da";
   ctx.font = "34px Arial, sans-serif";
-  ctx.fillText("Awan Kitchen and Catering Service", centre, layout.sub);
+  ctx.fillText("(Awan Kitchen and Catering Service)", centre, layout.sub);
 
   return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
 }
